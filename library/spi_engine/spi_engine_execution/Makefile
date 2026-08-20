@@ -1,11 +1,12 @@
 ####################################################################################
-## Copyright (c) 2018 - 2025 Analog Devices, Inc.
+## Copyright (c) 2018 - 2026 Analog Devices, Inc.
 ### SPDX short identifier: BSD-1-Clause
 ## Auto-generated, do not modify!
 ####################################################################################
 
 LIBRARY_NAME := spi_engine_execution
 
+GENERIC_DEPS += ../../common/ad_iddr.v
 GENERIC_DEPS += spi_engine_execution.v
 GENERIC_DEPS += spi_engine_execution_shiftreg.v
 GENERIC_DEPS += spi_engine_execution_shiftreg_data_assemble.v
