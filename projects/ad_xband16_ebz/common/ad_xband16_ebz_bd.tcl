@@ -269,6 +269,7 @@ ad_ip_instance util_cpack2 util_apollo_cpack [list \
   NUM_OF_CHANNELS $RX_NUM_OF_CONVERTERS \
   SAMPLES_PER_CHANNEL $RX_SAMPLES_PER_CHANNEL \
   SAMPLE_DATA_WIDTH $RX_DMA_SAMPLE_WIDTH \
+  PARALLEL_OR_SERIAL_N 1
 ]
 
 ad_ip_parameter util_apollo_cpack CONFIG.PIPELINE_STAGES 2
@@ -320,6 +321,7 @@ ad_ip_parameter axi_apollo_tx_jesd/tx CONFIG.TPL_DATA_PATH_WIDTH $TX_DATAPATH_WI
 
 ad_ip_parameter axi_apollo_tx_jesd/tx CONFIG.SYSREF_IOB false
 #ad_ip_parameter axi_apollo_tx_jesd/tx CONFIG.NUM_OUTPUT_PIPELINE 1
+ad_ip_parameter axi_apollo_tx_jesd/tx CONFIG.NUM_INPUT_PIPELINE 1
 
 adi_tpl_jesd204_tx_create tx_apollo_tpl_core $TX_NUM_OF_LANES \
                                            $TX_NUM_OF_CONVERTERS \
@@ -334,10 +336,13 @@ ad_ip_instance util_upack2 util_apollo_upack [list \
   NUM_OF_CHANNELS $TX_NUM_OF_CONVERTERS \
   SAMPLES_PER_CHANNEL $TX_SAMPLES_PER_CHANNEL \
   SAMPLE_DATA_WIDTH $TX_DMA_SAMPLE_WIDTH \
+  PARALLEL_OR_SERIAL_N 1
 ]
 
 ad_ip_parameter rx_apollo_tpl_core/adc_tpl_core CONFIG.PNMON_ENABLE 0
 ad_ip_parameter tx_apollo_tpl_core/dac_tpl_core CONFIG.PNGEN_ENABLE 0
+
+ad_ip_parameter rx_apollo_tpl_core/adc_tpl_core CONFIG.NUM_PIPELINE_STAGES 1
 
 ad_ip_parameter util_apollo_upack CONFIG.PIPELINE_STAGES 2
 
@@ -532,7 +537,7 @@ ad_cpu_interrupt ps-10 mb-15 axi_apollo_tx_jesd/irq
 ad_cpu_interrupt ps-14 mb-8  axi_gpio_2/ip2intc_irpt
 
 #
-# Sync at TPL level 
+# Sync at TPL level
 #
 
 create_bd_port -dir I ext_sync_in
