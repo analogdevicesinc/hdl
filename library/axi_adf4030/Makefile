@@ -18,6 +18,7 @@ GENERIC_DEPS += trigger_channel.sv
 GENERIC_DEPS += trigger_bsync_stretcher.sv
 
 XILINX_DEPS += axi_adf4030_constr.ttcl
+XILINX_DEPS += ../xilinx/common/ad_rst_constr.xdc
 XILINX_DEPS += axi_adf4030_ip.tcl
 
 include ../scripts/library.mk
