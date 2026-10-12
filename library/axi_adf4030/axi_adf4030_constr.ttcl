@@ -179,6 +179,11 @@ set_false_path \
   -to [get_cells -quiet -hier *cdc_sync_stage1_reg* \
     -filter {NAME =~ *i_bsync_gen/i_control_signals* && IS_SEQUENTIAL}]
 
+# IBUFDISABLE holds the BSYNC input low while the FPGA drives the pad, so
+# nothing launched by the output register comes back in through it.
+set_false_path -from [get_cells -hier \
+  -filter {NAME =~ *i_bsync_gen/i_bsync_oddr}]
+
 <: if {$trigger_stretch} { :>
 
 set_property ASYNC_REG TRUE [get_cells -hier \
@@ -197,7 +202,7 @@ set_false_path -to [get_cells -hier \
   -filter {NAME =~ *i_channel/trig_r_reg && IS_SEQUENTIAL}]
 
 # The clock is defined on the register pins, not on the net: the same net
-# carries BSYNC as data to bsync_r (and to any SYSREF consumer outside the IP),
+# carries BSYNC as data to i_bsync_iddr (and to any SYSREF consumer outside the IP),
 # and a clock on the net would override their input delay constraints.
 set bsync_clk_pins [get_pins -hier \
   -filter {NAME =~ *i_trigger_stretcher/trigger_sync*_reg/C}]

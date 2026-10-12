@@ -35,7 +35,9 @@
 
 `timescale 1ns / 1ps
 
-module bsync_generator (
+module bsync_generator #(
+  parameter SIM_DEVICE = "ULTRASCALE"
+) (
   input logic        clk,
   input logic        rstn,
   input logic        direction,
@@ -67,8 +69,8 @@ module bsync_generator (
   logic                    b_edge;
   logic                    b_captured;
   logic                    bsync_buf;
-  (* IOB = "TRUE" *)       logic bsync_r  = 1'b0;
-  (* IOB = "TRUE" *)       logic bsync_out_r = 1'b0;
+  logic                    bsync_r;
+  logic                    bsync_out_s;
   (* ASYNC_REG = "TRUE" *) logic bsync_d1 = 1'b0;
   (* ASYNC_REG = "TRUE" *) logic bsync_d2 = 1'b0;
   logic                    bsync_d3 = 1'b0;
@@ -131,9 +133,23 @@ module bsync_generator (
     end
   end
 
-  always @(posedge clk) begin
-    bsync_r <= bsync_in;
-  end
+  /*
+   * The pad registers are IDDRE1/ODDRE1 rather than IOB-packed FDREs: an FDRE
+   * placed in an IO bitslice is limited to a 3.195 ns min period on -2
+   * UltraScale+, which device_clk exceeds in some configurations. Both
+   * primitives can only be placed in the pad's own bitslice and, used single
+   * rate, have the same one-cycle latency as the FDRE they replace.
+   */
+  IDDRE1 #(
+    .DDR_CLK_EDGE ("SAME_EDGE"),
+    .IS_CB_INVERTED (1'b1)
+  ) i_bsync_iddr (
+    .C (clk),
+    .CB (clk),
+    .D (bsync_in),
+    .R (1'b0),
+    .Q1 (bsync_r),
+    .Q2 ());
 
   /*
    * Unfortunately setup and hold are often ignored on the bsync signal relative
@@ -198,7 +214,7 @@ module bsync_generator (
 
   /*
    * bsync_counter is referenced to b_edge, 4 cycles after bsync_r captures the
-   * pad. Toggling BSYNC_LEAD cycles early (4 + 1 for bsync_out_r) launches
+   * pad. Toggling BSYNC_LEAD cycles early (4 + 1 for the ODDRE1) launches
    * the regenerated edge on the same device_clk edge that captures
    * the received one.
    * BSYNC_RATIO must be >= 3.
@@ -238,11 +254,16 @@ module bsync_generator (
     end
   end
 
-  always @(posedge clk) begin
-    bsync_out_r <= (curr_state == BSYNC_GEN && !disable_internal_bsync) ? bsync_buf : 1'b0;
-  end
+  assign bsync_out_s = (curr_state == BSYNC_GEN && !disable_internal_bsync) ? bsync_buf : 1'b0;
 
-  assign bsync_out = bsync_out_r;
+  ODDRE1 #(
+    .SIM_DEVICE (SIM_DEVICE)
+  ) i_bsync_oddr (
+    .C (clk),
+    .D1 (bsync_out_s),
+    .D2 (bsync_out_s),
+    .SR (1'b0),
+    .Q (bsync_out));
 
   always @(posedge clk) begin
     direction_r <= direction_s;
