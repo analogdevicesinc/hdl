@@ -43,6 +43,11 @@ set_property ASYNC_REG TRUE \
   [get_cells -hier {*cdc_sync_stage1_reg*}] \
   [get_cells -hier {*cdc_sync_stage2_reg*}]
 
+# The trigger presets rst_sync asynchronously, so rst_sync_d is the first stage
+# to sample it; ad_rst_constr.xdc only covers the preset chain.
+set_property ASYNC_REG TRUE [get_cells -hier \
+  -filter {NAME =~ *i_trig_sync/rst_sync_d_reg || NAME =~ *i_trig_sync/rst_reg}]
+
 set_false_path \
   -from [get_cells -hierarchical * -filter {NAME=~*i_regmap/up_direction_reg*}] \
   -to [get_cells -hierarchical * -filter {NAME=~*i_bsync_gen/bsync_counter_reg[*]}]
