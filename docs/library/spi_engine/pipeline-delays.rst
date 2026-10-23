@@ -38,10 +38,14 @@ module:
        value. The CS value change happens after the first
        :math:`2+t*((div+1)*2)` cycles.
    * - Sleep
-     - :math:`2 + t*((div+1)*2)`. Where :math:`t` is the sleep delay parameter
-       on the instruction, and :math:`div` is the prescaler register value.
+     - :math:`2 + (t+1)*((div+1)*2)`. Where :math:`t` is the sleep delay
+       parameter on the instruction, and :math:`div` is the prescaler register
+       value.
    * - Transfer
-     - 2 cycles, plus the transfer time.
+     - 2 cycles, plus the transfer time. In SDR mode, the transfer time is
+       :math:`n*N*((div+1)*2)`; in DDR mode, it is :math:`n*N*(div+1)`. Where
+       :math:`n` is the number of words in the transfer, :math:`N` is the word
+       length in bits, and :math:`div` is the prescaler register value.
 
 Counting from the execution module means that these values are useful for
 calculating the delays on the offload case (simply add up each instruction
