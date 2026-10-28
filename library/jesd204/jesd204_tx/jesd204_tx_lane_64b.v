@@ -51,23 +51,23 @@
 module jesd204_tx_lane_64b #(
   parameter ENABLE_FEC = 1'b0
 ) (
-  input clk,
-  input reset,
+  input             clk,
+  input             reset,
 
-  input [63:0] tx_data,
-  input tx_ready,
+  input      [63:0] tx_data,
+  input             tx_ready,
 
   output reg [63:0] phy_data,
-  output     [1:0] phy_header,
+  output     [1:0]  phy_header,
 
-  input lmc_edge,
-  input lmc_quarter_edge,
-  input eoemb,
+  input             lmc_edge,
+  input             lmc_quarter_edge,
+  input             eoemb,
 
   // Scrambling mandatory in 64bxxb, keep this for debugging purposes
-  input cfg_disable_scrambler,
-  input [1:0] cfg_header_mode,
-  input cfg_lane_disable
+  input             cfg_disable_scrambler,
+  input      [1:0]  cfg_header_mode,
+  input             cfg_lane_disable
 );
 
   reg  [63:0] scrambled_data;
