@@ -65,6 +65,7 @@ ad_ip_files axi_adrv9001 [list\
   "$ad_hdl_dir/library/common/ad_pnmon.v" \
   "$ad_hdl_dir/library/common/ad_pngen.v" \
   "$ad_hdl_dir/library/common/up_axi.v" \
+  "$ad_hdl_dir/library/common/util_ext_sync.v" \
   "$ad_hdl_dir/library/intel/common/up_xfer_cntrl_constr.sdc" \
   "$ad_hdl_dir/library/intel/common/up_xfer_status_constr.sdc" \
   "$ad_hdl_dir/library/intel/common/up_clock_mon_constr.sdc" \
@@ -86,6 +87,8 @@ ad_ip_files axi_adrv9001 [list\
   "axi_adrv9001_core.v" \
   "axi_adrv9001_constr.sdc" \
   "axi_adrv9001_tdd.v" \
+  "axi_adrv9001_sync.v" \
+  "axi_adrv9001_sync_ctrl.v" \
   "axi_adrv9001.v" ]
 
 # parameters

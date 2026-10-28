@@ -1,5 +1,5 @@
 ####################################################################################
-## Copyright (c) 2018 - 2025 Analog Devices, Inc.
+## Copyright (c) 2018 - 2026 Analog Devices, Inc.
 ### SPDX short identifier: BSD-1-Clause
 ## Auto-generated, do not modify!
 ####################################################################################
@@ -28,6 +28,7 @@ GENERIC_DEPS += ../common/up_delay_cntrl.v
 GENERIC_DEPS += ../common/up_tdd_cntrl.v
 GENERIC_DEPS += ../common/up_xfer_cntrl.v
 GENERIC_DEPS += ../common/up_xfer_status.v
+GENERIC_DEPS += ../common/util_ext_sync.v
 GENERIC_DEPS += adrv9001_aligner4.v
 GENERIC_DEPS += adrv9001_aligner8.v
 GENERIC_DEPS += adrv9001_pack.v
