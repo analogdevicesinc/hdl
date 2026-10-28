@@ -58,41 +58,46 @@ module jesd204_rx_lane_64b #(
   // sampled value is always the one from the half multiblock beat.
   parameter ALL_BUFFER_READY_DELAY = 0
 ) (
-  input clk,
-  input reset,
+  input                                  clk,
+  input                                  reset,
 
-  input device_clk,
-  input device_reset,
+  input                                  device_clk,
+  input                                  device_reset,
 
-  input [63:0] phy_data,
-  input [1:0] phy_header,
-  input phy_block_sync,
+  input      [63:0]                      phy_data,
+  input      [1:0]                       phy_header,
+  input                                  phy_block_sync,
 
-  output [TPL_DATA_PATH_WIDTH*8-1:0] rx_data,
+  output     [TPL_DATA_PATH_WIDTH*8-1:0] rx_data,
 
-  output reg buffer_ready_n = 'b1,
-  input all_buffer_ready_n,
-  input buffer_release_n,
+  output reg                             buffer_ready_n = 'b1,
+  input                                  all_buffer_ready_n,
+  input                                  buffer_release_n,
 
-  input lmfc_edge,
-  output emb_lock,
+  input                                  lmfc_edge,
+  output                                 emb_lock,
 
-  input cfg_disable_scrambler,
-  input [1:0] cfg_header_mode,  // 0 - CRC12 ; 1 - CRC3; 2 - FEC; 3 - CMD
-  input [4:0] cfg_rx_thresh_emb_err,
-  input [7:0] cfg_beats_per_multiframe,
+  input                                  cfg_disable_scrambler,
+  input      [1:0]                       cfg_header_mode,  // 0 - CRC12 ; 1 - CRC3; 2 - FEC; 3 - CMD
+  input      [4:0]                       cfg_rx_thresh_emb_err,
+  input      [7:0]                       cfg_beats_per_multiframe,
 
-  input ctrl_err_statistics_reset,
-  input [5:0] ctrl_err_statistics_mask,
-  output [31:0] status_err_statistics_cnt,
+  input                                  ctrl_err_statistics_reset,
+  input      [5:0]                       ctrl_err_statistics_mask,
+  output     [31:0]                      status_err_statistics_cnt,
 
-  output [2:0] status_lane_emb_state,
-  output reg [7:0] status_lane_skew
+  output     [2:0]                       status_lane_emb_state,
+  output reg [7:0]                       status_lane_skew,
+  input                                  cfg_lane_disable
 );
 
   reg  [11:0] crc12_calculated_prev;
   reg  [2:1]  buffer_not_ready_r;
   reg  [2:1]  buffer_ready_r;
+
+  reg  [5:0]  ctrl_err_statistics_mask_r;
+
+  (* dont_touch = "yes" *) reg [7:0] cfg_beats_per_multiframe_r;
 
   wire [63:0] phy_data_r;
   wire [11:0] crc12_received_r;
@@ -125,11 +130,12 @@ module jesd204_rx_lane_64b #(
   wire        fec_untrapped_error_flag;
   wire        buffer_not_ready_next;
   wire        buffer_ready_next;
-  reg  [2:1]  buffer_not_ready_r;
-  reg  [2:1]  buffer_ready_r;
-  reg  [5:0]  ctrl_err_statistics_mask_r;
 
   wire [7:0]  sh_count;
+
+  always @(posedge clk) begin
+    cfg_beats_per_multiframe_r <= cfg_beats_per_multiframe;
+  end
 
   jesd204_rx_header #(
     .ENABLE_FEC (ENABLE_FEC)
@@ -142,7 +148,7 @@ module jesd204_rx_lane_64b #(
 
     .cfg_header_mode(cfg_header_mode),
     .cfg_rx_thresh_emb_err(cfg_rx_thresh_emb_err),
-    .cfg_beats_per_multiframe(cfg_beats_per_multiframe),
+    .cfg_beats_per_multiframe(cfg_beats_per_multiframe_r),
 
     .emb_lock(emb_lock),
 
@@ -303,10 +309,10 @@ module jesd204_rx_lane_64b #(
   // Beat on which the aggregated ready status of all the lanes is evaluated.
   // ALL_BUFFER_READY_DELAY compensates for the pipeline stages on the
   // all_buffer_ready_n input, keeping the evaluated value the one from the half
-  // multiblock beat. sh_count wraps at cfg_beats_per_multiframe (= E*32-1) and
+  // multiblock beat. sh_count wraps at cfg_beats_per_multiframe_r (= E*32-1) and
   // eoemb is expected on sh_count 0, so as long as the delay stays well below
   // half a multiblock this cannot collide with either boundary.
-  wire [7:0] buffer_abort_beat = {1'b0,cfg_beats_per_multiframe[7:1]} +
+  wire [7:0] buffer_abort_beat = {1'b0,cfg_beats_per_multiframe_r[7:1]} +
                                  ALL_BUFFER_READY_DELAY;
 
   // Control when data is written to the elastic buffer
@@ -324,21 +330,25 @@ module jesd204_rx_lane_64b #(
   end
 
   always @(posedge clk) begin
-    if (reset | ~emb_lock | (fec_en & ~fec_data_out_valid)) begin
-      buffer_ready_n <= 1'b1;
+    if (cfg_lane_disable == 1'b1) begin
+      buffer_ready_n <= 1'b0;
     end else begin
-      // FEC data is delayed by 2 cycles
-      if (fec_en) begin
-        if (buffer_not_ready_r[2]) begin
-          buffer_ready_n <= 1'b1;
-        end else if (buffer_ready_r[2]) begin
-          buffer_ready_n <= 1'b0;
-        end
+      if (reset | ~emb_lock | (fec_en & ~fec_data_out_valid)) begin
+        buffer_ready_n <= 1'b1;
       end else begin
-        if (buffer_not_ready_next) begin
-          buffer_ready_n <= 1'b1;
-        end else if (buffer_ready_next) begin
-          buffer_ready_n <= 1'b0;
+        // FEC data is delayed by 2 cycles
+        if (fec_en) begin
+          if (buffer_not_ready_r[2]) begin
+            buffer_ready_n <= 1'b1;
+          end else if (buffer_ready_r[2]) begin
+            buffer_ready_n <= 1'b0;
+          end
+        end else begin
+          if (buffer_not_ready_next) begin
+            buffer_ready_n <= 1'b1;
+          end else if (buffer_ready_next) begin
+            buffer_ready_n <= 1'b0;
+          end
         end
       end
     end
