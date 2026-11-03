@@ -64,6 +64,13 @@ set_property -dict [list \
         ] \
         [ipx::get_user_parameters TRIGGER_STRETCH -of_objects [ipx::current_core]]
 
+set_property -dict [list \
+        "value_validation_type" "range_long" \
+        "value_validation_range_minimum" "0" \
+        "value_validation_range_maximum" "1" \
+        ] \
+        [ipx::get_user_parameters SYSREF_REGEN -of_objects [ipx::current_core]]
+
 adi_add_auto_fpga_spec_params
 ipx::create_xgui_files [ipx::current_core]
 

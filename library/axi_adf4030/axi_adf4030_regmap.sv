@@ -77,7 +77,7 @@ module axi_adf4030_regmap #(
 );
 
   // local parameters
-  localparam [31:0] CORE_VERSION = 32'h00010061;  // 1.00.a
+  localparam [31:0] CORE_VERSION = 32'h00010161;  // 1.01.a
   localparam [31:0] CORE_MAGIC   = 32'h41494F4E;  // AION
 
   // internal registers

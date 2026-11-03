@@ -42,7 +42,10 @@ module axi_adf4030 #(
   parameter FPGA_FAMILY = 0,
   // Number of active trigger channels
   parameter CHANNEL_COUNT = 1,
-  parameter TRIGGER_STRETCH = 0
+  parameter TRIGGER_STRETCH = 0,
+  // 1: sysref is regenerated from the BSYNC counter, synchronous to
+  // device_clk; 0: sysref is the received BSYNC
+  parameter SYSREF_REGEN = 0
 ) (
 
   inout  logic bsync_p,
@@ -89,6 +92,7 @@ module axi_adf4030 #(
   logic        bsync_captured;
   logic [ 2:0] bsync_state;
   logic        bsync_event;
+  logic        bsync_sysref;
   logic        manual_trig;
   logic        select_trig;
   logic        enable_debug_trig;
@@ -131,7 +135,7 @@ module axi_adf4030 #(
    .IOB            (bsync_n),
    .T              (direction));
 
-  assign sysref = external_bsync;
+  assign sysref = SYSREF_REGEN ? bsync_sysref : external_bsync;
 
   bsync_generator #(
     .SIM_DEVICE (SIM_DEVICE)
@@ -149,7 +153,8 @@ module axi_adf4030 #(
     .bsync_captured         (bsync_captured),
     .bsync_state            (bsync_state),
     .bsync_event            (bsync_event),
-    .bsync_out              (internal_bsync));
+    .bsync_out              (internal_bsync),
+    .bsync_sysref           (bsync_sysref));
 
   ad_rst i_trig_sync (
     .rst_async (trigger),

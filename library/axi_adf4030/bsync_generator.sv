@@ -51,7 +51,8 @@ module bsync_generator #(
   output             bsync_captured,
   output     [ 2:0]  bsync_state,
   output             bsync_event,
-  output             bsync_out
+  output             bsync_out,
+  output             bsync_sysref
 );
 
   localparam                   STATE_WIDTH            = 3;
@@ -69,6 +70,7 @@ module bsync_generator #(
   logic                    b_edge;
   logic                    b_captured;
   logic                    bsync_buf;
+  logic                    sysref_buf;
   logic                    bsync_r;
   logic                    bsync_out_s;
   (* ASYNC_REG = "TRUE" *) logic bsync_d1 = 1'b0;
@@ -254,6 +256,23 @@ module bsync_generator #(
     end
   end
 
+  /*
+   * SYSREF for device_clk consumers, toggled with bsync_buf: a flop sampling
+   * it captures the edge on the same device_clk edge that captures the
+   * received BSYNC, without sampling the pad, whose phase to device_clk is
+   * set by the ADF4030 alignment and can sit in the capture flop's setup or
+   * hold window.
+   */
+  always @(posedge clk) begin
+    if (rstn == 1'b0 || curr_state != BSYNC_GEN) begin
+      sysref_buf <= 1'b0;
+    end else if (bsync_counter == toggle_half) begin
+      sysref_buf <= 1'b0;
+    end else if (bsync_counter == toggle_full) begin
+      sysref_buf <= 1'b1;
+    end
+  end
+
   assign bsync_out_s = (curr_state == BSYNC_GEN && !disable_internal_bsync) ? bsync_buf : 1'b0;
 
   ODDRE1 #(
@@ -307,5 +326,6 @@ module bsync_generator #(
   assign bsync_captured = b_captured;
   assign bsync_state = curr_state;
   assign bsync_event = bsync_event_r;
+  assign bsync_sysref = sysref_buf;
 
 endmodule
