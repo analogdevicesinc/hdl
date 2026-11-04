@@ -97,6 +97,8 @@ module jesd204_rx_lane_64b #(
 
   reg  [5:0]  ctrl_err_statistics_mask_r;
 
+  reg         emb_lock_r = 1'b0;
+
   (* dont_touch = "yes" *) reg [7:0] cfg_beats_per_multiframe_r;
 
   wire [63:0] phy_data_r;
@@ -329,11 +331,21 @@ module jesd204_rx_lane_64b #(
     buffer_ready_r <= {buffer_ready_r[1], buffer_ready_next};
   end
 
+  // Register emb_lock signal for improving timing on this long combinational path.
+  // Upon locking onto the input data stream, this would cause buffer_ready_n to
+  // become 0 one multiblock later.
+  // Upon losing the lock, buffer_ready_n would become 1 one clock cycle later.
+  // buffer_ready_next (i.e. eomb) should not assert in that clock cycle, since a
+  // valid end of multiblock has not been detected.
+  always @(posedge clk) begin
+    emb_lock_r <= emb_lock;
+  end
+
   always @(posedge clk) begin
     if (cfg_lane_disable == 1'b1) begin
       buffer_ready_n <= 1'b0;
     end else begin
-      if (reset | ~emb_lock | (fec_en & ~fec_data_out_valid)) begin
+      if (reset | ~emb_lock_r | (fec_en & ~fec_data_out_valid)) begin
         buffer_ready_n <= 1'b1;
       end else begin
         // FEC data is delayed by 2 cycles
