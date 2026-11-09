@@ -33,7 +33,7 @@ Supported carriers
      - Carrier
      - FMC slot
    * - :adi:`ADRV9371 <EVAL-ADRV9371>`
-     - :intel:`A10SoC <content/www/us/en/products/details/fpga/development-kits/arria/10-sx.html>`
+     - :altera:`A10SoC <products/devkit/po-3006/arria-10-sx-soc-development-kit>`
      - FMCA
    * -
      - :xilinx:`KCU105`
