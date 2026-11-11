@@ -93,6 +93,7 @@ module axi_dmac_reset_manager #(
   reg needs_reset = 1'b0;
   reg do_reset = 1'b0;
   reg do_enable = 1'b0;
+  reg reset_seen = 1'b0;
 
   wire enabled_dest;
   wire enabled_src;
@@ -156,6 +157,21 @@ module axi_dmac_reset_manager #(
    * going through a startup sequence. To avoid missing the event store it for
    * later.
    */
+  /*
+   * req_resetn only falls a few cycles after do_reset because the reset is
+   * resynchronized through every clock domain. Leave STATE_RESET only after
+   * the request-domain reset has been seen asserted, otherwise the stale
+   * req_resetn=1 ends the reset early and a request accepted while the
+   * domains are still in reset is lost.
+   */
+  always @(posedge clk) begin
+    if (state == STATE_DO_RESET) begin
+      reset_seen <= 1'b0;
+    end else if (req_resetn == 1'b0) begin
+      reset_seen <= 1'b1;
+    end
+  end
+
   always @(posedge clk) begin
     if (state == STATE_RESET) begin
       needs_reset <= 1'b0;
@@ -178,7 +194,7 @@ module axi_dmac_reset_manager #(
          * ctrl_enable == 1'b0, otherwise we'd go through the reset sequence
          * again and again.
          */
-        if (ctrl_enable == 1'b1 && req_resetn == 1'b1) begin
+        if (ctrl_enable == 1'b1 && req_resetn == 1'b1 && reset_seen == 1'b1) begin
           state <= STATE_DISABLED;
         end
       end
