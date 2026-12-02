@@ -127,6 +127,8 @@ set_instance_parameter_value sys_hps EMIF_DDR_WIDTH {64}
 set_instance_parameter_value sys_hps F2SINTERRUPT_Enable {1}
 set_instance_parameter_value sys_hps F2S_ADDRESS_WIDTH {32}
 set_instance_parameter_value sys_hps F2S_Width {5}
+set_instance_parameter_value sys_hps F2S_mode {1}
+set_instance_parameter_value sys_hps F2S_Route_config {2}
 set_instance_parameter_value sys_hps FPGA_PERIPHERAL_OUTPUT_CLOCK_FREQ_EMAC0_GTX_CLK {100}
 set_instance_parameter_value sys_hps FPGA_PERIPHERAL_OUTPUT_CLOCK_FREQ_EMAC1_GTX_CLK {100}
 set_instance_parameter_value sys_hps FPGA_PERIPHERAL_OUTPUT_CLOCK_FREQ_EMAC2_GTX_CLK {100}
@@ -208,6 +210,31 @@ add_connection sys_hps.h2f_user0_clock sys_dma_clk.clk_in
 
 add_connection sys_dma_clk.clk sys_hps.f2h_axi_clock
 add_connection sys_dma_clk.clk_reset sys_hps.f2h_axi_reset
+
+# ACE-Lite with the Altera HPS baseline's attributes (AxCACHE 2, AxPROT 1);
+# AXI-4 with SDRAM-direct routing reads back zeros on hardware.
+
+add_instance sys_f2h_cct intel_cache_coherency_translator
+set_instance_parameter_value sys_f2h_cct ADDR_WIDTH {32}
+set_instance_parameter_value sys_f2h_cct DATA_WIDTH {512}
+set_instance_parameter_value sys_f2h_cct AXM_ID_WIDTH {5}
+set_instance_parameter_value sys_f2h_cct AXS_ID_WIDTH {5}
+set_instance_parameter_value sys_f2h_cct ARDOMAIN_OVERRIDE {0}
+set_instance_parameter_value sys_f2h_cct AWDOMAIN_OVERRIDE {0}
+set_instance_parameter_value sys_f2h_cct ARCACHE_OVERRIDE_EN {1}
+set_instance_parameter_value sys_f2h_cct ARCACHE_OVERRIDE {2}
+set_instance_parameter_value sys_f2h_cct AWCACHE_OVERRIDE_EN {1}
+set_instance_parameter_value sys_f2h_cct AWCACHE_OVERRIDE {2}
+set_instance_parameter_value sys_f2h_cct AxPROT_OVERRIDE_EN {1}
+set_instance_parameter_value sys_f2h_cct AxPROT_OVERRIDE {1}
+set_instance_parameter_value sys_f2h_cct AxUSER_SELECTION {0}
+set_instance_parameter_value sys_f2h_cct ReadIssuingCapability {8}
+set_instance_parameter_value sys_f2h_cct WriteIssuingCapability {8}
+set_instance_parameter_value sys_f2h_cct CombinedIssuingCapability {16}
+add_connection sys_dma_clk.clk sys_f2h_cct.clock
+add_connection sys_dma_clk.clk_reset sys_f2h_cct.reset
+add_connection sys_f2h_cct.m0 sys_hps.f2h_axi_slave
+set_connection_parameter_value sys_f2h_cct.m0/sys_hps.f2h_axi_slave baseAddress {0x0}
 
 # sys-id
 
@@ -340,7 +367,7 @@ add_connection sys_clk.clk_reset hps_m.clk_reset
 
 set_interface_property fpga_m_master EXPORT_OF fpga_m.master
 set_interface_property hps_m_master EXPORT_OF hps_m.master
-add_connection hps_m.master sys_hps.f2h_axi_slave
+add_connection hps_m.master sys_f2h_cct.s0
 
 set_domain_assignment {$system} {qsys_mm.enableEccProtection} {FALSE}
 set_domain_assignment {$system} {qsys_mm.insertDefaultSlave} {FALSE}
@@ -349,8 +376,8 @@ set_domain_assignment {$system} {qsys_mm.insertDefaultSlave} {FALSE}
 
 proc ad_dma_interconnect {m_port} {
 
-    add_connection ${m_port} sys_hps.f2h_axi_slave
-    set_connection_parameter_value ${m_port}/sys_hps.f2h_axi_slave baseAddress {0x0}
+    add_connection ${m_port} sys_f2h_cct.s0
+    set_connection_parameter_value ${m_port}/sys_f2h_cct.s0 baseAddress {0x0}
 }
 
 proc ad_cpu_interrupt {m_irq m_port} {
