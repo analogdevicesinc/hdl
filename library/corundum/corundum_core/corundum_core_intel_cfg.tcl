@@ -46,8 +46,9 @@ puts "Git tag: ${git_tag}"
 if {![info exists board]} { set board fm87 }
 if {![info exists eth_rate]} { set eth_rate 10 }
 switch -- $board {
-  fm87    { lassign {0x4362D0DD 0x0087 4} fpga_id board_device_id clk_period }
-  default { error "board must be fm87" }
+  fm87    { lassign {0x4362D0DD 0x0087 4 1} fpga_id board_device_id clk_num clk_denom }
+  a5e     { lassign {0x0364F0DD 0x0A5E 16 3} fpga_id board_device_id clk_num clk_denom }
+  default { error "board must be fm87 or a5e" }
 }
 
 # FW and board IDs
@@ -92,10 +93,10 @@ set SCHED_PER_IF $PORTS_PER_IF
 set PORT_MASK "0"
 
 # Clock configuration
-set CLK_PERIOD_NS_NUM $clk_period
-set CLK_PERIOD_NS_DENOM "1"
-set PTP_CLK_PERIOD_NS_NUM $clk_period
-set PTP_CLK_PERIOD_NS_DENOM "1"
+set CLK_PERIOD_NS_NUM $clk_num
+set CLK_PERIOD_NS_DENOM $clk_denom
+set PTP_CLK_PERIOD_NS_NUM $clk_num
+set PTP_CLK_PERIOD_NS_DENOM $clk_denom
 
 # PTP configuration
 set PTP_CLOCK_PIPELINE "0"
