@@ -51,6 +51,7 @@ source "$script_dir/util_cdc_constr.tcl"
 util_cdc_sync_data_constr {*|jesd204_up_rx:i_up_rx|sync_data:i_cdc_status}
 util_cdc_sync_data_constr {*|jesd204_up_rx:i_up_rx|sync_data:i_cdc_cfg}
 util_cdc_sync_event_constr {*|jesd204_up_sysref:i_up_sysref|sync_event:i_cdc_sysref_event}
+util_cdc_sync_event_constr {*|sync_event:i_sync_frame_align_err}
 util_cdc_sync_bits_constr {*|jesd204_up_rx:i_up_rx|jesd204_up_rx_lane:gen_lane[*].i_up_rx_lane|sync_bits:i_cdc_status_ready}
 
 # set_max_skew?
@@ -58,6 +59,11 @@ set_false_path \
   -to [get_registers {*|jesd204_up_rx:i_up_rx|jesd204_up_rx_lane:gen_lane[*].i_up_rx_lane|up_status_latency[*]}]
 
 util_cdc_sync_bits_constr {*|jesd204_up_rx:i_up_rx|jesd204_up_rx_lane:gen_lane[*].i_up_rx_lane|jesd204_up_ilas_mem:i_ilas_mem|sync_bits:i_cdc_ilas_ready}
+
+# The ILAS memory is only read after i_cdc_ilas_ready reports it as captured
+set_false_path \
+  -from [get_registers -nowarn {*|jesd204_up_rx:i_up_rx|jesd204_up_rx_lane:gen_lane[*].i_up_rx_lane|jesd204_up_ilas_mem:i_ilas_mem|mem*}] \
+  -to [get_registers {*|jesd204_up_rx:i_up_rx|jesd204_up_rx_lane:gen_lane[*].i_up_rx_lane|jesd204_up_ilas_mem:i_ilas_mem|up_rdata[*]}]
 
 set_false_path \
   -to [get_pins -compatibility_mode {*|jesd204_up_common:i_up_common|up_core_reset_all|clrn}]
