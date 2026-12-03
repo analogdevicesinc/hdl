@@ -280,18 +280,15 @@ module i3c_controller_word (
             `CMDW_MSG_RX: begin
               if (i == 8) begin
                 // T
-                if (sdi_ready) begin
-                  if (cmdw_header == `CMDW_STOP_PP) begin
-                    // Peek next command to see if the controller wishes to
-                    // end the SM_TRANSFER.
-                    cmd_r <= `MOD_BIT_CMD_START_;
-                  end else begin
-                    // continue, if peripheral wishes to do so
-                    cmd_r <= `MOD_BIT_CMD_ACK_SDR_;
-                    do_rx_t <= 1'b1;
-                  end
+                // Peek next command: continue only if more bytes of this
+                // read follow, otherwise end the read (next is STOP, Sr or
+                // a new command).
+                if (sdi_ready & cmdw_header == `CMDW_MSG_RX) begin
+                  // continue, if peripheral wishes to do so
+                  cmd_r <= `MOD_BIT_CMD_ACK_SDR_;
+                  do_rx_t <= 1'b1;
                 end else begin
-                  cmd_r <= `MOD_BIT_CMD_START_; // stop
+                  cmd_r <= `MOD_BIT_CMD_START_;
                 end
               end else begin
                 // SDI
