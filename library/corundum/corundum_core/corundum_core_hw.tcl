@@ -75,7 +75,7 @@ set ip_files [concat [list \
 ] $core_files]
 
 ad_ip_parameter BOARD STRING fm87 false {
-  ALLOWED_RANGES {fm87}
+  ALLOWED_RANGES {fm87 a5e}
   AFFECTS_GENERATION true
 }
 corundum_intel_eth_params

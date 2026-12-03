@@ -121,6 +121,7 @@ INTEL_DEPS += corundum_core_params_fm87_10g.vh
 INTEL_DEPS += corundum_core_params_fm87_25g.vh
 INTEL_DEPS += corundum_core_params_fm87_40g.vh
 INTEL_DEPS += corundum_core_params_fm87_100g.vh
+INTEL_DEPS += corundum_core_params_a5e_10g.vh
 INTEL_DEPS += ptp_td_leaf.sdc
 
 include ../../scripts/library.mk
