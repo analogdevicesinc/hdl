@@ -90,7 +90,7 @@ module i3c_controller_unpack (
     end
   end
 
-  assign u32_ready = sm == SM_GET & (reset_n & ~stop);
+  assign u32_ready = sm == SM_GET && (reset_n && !stop);
   assign u8_valid = sm == SM_PUT;
   assign u8_lvl = u8_lvl_reg;
   assign u8 = u32_reg[7:0];
