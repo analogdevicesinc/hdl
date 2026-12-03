@@ -102,6 +102,7 @@ module i3c_controller_cmd_parser (
 
   reg         wr_bytes_stop_reg;
   reg [11:0]  wr_bytes_lvl_reg;
+  reg         rx_done;
 
   wire        cmdp_rnw;
   wire [11:0] cmdp_buffer_len;
@@ -115,6 +116,8 @@ module i3c_controller_cmd_parser (
   wire        error_nack_resp;
 
   wire [11:0] cmdr1_len;
+  wire        rx_wait;
+  wire        error_any;
 
   always @(posedge clk) begin
     if (!reset_n) begin
@@ -141,7 +144,10 @@ module i3c_controller_cmd_parser (
           sm <= cmdp_ready ? SM_XFER_WAIT_READY : sm;
           end
         SM_XFER_WAIT_READY: begin
-          if (cmdp_ready) begin
+          // With SR chaining the framing accepts the next command before the
+          // last byte of a read is received, so wait for the read to finish
+          // (or fail) before issuing the receipt.
+          if (cmdp_ready & (~rx_wait | rx_done | error_any)) begin
             sm <= SM_PRE_RECEIPT;
           end
 
@@ -194,6 +200,14 @@ module i3c_controller_cmd_parser (
   // Clear when cmr is read, since some RX transfer might get NACKed at
   // 0 bytes (no sdi_last).
   always @(posedge clk) begin
+    if (sm == SM_RECEIVE) begin
+      rx_done <= 1'b0;
+    end else if (wr_bytes_stop_reg) begin
+      rx_done <= 1'b1;
+    end
+  end
+
+  always @(posedge clk) begin
     wr_bytes_stop_reg <= wr_bytes_stop;
     if (cmdr_valid & cmdr_ready) begin
       wr_bytes_lvl_reg <= 0;
@@ -235,6 +249,11 @@ module i3c_controller_cmd_parser (
   assign error_nack_bcast = cmdp_error[0];
   assign error_unknown_da = cmdp_error[1];
   assign error_nack_resp  = cmdp_error[2];
+
+  assign rx_wait   = cmdp_rnw & |cmdp_buffer_len &
+                     ~(cmdp_ccc & ~cmdp_ccc_direct & (cmdp_ccc_id == CCC_ENTDAA));
+  assign error_any = error_nack_bcast | error_unknown_da | error_nack_resp |
+                     error_nack_bcast_reg | error_unknown_da_reg | error_nack_resp_reg;
 
   // Remove reserved bits.
   assign cmdp = {
