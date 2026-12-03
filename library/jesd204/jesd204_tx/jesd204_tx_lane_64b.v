@@ -70,18 +70,18 @@ module jesd204_tx_lane_64b #(
   input cfg_lane_disable
 );
 
-  reg [63:0] scrambled_data;
-  reg [63:0] scrambled_data_d1;
-  reg lmc_edge_d1 = 'b0;
-  reg lmc_edge_d2 = 'b0;
-  reg lmc_edge_d3 = 'b0;
-  reg lmc_quarter_edge_d1 = 'b0;
-  reg lmc_quarter_edge_d2 = 'b0;
-  reg lmc_quarter_edge_d3 = 'b0;
-  reg tx_ready_d1 = 'b0;
-  reg tx_ready_d2 = 'b0;
-  reg eoemb_d1 = 'b0;
-  reg [11:0] crc12_d1 = 'b0;
+  reg  [63:0] scrambled_data;
+  reg  [63:0] scrambled_data_d1;
+  reg         lmc_edge_d1 = 'b0;
+  reg         lmc_edge_d2 = 'b0;
+  reg         lmc_edge_d3 = 'b0;
+  reg         lmc_quarter_edge_d1 = 'b0;
+  reg         lmc_quarter_edge_d2 = 'b0;
+  reg         lmc_quarter_edge_d3 = 'b0;
+  reg         tx_ready_d1 = 'b0;
+  reg         tx_ready_d2 = 'b0;
+  reg         eoemb_d1 = 'b0;
+  reg  [11:0] crc12_d1 = 'b0;
 
   wire [63:0] tx_data_msb_s;
   wire [63:0] scrambled_data_s;
@@ -135,7 +135,7 @@ module jesd204_tx_lane_64b #(
     .data_in(scrambled_data),
     .crc12(crc12));
 
-  if(ENABLE_FEC) begin : gen_fec
+  if (ENABLE_FEC) begin : gen_fec
     wire [63:0] fec_data_in;
 
     // The encoder shifts data_in[0] first and expects eomb with the last
@@ -146,14 +146,14 @@ module jesd204_tx_lane_64b #(
     end
 
     jesd204_fec_encode #(
-      .DATA_WIDTH     (64)
+      .DATA_WIDTH (64)
     ) jesd204_fec_encode (
-      .fec         (fec),
-      .clk         (clk),
-      .rst         (~tx_ready),
-      .shift_en    (tx_ready_d2),
-      .eomb        (lmc_edge_d2),
-      .data_in     (fec_data_in));
+      .clk        (clk),
+      .rst        (~tx_ready),
+      .shift_en   (tx_ready_d2),
+      .eomb       (lmc_edge_d2),
+      .data_in    (fec_data_in),
+      .fec        (fec));
   end else begin : gen_no_fec
     assign fec = 26'b0;
   end

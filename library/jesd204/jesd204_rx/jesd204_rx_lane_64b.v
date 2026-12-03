@@ -87,6 +87,8 @@ module jesd204_rx_lane_64b #(
 );
 
   reg  [11:0] crc12_calculated_prev;
+  reg  [2:1]  buffer_not_ready_r;
+  reg  [2:1]  buffer_ready_r;
 
   wire [63:0] phy_data_r;
   wire [11:0] crc12_received_r;
@@ -96,33 +98,31 @@ module jesd204_rx_lane_64b #(
   wire [11:0] crc12_received;
   wire [11:0] crc12_calculated;
 
-  wire event_invalid_header;
-  wire event_unexpected_eomb;
-  wire event_unexpected_eoemb;
-  wire event_crc12_mismatch;
-  wire event_fec_trapped_error_flag;
-  wire event_fec_untrapped_error_flag;
-  wire err_cnt_rst;
+  wire        event_invalid_header;
+  wire        event_unexpected_eomb;
+  wire        event_unexpected_eoemb;
+  wire        event_crc12_mismatch;
+  wire        event_fec_trapped_error_flag;
+  wire        event_fec_untrapped_error_flag;
+  wire        err_cnt_rst;
 
   wire [63:0] rx_data_msb_s;
 
-  wire eomb;
-  wire eoemb;
-  wire eomb_r;
-  wire valid_fec;
+  wire        eomb;
+  wire        eoemb;
+  wire        eomb_r;
+  wire        valid_fec;
   wire [25:0] fec_received;
-  wire fec_en;
+  wire        fec_en;
   wire [63:0] fec_data_out;
   wire [63:0] scram_data_in;
-  wire fec_data_out_valid;
-  wire fec_trapped_error_flag;
-  wire fec_untrapped_error_flag;
-  wire buffer_not_ready_next;
-  wire buffer_ready_next;
-  reg [2:1] buffer_not_ready_r;
-  reg [2:1] buffer_ready_r;
+  wire        fec_data_out_valid;
+  wire        fec_trapped_error_flag;
+  wire        fec_untrapped_error_flag;
+  wire        buffer_not_ready_next;
+  wire        buffer_ready_next;
 
-  wire [7:0] sh_count;
+  wire [7:0]  sh_count;
 
   jesd204_rx_header #(
     .ENABLE_FEC (ENABLE_FEC)
@@ -206,7 +206,7 @@ module jesd204_rx_lane_64b #(
 
   genvar j;
 
-  if(ENABLE_FEC) begin : gen_fec
+  if (ENABLE_FEC) begin : gen_fec
     wire [63:0] fec_data_in;
     wire [63:0] fec_data_out_rev;
     wire fec_eomb;
@@ -225,16 +225,16 @@ module jesd204_rx_lane_64b #(
     jesd204_fec_decode #(
       .DATA_WIDTH (64)
     ) jesd204_fec_decode (
-      .data_out              (fec_data_out_rev),
-      .data_out_valid        (fec_data_out_valid),
-      .trapped_error_flag    (fec_trapped_error_flag),
-      .untrapped_error_flag  (fec_untrapped_error_flag),
-      .clk                   (clk),
-      .rst                   (reset),
-      .eomb                  (fec_eomb),
-      .fec_in_valid          (valid_fec),
-      .fec_in                (fec_received),
-      .data_in               (fec_data_in));
+      .clk                  (clk),
+      .rst                  (reset),
+      .eomb                 (fec_eomb),
+      .fec_in_valid         (valid_fec),
+      .fec_in               (fec_received),
+      .data_in              (fec_data_in),
+      .data_out             (fec_data_out_rev),
+      .data_out_valid       (fec_data_out_valid),
+      .trapped_error_flag   (fec_trapped_error_flag),
+      .untrapped_error_flag (fec_untrapped_error_flag));
 
     assign fec_en = cfg_header_mode == 2'd2;
     assign scram_data_in = fec_en ? fec_data_out : phy_data;
@@ -308,16 +308,16 @@ module jesd204_rx_lane_64b #(
       buffer_ready_n <= 1'b1;
     end else begin
       // FEC data is delayed by 2 cycles
-      if(fec_en) begin
-        if(buffer_not_ready_r[2]) begin
+      if (fec_en) begin
+        if (buffer_not_ready_r[2]) begin
           buffer_ready_n <= 1'b1;
-        end else if(buffer_ready_r[2]) begin
+        end else if (buffer_ready_r[2]) begin
           buffer_ready_n <= 1'b0;
         end
       end else begin
-        if(buffer_not_ready_next) begin
+        if (buffer_not_ready_next) begin
           buffer_ready_n <= 1'b1;
-        end else if(buffer_ready_next) begin
+        end else if (buffer_ready_next) begin
           buffer_ready_n <= 1'b0;
         end
       end
