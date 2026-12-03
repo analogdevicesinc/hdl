@@ -165,18 +165,33 @@ module jesd204_up_common #(
     end
   end
 
-  wire core_reset_all = up_reset_core | core_reset_ext;
+  /*
+   * up_core_reset_all is the asynchronous reset of the core and device reset
+   * synchronizers, so it is driven from a register to keep combinational
+   * glitches off it. core_reset_ext still asserts it immediately through the
+   * preset. On release, up_core_reset_ext keeps D high for two more cycles,
+   * so the preset never releases into a changing D.
+   */
+  reg up_core_reset_all = 1'b1;
 
-  always @(posedge core_clk or posedge core_reset_all) begin
-    if (core_reset_all == 1'b1) begin
+  always @(posedge up_clk or posedge core_reset_ext) begin
+    if (core_reset_ext == 1'b1) begin
+      up_core_reset_all <= 1'b1;
+    end else begin
+      up_core_reset_all <= up_reset_core | up_core_reset_ext;
+    end
+  end
+
+  always @(posedge core_clk or posedge up_core_reset_all) begin
+    if (up_core_reset_all == 1'b1) begin
       core_reset_vector <= 5'b11111;
     end else begin
       core_reset_vector <= {1'b0,core_reset_vector[4:1]};
     end
   end
 
-  always @(posedge device_clk or posedge core_reset_all) begin
-    if (core_reset_all == 1'b1) begin
+  always @(posedge device_clk or posedge up_core_reset_all) begin
+    if (up_core_reset_all == 1'b1) begin
       device_reset_vector <= 5'b11111;
     end else begin
       device_reset_vector <= {1'b0,device_reset_vector[4:1]};

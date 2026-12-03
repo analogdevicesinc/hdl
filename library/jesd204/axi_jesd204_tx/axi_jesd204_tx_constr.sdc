@@ -54,11 +54,14 @@ util_cdc_sync_data_constr {*|jesd204_up_tx:i_up_tx|sync_data:i_cdc_status}
 util_cdc_sync_bits_constr {*|jesd204_up_tx:i_up_tx|sync_bits:i_cdc_sync}
 
 set_false_path \
-  -from [get_registers {*|jesd204_up_common:i_up_common|up_reset_core}] \
+  -to [get_pins -compatibility_mode {*|jesd204_up_common:i_up_common|up_core_reset_all|clrn}]
+
+set_false_path \
+  -from [get_registers {*|jesd204_up_common:i_up_common|up_core_reset_all}] \
   -to [get_registers {*|jesd204_up_common:i_up_common|core_reset_vector[*]}]
 
 set_false_path \
-  -from [get_registers {*|jesd204_up_common:i_up_common|up_reset_core}] \
+  -from [get_registers {*|jesd204_up_common:i_up_common|up_core_reset_all}] \
   -to [get_registers {*|jesd204_up_common:i_up_common|device_reset_vector[*]}]
 
 set_false_path \
