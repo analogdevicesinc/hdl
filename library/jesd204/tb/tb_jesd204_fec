@@ -24,7 +24,6 @@ SOURCE+=" ../jesd204_tx/jesd204_tx_header.v"
 SOURCE+=" ../jesd204_tx/jesd204_tx_ctrl.v"
 SOURCE+=" ../jesd204_tx/jesd204_tx.v"
 
-SOURCE+=" ../jesd204_rx/jesd204_rx_fec_lfsr.sv"
 SOURCE+=" ../jesd204_rx/jesd204_fec_decode.sv"
 SOURCE+=" ../jesd204_rx/jesd204_rx_lane.v"
 SOURCE+=" ../jesd204_rx/jesd204_rx_lane_64b.v"

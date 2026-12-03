@@ -51,7 +51,7 @@
 
 // Checks lfsr_input, configured as the JESD204C FEC parity generator, against
 // a bit-serial division by g(x) = x^26 + x^21 + x^17 + x^9 + x^4 + 1 with
-// random shift counts, shift enables and shift register resets.
+// random shift counts, shift enables and shift register loads.
 
 module tb_lfsr_input;
   localparam LFSR_WIDTH = 26;
@@ -67,7 +67,7 @@ module tb_lfsr_input;
   logic [MAX_SHIFT_CNT-1:0]           data_out;
   logic [LFSR_WIDTH:1]                shift_reg;
   logic                               rst = 1'b1;
-  logic                               shift_reg_reset = 1'b0;
+  logic                               load_en = 1'b0;
   logic                               shift_en = 1'b0;
   logic [$clog2(MAX_SHIFT_CNT)-1:0]   shift_cnt = '0;
   logic [MAX_SHIFT_CNT-1:0]           data_in = '0;
@@ -115,7 +115,7 @@ module tb_lfsr_input;
     step <= step + 1;
 
     shift_en <= ($urandom % 4) != 0;
-    shift_reg_reset <= ($urandom % 10) == 0;
+    load_en <= ($urandom % 10) == 0;
     shift_cnt <= $urandom % MAX_SHIFT_CNT;
     data_in <= {$urandom, $urandom};
 
@@ -145,28 +145,29 @@ module tb_lfsr_input;
       end
       exp_data_out_mask = (MAX_SHIFT_CNT'(1) << (shift_cnt + 1)) - 1;
       exp_shift_reg = r;
-      rem = shift_reg_reset ? '0 : r;
-    end else if (shift_reg_reset) begin
+      rem = load_en ? '0 : r;
+    end else if (load_en) begin
       exp_shift_reg = '0;
       rem = '0;
     end
   end
 
   lfsr_input #(
-    .LFSR_WIDTH        (LFSR_WIDTH),
-    .RESET_VAL         (RESET_VAL),
-    .LFSR_POLYNOMIAL   (LFSR_POLYNOMIAL),
-    .MAX_SHIFT_CNT     (MAX_SHIFT_CNT)
-  ) lfsr_input (
-    .data_out          (data_out),
-    .shift_reg         (shift_reg),
-    .shift_reg_next    (),
-    .clk               (clk),
-    .rst               (rst),
-    .shift_reg_reset   (shift_reg_reset),
-    .shift_en          (shift_en),
-    .shift_cnt         (shift_cnt),
-    .data_in           (data_in));
+    .LFSR_WIDTH          (LFSR_WIDTH),
+    .RESET_VAL           (RESET_VAL),
+    .FEEDBACK_POLYNOMIAL (LFSR_POLYNOMIAL),
+    .MAX_SHIFT_CNT       (MAX_SHIFT_CNT)
+  ) i_lfsr (
+    .clk                 (clk),
+    .rst                 (rst),
+    .load_en             (load_en),
+    .load_data           (RESET_VAL),
+    .shift_en            (shift_en),
+    .shift_cnt           (shift_cnt),
+    .data_in             (data_in),
+    .data_out            (data_out),
+    .shift_reg           (shift_reg),
+    .shift_reg_next      ());
 
 endmodule
 

@@ -52,12 +52,14 @@
 module jesd204_fec_encode #(
   parameter DATA_WIDTH = 64
 ) (
-  output logic [25:0]                        fec,
-  input  wire                                clk,
-  input  wire                                rst,
-  input  wire                                shift_en,
-  input  wire                                eomb,
-  input  wire  [DATA_WIDTH-1:0]              data_in
+  input  wire                  clk,
+  input  wire                  rst,
+
+  input  wire                  shift_en,
+  input  wire                  eomb,
+  input  wire [DATA_WIDTH-1:0] data_in,
+
+  output logic [25:0]          fec
 );
 
   localparam [$clog2(DATA_WIDTH)-1:0] SHIFT_CNT = DATA_WIDTH-1;
@@ -74,24 +76,28 @@ module jesd204_fec_encode #(
   genvar ii;
 
   // Reverse order of FEC bits so that fec[25:0] matches FEC[25:0] from the JESD204 specification
-  for(ii = 0; ii < 26; ii = ii + 1) begin : reverse_gen
+  for (ii = 0; ii < 26; ii = ii + 1) begin : reverse_gen
     assign fec[ii] = fec_reversed[25-ii];
   end
 
+  // shift_en stays high while the link runs, so fec holds the parity of the
+  // multiblock that ended at eomb for only the following cycle;
+  // jesd204_tx_header latches it on its lmc_edge, one cycle after eomb.
   lfsr_input #(
-    .LFSR_WIDTH        (26),
-    .RESET_VAL         ('0),
-    .LFSR_POLYNOMIAL   (FEC_POLYNOMIAL),
-    .MAX_SHIFT_CNT     (DATA_WIDTH)
-  ) lfsr_input (
-    .data_out          (),
-    .shift_reg         (fec_reversed),
-    .shift_reg_next    (),
-    .clk               (clk),
-    .rst               (rst),
-    .shift_en          (shift_en),
-    .shift_reg_reset   (eomb),
-    .shift_cnt         (SHIFT_CNT),
-    .data_in           (data_in));
+    .LFSR_WIDTH          (26),
+    .RESET_VAL           ('0),
+    .FEEDBACK_POLYNOMIAL (FEC_POLYNOMIAL),
+    .MAX_SHIFT_CNT       (DATA_WIDTH)
+  ) i_lfsr (
+    .clk                 (clk),
+    .rst                 (rst),
+    .load_en             (eomb),
+    .load_data           ('0),
+    .shift_en            (shift_en),
+    .shift_cnt           (SHIFT_CNT),
+    .data_in             (data_in),
+    .data_out            (),
+    .shift_reg           (fec_reversed),
+    .shift_reg_next      ());
 
 endmodule

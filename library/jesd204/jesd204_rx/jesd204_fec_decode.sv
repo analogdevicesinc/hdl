@@ -52,31 +52,49 @@
 module jesd204_fec_decode #(
   parameter DATA_WIDTH = 64
 ) (
-  output logic [DATA_WIDTH-1:0]              data_out,
-  output logic                               data_out_valid,
-  output logic                               trapped_error_flag,
-  output logic                               untrapped_error_flag,
-  input  wire                                clk,
-  input  wire                                rst,
-  input  wire                                eomb,
-  input  wire                                fec_in_valid,
-  input  wire  [25:0]                        fec_in,
-  input  wire  [DATA_WIDTH-1:0]              data_in
+  input  wire                   clk,
+  input  wire                   rst,
+
+  input  wire                   eomb,
+  input  wire                   fec_in_valid,
+  input  wire  [25:0]           fec_in,
+  input  wire  [DATA_WIDTH-1:0] data_in,
+
+  output logic [DATA_WIDTH-1:0] data_out,
+  output logic                  data_out_valid,
+  output logic                  trapped_error_flag,
+  output logic                  untrapped_error_flag
 );
 
-  localparam DATA_WIDTH_WIDTH=$clog2(DATA_WIDTH);
-  localparam FEC_WIDTH = 26;
-  localparam FEC_WIDTH_WIDTH = $clog2(FEC_WIDTH);
-  localparam [FEC_WIDTH:1] RESET_VAL = {FEC_WIDTH{1'b0}};
-  localparam BLOCK_LENGTH = 2048;
-  localparam MAX_BURST_LEN = 9; // Max correctable error burst length
-  localparam BUFFER_NUM_BLOCKS = 2;
-  localparam BLOCK_CYCLE_CNT = BLOCK_LENGTH/DATA_WIDTH;
-  localparam BUFFER_DEPTH = BLOCK_CYCLE_CNT*BUFFER_NUM_BLOCKS;
-  localparam BUFFER_ADDR_WIDTH = $clog2(BUFFER_DEPTH);
-  localparam NUM_BLOCKS_WIDTH = $clog2(BUFFER_NUM_BLOCKS);
-  localparam CYCLE_WIDTH = $clog2(BLOCK_CYCLE_CNT);
-  localparam PARITY_TRAP_CNT = FEC_WIDTH-1;
+  localparam DATA_WIDTH_WIDTH   = $clog2(DATA_WIDTH);
+  localparam FEC_WIDTH          = 26;
+  localparam FEC_WIDTH_WIDTH    = $clog2(FEC_WIDTH);
+  localparam BLOCK_LENGTH       = 2048;
+  localparam MAX_BURST_LEN      = 9; // Max correctable error burst length
+  localparam BUFFER_NUM_BLOCKS  = 2;
+  localparam BLOCK_CYCLE_CNT    = BLOCK_LENGTH/DATA_WIDTH;
+  localparam BUFFER_DEPTH       = BLOCK_CYCLE_CNT*BUFFER_NUM_BLOCKS;
+  localparam BUFFER_ADDR_WIDTH  = $clog2(BUFFER_DEPTH);
+  localparam NUM_BLOCKS_WIDTH   = $clog2(BUFFER_NUM_BLOCKS);
+  localparam CYCLE_WIDTH        = $clog2(BLOCK_CYCLE_CNT);
+  localparam PARITY_TRAP_CNT    = FEC_WIDTH-1;
+
+  // 𝑥^26 + 𝑥^21 + 𝑥^17 + 𝑥^9 + 𝑥^4 + 1
+  // 100001000100000001000010001
+  // Remove the MSb (x^26) term because it corresponds to one shift past the end of the LFSR,
+  // and represents feedback from the x^26 term to the other taps
+  // 0000 1000 1000 0000 1000 0100 01
+  // Reverse the order of the taps because the LSb of the LFSR contains the MSb of the FEC data
+  // 10 0010 0001 0000 0001 0001 0000
+  localparam [FEC_WIDTH:1] FEC_POLYNOMIAL_1 = 26'h2210110;
+
+  // 𝑥^24 + 𝑥^21 + 𝑥^19 + 𝑥^18 + 𝑥^17 + 𝑥^9 + 𝑥^7 + 𝑥^4 + 𝑥^2 + 𝑥 + 1
+  // 001001011100000001010010111
+  // Remove the MSb (x^26) term because it corresponds to one shift past the end of the LFSR
+  // 0100 1011 1000 0000 1010 0101 11
+  // Reverse the order of the taps because the LSb of the LFSR contains the MSb of the FEC data
+  // 11 1010 0101 0000 0001 1101 0010
+  localparam [FEC_WIDTH:1] FEC_POLYNOMIAL_2 = 26'h3A501D2;
 
   logic [FEC_WIDTH-1:0]                       fec_in_reversed;
   logic [FEC_WIDTH:1]                         data_in_syndrome;
@@ -116,11 +134,11 @@ module jesd204_fec_decode #(
   logic                                       error_sticky;
   logic                                       trapped_error_sticky_comb;
   logic                                       error_sticky_comb;
-  int jj;
+  int                                         jj;
 
   genvar ii;
   // Reverse order of FEC bits so that bit 25 is shifted in first
-  for(ii = 0; ii < 26; ii = ii + 1) begin : fec_reverse_gen
+  for (ii = 0; ii < 26; ii = ii + 1) begin : fec_reverse_gen
     assign fec_in_reversed[ii] = fec_in[25-ii];
   end
 
@@ -128,12 +146,12 @@ module jesd204_fec_decode #(
   // FEC input enabled after next EoMB
   // Data output enabled after next EoMB
   always @(posedge clk) begin
-    if(rst) begin
+    if (rst) begin
       data_in_en <= 1'b0;
       fec_in_en <= 1'b0;
       data_out_en <= 1'b0;
     end else begin
-      if(eomb) begin
+      if (eomb) begin
         data_in_en <= 1'b1;
         fec_in_en <= data_in_en;
         data_out_en <= fec_in_en;
@@ -143,16 +161,16 @@ module jesd204_fec_decode #(
 
   // Data buffer
   ad_mem_dist #(
-    .RAM_WIDTH        (DATA_WIDTH),
-    .RAM_ADDR_BITS    (BUFFER_ADDR_WIDTH),
+    .RAM_WIDTH         (DATA_WIDTH),
+    .RAM_ADDR_BITS     (BUFFER_ADDR_WIDTH),
     .REGISTERED_OUTPUT (1)
   ) data_buffer (
-    .rd_data          (buf_rd_data),
-    .clk              (clk),
-    .wr_en            (buf_wr_en),
-    .wr_addr          (buf_wr_addr),
-    .wr_data          (buf_wr_data),
-    .rd_addr          (buf_rd_addr));
+    .clk               (clk),
+    .wr_en             (buf_wr_en),
+    .wr_addr           (buf_wr_addr),
+    .wr_data           (buf_wr_data),
+    .rd_addr           (buf_rd_addr),
+    .rd_data           (buf_rd_data));
 
   assign buf_wr_en = data_in_en;
   assign buf_wr_data = data_in;
@@ -162,13 +180,13 @@ module jesd204_fec_decode #(
   // Keep track of read and write block counts and block cycle counts
   // in case link goes down then up, causing partial blocks
   always @(posedge clk) begin
-    if(rst) begin
+    if (rst) begin
       buf_wr_block <= '0;
       buf_wr_cycle <= '0;
     end else begin
-      if(data_in_en) begin
-        if(eomb) begin
-          if(buf_wr_block == (BUFFER_NUM_BLOCKS-1)) begin
+      if (data_in_en) begin
+        if (eomb) begin
+          if (buf_wr_block == (BUFFER_NUM_BLOCKS-1)) begin
             buf_wr_block <= '0;
           end else begin
             buf_wr_block <= buf_wr_block + 1'b1;
@@ -183,13 +201,13 @@ module jesd204_fec_decode #(
   end
 
   always @(posedge clk) begin
-    if(rst) begin
+    if (rst) begin
       buf_rd_block <= '0;
       buf_rd_cycle <= '0;
     end else begin
-      if(data_out_en) begin
-        if(eomb) begin
-          if(buf_rd_block == (BUFFER_NUM_BLOCKS-1)) begin
+      if (data_out_en) begin
+        if (eomb) begin
+          if (buf_rd_block == (BUFFER_NUM_BLOCKS-1)) begin
             buf_rd_block <= '0;
           end else begin
             buf_rd_block <= buf_rd_block + 1'b1;
@@ -204,23 +222,26 @@ module jesd204_fec_decode #(
   end
 
   // Input data syndrome computation
-  jesd204_rx_fec_lfsr #(
-    .MAX_SHIFT_CNT      (DATA_WIDTH)
+  lfsr_input #(
+    .LFSR_WIDTH          (FEC_WIDTH),
+    .FEEDBACK_POLYNOMIAL (FEC_POLYNOMIAL_1),
+    .DATA_POLYNOMIAL     (FEC_POLYNOMIAL_2),
+    .MAX_SHIFT_CNT       (DATA_WIDTH)
   ) data_in_lfsr (
-    .data_out           (),
-    .shift_reg          (data_in_syndrome),
-    .shift_reg_next     (),
-    .clk                (clk),
-    .rst                (rst),
-    .load_en            (eomb),
-    .load_data          ('0),
-    .shift_en           (data_in_en),
-    .shift_cnt          (DATA_WIDTH_WIDTH'(DATA_WIDTH-1)),
-    .data_in            (data_in));
+    .clk                 (clk),
+    .rst                 (rst),
+    .load_en             (eomb),
+    .load_data           ('0),
+    .shift_en            (data_in_en),
+    .shift_cnt           (DATA_WIDTH_WIDTH'(DATA_WIDTH-1)),
+    .data_in             (data_in),
+    .data_out            (),
+    .shift_reg           (data_in_syndrome),
+    .shift_reg_next      ());
 
   // Save codeword_lfsr after the input data syndrome is computed
   always @(posedge clk) begin
-    if(rst) begin
+    if (rst) begin
       data_in_syndrome_avail <= 1'b0;
     end else begin
       data_in_syndrome_avail <= data_in_en && eomb_d[1];
@@ -228,40 +249,46 @@ module jesd204_fec_decode #(
   end
 
   always @(posedge clk) begin
-    if(eomb_d[1]) begin
+    if (eomb_d[1]) begin
       data_in_syndrome_saved <= data_in_syndrome;
     end
   end
 
   // Codeword syndrome computation using received FEC
-  jesd204_rx_fec_lfsr #(
-    .MAX_SHIFT_CNT      (FEC_WIDTH)
+  lfsr_input #(
+    .LFSR_WIDTH          (FEC_WIDTH),
+    .FEEDBACK_POLYNOMIAL (FEC_POLYNOMIAL_1),
+    .DATA_POLYNOMIAL     (FEC_POLYNOMIAL_2),
+    .MAX_SHIFT_CNT       (FEC_WIDTH)
   ) codeword_lfsr (
-    .data_out           (),
-    .shift_reg          (codeword_syndrome),
-    .shift_reg_next     (),
-    .clk                (clk),
-    .rst                (rst),
-    .load_en            (data_in_syndrome_avail),
-    .load_data          (data_in_syndrome_saved),
-    .shift_en           (fec_in_valid),
-    .shift_cnt          (FEC_WIDTH_WIDTH'(FEC_WIDTH-1)),
-    .data_in            (fec_in_reversed));
+    .clk                 (clk),
+    .rst                 (rst),
+    .load_en             (data_in_syndrome_avail),
+    .load_data           (data_in_syndrome_saved),
+    .shift_en            (fec_in_valid),
+    .shift_cnt           (FEC_WIDTH_WIDTH'(FEC_WIDTH-1)),
+    .data_in             (fec_in_reversed),
+    .data_out            (),
+    .shift_reg           (codeword_syndrome),
+    .shift_reg_next      ());
 
   // Error syndrome computation
-  jesd204_rx_fec_lfsr #(
-    .MAX_SHIFT_CNT      (DATA_WIDTH)
+  lfsr_input #(
+    .LFSR_WIDTH          (FEC_WIDTH),
+    .FEEDBACK_POLYNOMIAL (FEC_POLYNOMIAL_1),
+    .DATA_POLYNOMIAL     (FEC_POLYNOMIAL_2),
+    .MAX_SHIFT_CNT       (DATA_WIDTH)
   ) error_lfsr (
-    .data_out           (),
-    .shift_reg          (),
-    .shift_reg_next     (error_syndrome_next),
-    .clk                (clk),
-    .rst                (rst),
-    .load_en            (eomb),
-    .load_data          (codeword_syndrome),
-    .shift_en           (data_out_en),
-    .shift_cnt          (DATA_WIDTH_WIDTH'(DATA_WIDTH-1)),
-    .data_in            ({DATA_WIDTH{1'b0}}));
+    .clk                 (clk),
+    .rst                 (rst),
+    .load_en             (eomb),
+    .load_data           (codeword_syndrome),
+    .shift_en            (data_out_en),
+    .shift_cnt           (DATA_WIDTH_WIDTH'(DATA_WIDTH-1)),
+    .data_in             ({DATA_WIDTH{1'b0}}),
+    .data_out            (),
+    .shift_reg           (),
+    .shift_reg_next      (error_syndrome_next));
 
   always_ff @(posedge clk) begin
     error_syndrome_next_d <= error_syndrome_next;
@@ -269,7 +296,7 @@ module jesd204_fec_decode #(
 
   // Error is trapped if the MSb of the syndrome is 1 and bits 16:0 of the syndrome are 0
   // MSb (bit S25) of the syndrome is in the rightmost bit of error_syndrome_next_d[ii]
-  for(ii = 0; ii < DATA_WIDTH; ii = ii + 1) begin : error_trap_gen
+  for (ii = 0; ii < DATA_WIDTH; ii = ii + 1) begin : error_trap_gen
     assign error_trapped[ii] = error_syndrome_next_d[ii][1] && ~|(error_syndrome_next_d[ii][26:10]);
     assign error[ii] = error_syndrome_next_d[ii][1];
   end
@@ -283,21 +310,24 @@ module jesd204_fec_decode #(
   // correction but must still count as trapped. Continue shifting the syndrome
   // left after the last data block (2048 shifts) for the remaining positions;
   // the results are valid while eomb_d[1] is high.
-  jesd204_rx_fec_lfsr #(
-    .MAX_SHIFT_CNT      (PARITY_TRAP_CNT)
+  lfsr_input #(
+    .LFSR_WIDTH          (FEC_WIDTH),
+    .FEEDBACK_POLYNOMIAL (FEC_POLYNOMIAL_1),
+    .DATA_POLYNOMIAL     (FEC_POLYNOMIAL_2),
+    .MAX_SHIFT_CNT       (PARITY_TRAP_CNT)
   ) parity_lfsr (
-    .data_out           (),
-    .shift_reg          (),
-    .shift_reg_next     (parity_syndrome_next),
-    .clk                (clk),
-    .rst                (rst),
-    .load_en            (eomb),
-    .load_data          (error_syndrome_next[DATA_WIDTH-1]),
-    .shift_en           (1'b0),
-    .shift_cnt          ('0),
-    .data_in            ('0));
+    .clk                 (clk),
+    .rst                 (rst),
+    .load_en             (eomb),
+    .load_data           (error_syndrome_next[DATA_WIDTH-1]),
+    .shift_en            (1'b0),
+    .shift_cnt           ('0),
+    .data_in             ('0),
+    .data_out            (),
+    .shift_reg           (),
+    .shift_reg_next      (parity_syndrome_next));
 
-  for(ii = 0; ii < PARITY_TRAP_CNT; ii = ii + 1) begin : parity_trap_gen
+  for (ii = 0; ii < PARITY_TRAP_CNT; ii = ii + 1) begin : parity_trap_gen
     assign parity_trapped[ii] = parity_syndrome_next[ii][1] && ~|(parity_syndrome_next[ii][26:10]);
     assign parity_error[ii] = parity_syndrome_next[ii][1];
   end
@@ -310,15 +340,15 @@ module jesd204_fec_decode #(
   end
 
   // Shift syndromes to align with data
-  for(ii = 0; ii < DATA_WIDTH; ii = ii + 1) begin : syndrome_shift_gen
+  for (ii = 0; ii < DATA_WIDTH; ii = ii + 1) begin : syndrome_shift_gen
     assign error_syndrome_next_shifted[ii] = {error_syndrome_next_d[ii][MAX_BURST_LEN:1], {(ii+1){1'b0}}};
   end
 
   // Determine error bits by checking for trapped error
   always @(*) begin
     error_bits = '0;
-    for(jj = 0; jj < DATA_WIDTH; jj = jj + 1'b1) begin : correct_gen
-      if(error_trapped[jj]) begin
+    for (jj = 0; jj < DATA_WIDTH; jj = jj + 1'b1) begin : correct_gen
+      if (error_trapped[jj]) begin
         error_bits = error_bits ^ error_syndrome_next_shifted[jj];
       end
     end
@@ -326,7 +356,7 @@ module jesd204_fec_decode #(
 
   // Save remaining error bits to use next cycle
   always @(posedge clk) begin
-    if(eomb_d[1]) begin
+    if (eomb_d[1]) begin
       error_bits_prev <= first_error_trapped ? codeword_syndrome[MAX_BURST_LEN:1] : '0;
     end else begin
       error_bits_prev <= error_bits[DATA_WIDTH+:MAX_BURST_LEN];
@@ -345,7 +375,7 @@ module jesd204_fec_decode #(
   assign error_sticky_comb = (eomb_d[3] ? 1'b0 : error_sticky) || any_error;
 
   always @(posedge clk) begin
-    if(rst) begin
+    if (rst) begin
       trapped_error_flag <= 1'b0;
       untrapped_error_flag <= 1'b0;
       trapped_error_sticky <= 1'b0;
@@ -354,10 +384,10 @@ module jesd204_fec_decode #(
       trapped_error_flag <= 1'b0;
       untrapped_error_flag <= 1'b0;
 
-      if(data_out_en_d[2]) begin
+      if (data_out_en_d[2]) begin
         trapped_error_sticky <= trapped_error_sticky_comb;
         error_sticky <= error_sticky_comb;
-        if(eomb_d[2]) begin
+        if (eomb_d[2]) begin
           trapped_error_flag <= trapped_error_sticky_comb;
           untrapped_error_flag <= !trapped_error_sticky_comb && error_sticky_comb;
         end
@@ -370,7 +400,7 @@ module jesd204_fec_decode #(
 
   // Delay registers
   always @(posedge clk) begin
-    if(rst) begin
+    if (rst) begin
       eomb_d <= 3'b0;
       data_out_en_d <= 2'b0;
     end else begin

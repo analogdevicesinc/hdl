@@ -20,7 +20,6 @@ GENERIC_DEPS += jesd204_rx_frame_align.v
 GENERIC_DEPS += jesd204_rx_lane.v
 GENERIC_DEPS += ../jesd204_common/jesd204_crc12.v
 GENERIC_DEPS += ../jesd204_common/lfsr_input.sv
-GENERIC_DEPS += jesd204_rx_fec_lfsr.sv
 GENERIC_DEPS += jesd204_fec_decode.sv
 GENERIC_DEPS += error_monitor.v
 
