@@ -131,11 +131,14 @@ set_max_delay -quiet -datapath_only \
   [get_property -min PERIOD $axi_clk]
 
 set_false_path \
-  -from [get_pins {i_up_common/up_reset_core_reg/C}] \
+  -to [get_pins {i_up_common/up_core_reset_all_reg/PRE}]
+
+set_false_path \
+  -from [get_pins {i_up_common/up_core_reset_all_reg/C}] \
   -to [get_pins {i_up_common/core_reset_vector_reg[*]/PRE}]
 
 set_false_path \
-  -from [get_pins {i_up_common/up_reset_core_reg/C}] \
+  -from [get_pins {i_up_common/up_core_reset_all_reg/C}] \
   -to [get_pins {i_up_common/device_reset_vector_reg[*]/PRE}]
 
 set_false_path \

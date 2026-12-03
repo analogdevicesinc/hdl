@@ -91,11 +91,14 @@ set_false_path \
   -to [get_pins {i_up_tx/i_cdc_sync/cdc_sync_stage1_reg[*]/D}]
 
 set_false_path \
-  -from [get_pins {i_up_common/up_reset_core_reg/C}] \
+  -to [get_pins {i_up_common/up_core_reset_all_reg/PRE}]
+
+set_false_path \
+  -from [get_pins {i_up_common/up_core_reset_all_reg/C}] \
   -to [get_pins {i_up_common/core_reset_vector_reg[*]/PRE}]
 
 set_false_path \
-  -from [get_pins {i_up_common/up_reset_core_reg/C}] \
+  -from [get_pins {i_up_common/up_core_reset_all_reg/C}] \
   -to [get_pins {i_up_common/device_reset_vector_reg[*]/PRE}]
 
 set_false_path \
