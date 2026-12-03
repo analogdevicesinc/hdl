@@ -80,11 +80,13 @@ set_false_path \
   -from [get_pins {i_up_sysref/i_cdc_sysref_event/cdc_hold_reg*/C}] \
   -to [get_pins {i_up_sysref/i_cdc_sysref_event/out_event_reg*/D}]
 
-# Don't place them too far appart
+# Don't place them too far apart. sync_data loads out_data two out_clk
+# cycles after the toggle reaches the first synchronizer stage, so cdc_hold
+# has at least two periods to settle.
 set_max_delay -datapath_only \
   -from [get_pins {i_up_tx/i_cdc_status/cdc_hold_reg[*]/C}] \
   -to [get_pins {i_up_tx/i_cdc_status/out_data_reg[*]/D}] \
-  [get_property -min PERIOD $axi_clk]
+  [expr 2 * [get_property -min PERIOD $axi_clk]]
 
 set_false_path \
   -from $core_clk \
