@@ -50,7 +50,8 @@ files:
   - ``<boot_mountpoint>/zImage``
   - ``<boot_mountpoint>/u-boot-with-spl.sfp`` (preloader image)
 
-- For Agilex 7 SoC projects (:ref:`build example <build_intel_boot_image fm87>`):
+- For Agilex 5 SoC and Agilex 7 SoC projects (build examples: :ref:`Agilex 5
+  <build_intel_boot_image_a5e>`, :ref:`Agilex 7 <build_intel_boot_image fm87>`):
 
   - ``<boot_mountpoint>/agilex.core.rbf``
   - ``<boot_mountpoint>/u-boot.itb``
@@ -268,6 +269,20 @@ ADRV9371/Arria 10
 - HDL Project: :git-hdl:`projects/adrv9371x/a10soc`
 - ADI's Linux kernel: :git-linux:`arch/arm/boot/dts/intel/socfpga/socfpga_arria10_socdk_adrv9371.dts`
 
+Get arm-none-linux-gnueabihf and set CROSS_COMPILE and ARCH variables
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. shell:: bash
+   :no-path:
+
+   $mkdir tools
+   $cd tools
+   $wget https://developer.arm.com/-/media/Files/downloads/gnu/14.3.rel1/binrel/arm-gnu-toolchain-14.3.rel1-x86_64-arm-none-linux-gnueabihf.tar.xz
+   $tar xf arm-gnu-toolchain-14.3.rel1-x86_64-arm-none-linux-gnueabihf.tar.xz
+   $export CROSS_COMPILE=`pwd`/arm-gnu-toolchain-14.3.rel1-x86_64-arm-none-linux-gnueabihf/bin/arm-none-linux-gnueabihf-
+   $export ARCH=arm
+   $cd ..
+
 Building the Linux Kernel image and the Devicetree
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -277,9 +292,6 @@ Building the Linux Kernel image and the Devicetree
 
    $git clone https://github.com/analogdevicesinc/linux.git
    $cd linux/
-   # Set architecture and compiler
-   $export ARCH=arm
-   $export CROSS_COMPILE=/path/to/arm-linux-gnueabihf-
    # Apply kconfig settings
    $make socfpga_adi_defconfig
    # Build the kernel
@@ -321,7 +333,7 @@ Building the Preloader and Bootloader Image
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 This flow applies starting with release :git-hdl:`2021_R1 <hdl_2021_r1:>` /
-Quartus Pro version 20.1. For older versions of the flow see previous versions
+Quartus Pro version 26.1. For older versions of the flow see previous versions
 of this page on wiki
 :dokuwiki:`Altera SOC Quick Start Guide <resources/tools-software/linux-software/altera_soc_images>`.
 
@@ -335,7 +347,7 @@ clone the ``u-boot-socfpga`` image:
     ~/hdl/projects/adrv9371x/a10soc
    $mkdir -p software/bootloader
    $cd software/bootloader
-   $git clone https://github.com/altera-opensource/u-boot-socfpga.git
+   $git clone -b QPDS26.1_REL_GSRD_PR https://github.com/altera-fpga/u-boot-socfpga
 
 Then run the qts filter and build the preloader and bootloader images:
 
@@ -346,7 +358,6 @@ Then run the qts filter and build the preloader and bootloader images:
     ~/hdl/projects/adrv9371x/a10soc/software/bootloader
    $cd u-boot-socfpga ; pwd
     ~/hdl/projects/adrv9371x/a10soc/software/bootloader/u-boot-socfpga
-   $git checkout rel_socfpga_v2021.07_22.02.02_pr
    $./arch/arm/mach-socfpga/qts-filter-a10.sh ../../../hps_isw_handoff/hps.xml \
    $   arch/arm/dts/socfpga_arria10_socdk_sdmmc_handoff.h
    $make socfpga_arria10_defconfig
@@ -394,14 +405,15 @@ Flash the SD Card with the Kuiper Linux image:
 
 .. shell:: bash
 
-   $time sudo dd if=./2023-12-13-ADI-Kuiper-full.img of=/dev/sdz status=progress bs=4194304
-    2952+0 records in
-    2952+0 records out
-    12381585408 bytes (12 GB, 12 GiB) copied, 838.353 s, 14.8 MB/s
+   $ime sudo dd if=./image_2026-09-21-ADI-Kuiper-Linux-armhf.img of=/dev/sdz status=progress bs=4194304
+    7210008576 bytes (7.2 GB, 6.7 GiB) copied, 527 s, 13.7 MB/s
+    1720+0 records in
+    1720+0 records out
+    7214202880 bytes (7.2 GB, 6.7 GiB) copied, 733.713 s, 9.8 MB/s
 
-    real	14m7.938s
-    user	0m0.006s
-    sys	0m0.009s
+    real    12m15.740s
+    user    0m0.048s
+    sys     0m0.025s
    $sync
 
 Mount the /BOOT partition:
@@ -531,7 +543,7 @@ Building the Preloader and Bootloader Image
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 This flow applies starting with release :git-hdl:`2021_R1 <hdl_2021_r1:>` /
-Quartus Pro version 20.1. For older versions of the flow see previous versions
+Quartus Pro version 26.1. For older versions of the flow see previous versions
 of this page on wiki
 :dokuwiki:`Altera SOC Quick Start Guide <resources/tools-software/linux-software/altera_soc_images>`.
 
@@ -781,7 +793,7 @@ Building the Preloader and Bootloader Image
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 This flow applies starting with release :git-hdl:`2021_R1 <hdl_2021_r1:>` /
-Quartus Pro version 20.1. For older versions of the flow see previous versions
+Quartus Pro version 26.1. For older versions of the flow see previous versions
 of this page on wiki
 :dokuwiki:`Altera SOC Quick Start Guide <resources/tools-software/linux-software/altera_soc_images>`.
 
@@ -933,6 +945,249 @@ Flash the preloader boot partition:
     868996 bytes (869 kB, 849 KiB) copied, 0.21262 s, 4.1 MB/s
    $sync
 
+.. _build_intel_boot_image_a5e:
+
+AD9081/Agilex 5
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- HDL Project: :git-hdl:`projects/ad9081_fmca_ebz/a5e`
+- ADI's Linux kernel: :git-linux:`agilex:arch/arm64/boot/dts/intel/socfpga_agilex5_socdk_ad9081_dual_link.dtb`
+
+Get aarch64-none-linux-gnu and set CROSS_COMPILE and ARCH variables
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. shell:: bash
+   :no-path:
+
+   $mkdir tools
+   $cd tools
+   $wget https://armkeil.blob.core.windows.net/developer/Files/downloads/gnu-a/10.3-2021.07/binrel/gcc-arm-10.3-2021.07-x86_64-aarch64-none-linux-gnu.tar.xz
+   $tar xvf gcc-arm-10.3-2021.07-x86_64-aarch64-none-linux-gnu.tar.xz
+   $export CROSS_COMPILE=`pwd`/gcc-arm-10.3-2021.07-x86_64-aarch64-none-linux-gnu/bin/aarch64-none-linux-gnu-
+   $export ARCH=arm64
+   $cd ..
+
+Building the Linux Kernel image and the Devicetree
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. shell:: bash
+   :no-path:
+
+   $git clone -b agilex https://github.com/analogdevicesinc/linux
+   $cd linux
+   $make adi_socfpga_defconfig
+   $make Image
+   $make intel/socfpga_agilex_socdk_ad9081_jesd204c.dtb
+   $cd ..
+
+Build the ARM Trusted Firmware
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. shell:: bash
+   :no-path:
+
+   $git clone -b QPDS26.1_REL_GSRD_PR https://github.com/altera-opensource/arm-trusted-firmware
+   $cd arm-trusted-firmware
+   $make bl31 PLAT=agilex5
+   $cd ..
+
+Build U-Boot
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. shell:: bash
+   :no-path:
+
+   $git clone -b QPDS26.1_REL_GSRD_PR https://github.com/altera-opensource/u-boot-socfpga
+   $cd u-boot-socfpga
+   $ln -sf ../arm-trusted-firmware/build/agilex5/release/bl31.bin .
+   $sed -i 's/earlycon panic=-1/earlycon panic=-1 console=ttyS0,115200 root=\/dev\/mmcblk0p2 rw rootwait/g' configs/socfpga_agilex5_defconfig
+   $sed -i '/^CONFIG_NAND_BOOT=y/d' configs/socfpga_agilex5_defconfig
+   $sed -i '/^CONFIG_SPL_NAND_SUPPORT=y/d' configs/socfpga_agilex5_defconfig
+   $sed -i '/^CONFIG_CMD_UBI=y/d' configs/socfpga_agilex5_defconfig
+   $echo 'CONFIG_USE_BOOTCOMMAND=y' >> configs/socfpga_agilex5_defconfig
+   $echo 'CONFIG_BOOTCOMMAND="setenv fdt_addr_r 0x8a000000; load mmc 0:1 \${loadaddr} agilex.core.rbf; bridge disable; fpga load 0 \${loadaddr} \${filesize}; bridge enable; load mmc 0:1 ${kernel_addr_r} Image; load mmc 0:1 ${fdt_addr_r} socfpga_agilex_socdk.dtb; booti ${kernel_addr_r} - ${fdt_addr_r}"' >> configs/socfpga_agilex5_defconfig
+   $make socfpga_agilex5_defconfig
+   $make
+   $cd ..
+
+Building the Hardware Design
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Clone the HDL repository, then build the project:
+
+.. shell:: bash
+   :no-path:
+
+   $git clone https://github.com/analogdevicesinc/hdl.git
+   $cd projects/ad9081_fmca_ebz/a5e
+   $make
+   Building ad9081_fmca_ebz_fm87 [/home/analog/hdl/projects/ad9081_fmca_ebz/a5e/ad9081_fmca_ebz_a5e_quartus.log] ... OK
+
+After the design is built, the resulting SRAM Object File (.sof) file shall be converted to a Raw Binary File (.rbf)
+and a Jtag Indirect Configuration (.jic) file.
+
+If you skipped the last section, ensure to set the architecture and cross compiler environment variables and have the U-boot files built.
+
+.. shell:: bash
+   :no-path:
+
+   $quartus_pfg -c ad9081_fmca_ebz_a5e.sof ad9081_fmca_ebz_a5e.jic \
+   $  -o hps_path=../../../../u-boot-socfpga/spl/u-boot-spl-dtb.hex \
+   $  -o device=MT25QU128  \
+   $  -o flash_loader=A5ED065BB32AE6SR0 \
+   $  -o mode=ASX4 \
+   $  -o hps=1
+
+The following files are created:
+
+- hdl/projects/ad9081_fmca_ebz/a5e/ad9081_fmca_ebz_a5e.core.rbf
+- hdl/projects/ad9081_fmca_ebz/a5e/ad9081_fmca_ebz_a5e.hps.jic
+
+Configuring the SD Card
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Below are the commands to create the preloader and bootloader partition using
+the Kuiper Linux image as a starting point.
+Please check every command before running, especially configuring target
+device mountpoints accordingly
+(here as ``/dev/sdz`` with partition 1 mounted at ``/media/BOOT/``).
+
+Flash the SD Card with the Kuiper Linux image:
+
+.. shell:: bash
+
+   $time sudo dd if=./image_2026-10-23-ADI-Kuiper-Linux-arm64.img of=/dev/sdz status=progress bs=4194304
+    8103395328 bytes (8.1 GB, 7.5 GiB) copied, 618 s, 13.1 MB/s
+    1934+0 records in
+    1934+0 records out
+    8111783936 bytes (8.1 GB, 7.6 GiB) copied, 823.749 s, 9.8 MB/s
+
+    real    13m45.911s
+    user    0m0.041s
+    sys     0m0.048s
+   $sync
+
+Mount the /BOOT partition:
+
+.. shell:: bash
+   :no-path:
+
+   $lsblk
+    NAME        MAJ:MIN RM   SIZE RO TYPE MOUNTPOINT
+    sdz           8:48   1  29.1G  0 disk
+    ├─sdz1        8:49   1     2G  0 part
+    ├─sdz2        8:50   1  27.1G  0 part
+    └─sdz3        8:51   1     8M  0 part
+
+   $mkdir -p /media/BOOT/
+   $sudo mount /dev/sdz1 /media/BOOT/
+   $lsblk
+    NAME        MAJ:MIN RM   SIZE RO TYPE MOUNTPOINT
+    sdz           8:48   1  29.1G  0 disk
+    ├─sdz1        8:49   1     2G  0 part /media/BOOT
+    ├─sdz2        8:50   1  27.1G  0 part
+    └─sdz3        8:51   1     8M  0 part
+
+Copy the built files to the /BOOT partition:
+
+.. shell:: bash
+   :no-path:
+
+   $cp u-boot-socfpga/u-boot.itb /media/BOOT/
+   $cp linux/arch/arm64/boot/Image /media/BOOT/
+   $cp linux/arch/arm64/boot/dts/intel/socfpga_agilex5_socdk_ad9081_dual_link.dtb /media/BOOT/socfpga_agilex_socdk.dtb
+   $cp hdl/projects/ad9081_fmca_ebz/a5e/ad9081_fmca_ebz_a5e.core.rbf /media/BOOT/agilex.core.rbf
+
+Unmount the /BOOT partition:
+
+.. shell:: bash
+   :no-path:
+
+   $sudo umount /dev/sdz1
+   $lsblk
+    NAME        MAJ:MIN RM  SIZE  RO TYPE MOUNTPOINT
+    sdz           8:48  1   29.1G  0 disk
+    ├─sdz1        8:49  1      2G  0 part
+    ├─sdz2        8:50  1   27.1G  0 part
+    └─sdz3        8:51  1      8M  0 part
+
+Programming steps
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Set **SW27** to JTAG
+- Power on the FPGA
+- Open the Quartus Programmer and flash the ad9081_fmca_ebz_a5e.hps.jic
+- Power off the FPGA
+- Set **SW27** to QSPI
+- Insert the SD-card and power up the board
+
+**SW27** 4-bit DIP Switch
+
+.. list-table::
+   :header-rows: 1
+
+   * - Switch Bit
+     - 1
+     - 2
+     - 3
+     - 4
+   * - Name
+     - MSEL0
+     - MSEL1
+     - MSEL2
+     - MSEL3
+   * - JTAG Mode
+     - OFF
+     - OFF
+     - OFF
+     - OFF
+   * - QSPI Mode
+     - OFF
+     - ON
+     - ON
+     - OFF
+
+Default Switch Positions for the AD9081 project
+
+.. list-table::
+   :header-rows: 1
+
+   * - DIP Switch
+     - 1
+     - 2
+     - 3
+     - 4
+   * - SW16
+     - OFF
+     - ON
+     - ON
+     - ON
+   * - SW21
+     - OFF
+     - OFF
+     - OFF
+     - OFF
+   * - SW22
+     - OFF
+     - \-
+     - \-
+     - \-
+   * - SW23
+     - OFF
+     - \-
+     - \-
+     - \-
+   * - SW24
+     - ON
+     - ON
+     - ON
+     - ON
+   * - SW25
+     - ON
+     - OFF
+     - OFF
+     - OFF
+
 .. _build_intel_boot_image fm87:
 
 AD9081/Agilex 7
@@ -963,7 +1218,7 @@ Building the Linux Kernel image and the Devicetree
 
    $git clone -b agilex https://github.com/analogdevicesinc/linux
    $cd linux
-   $make adi_zynqmp_defconfig
+   $make adi_socfpga_defconfig
    $make Image
    $make intel/socfpga_agilex_socdk_ad9081_jesd204c.dtb
    $cd ..
@@ -974,9 +1229,9 @@ Build the ARM Trusted Firmware
 .. shell:: bash
    :no-path:
 
-   $git clone -b QPDS24.1_REL_GSRD_PR https://github.com/altera-opensource/arm-trusted-firmware
+   $git clone -b QPDS26.1_REL_GSRD_PR https://github.com/altera-opensource/arm-trusted-firmware
    $cd arm-trusted-firmware
-   $make bl31 PLAT=agilex DEPRECATED=1
+   $make bl31 PLAT=agilex
    $cd ..
 
 Build U-Boot
@@ -985,7 +1240,7 @@ Build U-Boot
 .. shell:: bash
    :no-path:
 
-   $git clone -b QPDS24.1_REL_GSRD_PR https://github.com/altera-opensource/u-boot-socfpga
+   $git clone -b QPDS26.1_REL_GSRD_PR https://github.com/altera-opensource/u-boot-socfpga
    $cd u-boot-socfpga
    $ln -sf ../arm-trusted-firmware/build/agilex/release/bl31.bin .
    $sed -i 's/earlycon panic=-1/earlycon panic=-1 console=ttyS0,115200 root=\/dev\/mmcblk0p2 rw rootwait/g' configs/socfpga_agilex_defconfig
@@ -993,7 +1248,7 @@ Build U-Boot
    $sed -i '/^CONFIG_SPL_NAND_SUPPORT=y/d' configs/socfpga_agilex_defconfig
    $sed -i '/^CONFIG_CMD_UBI=y/d' configs/socfpga_agilex_defconfig
    $echo 'CONFIG_USE_BOOTCOMMAND=y' >> configs/socfpga_agilex_defconfig
-   $echo 'CONFIG_BOOTCOMMAND="load mmc 0:1 \${loadaddr} agilex.core.rbf; bridge disable; fpga load 0 \${loadaddr} \${filesize}; bridge enable; load mmc 0:1 ${kernel_addr_r} Image; load mmc 0:1 ${fdt_addr_r} socfpga_agilex_socdk.dtb; booti ${kernel_addr_r} - ${fdt_addr_r}"' >> configs/socfpga_agilex_defconfig
+   $echo 'CONFIG_BOOTCOMMAND="setenv fdt_addr_r 0x100000002; load mmc 0:1 \${loadaddr} agilex.core.rbf; bridge disable; fpga load 0 \${loadaddr} \${filesize}; bridge enable; load mmc 0:1 ${kernel_addr_r} Image; load mmc 0:1 ${fdt_addr_r} socfpga_agilex_socdk.dtb; booti ${kernel_addr_r} - ${fdt_addr_r}"' >> configs/socfpga_agilex_defconfig
    $make socfpga_agilex_defconfig
    $make
    $cd ..
@@ -1026,6 +1281,11 @@ If you skipped the last section, ensure to set the architecture and cross compil
    $  -o mode=ASX4 \
    $  -o hps=1
 
+The following files are created:
+
+- hdl/projects/ad9081_fmca_ebz/fm87/ad9081_fmca_ebz_fm87.core.rbf
+- hdl/projects/ad9081_fmca_ebz/fm87/ad9081_fmca_ebz_fm87.hps.jic
+
 Configuring the SD Card
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -1039,14 +1299,15 @@ Flash the SD Card with the Kuiper Linux image:
 
 .. shell:: bash
 
-   $time sudo dd if=./2023-12-13-ADI-Kuiper-full.img of=/dev/sdz status=progress bs=4194304
-    2952+0 records in
-    2952+0 records out
-    12381585408 bytes (12 GB, 12 GiB) copied, 838.353 s, 14.8 MB/s
+   $time sudo dd if=./image_2026-10-23-ADI-Kuiper-Linux-arm64.img of=/dev/sdz status=progress bs=4194304
+    8103395328 bytes (8.1 GB, 7.5 GiB) copied, 618 s, 13.1 MB/s
+    1934+0 records in
+    1934+0 records out
+    8111783936 bytes (8.1 GB, 7.6 GiB) copied, 823.749 s, 9.8 MB/s
 
-    real	14m7.938s
-    user	0m0.006s
-    sys	0m0.009s
+    real    13m45.911s
+    user    0m0.041s
+    sys     0m0.048s
    $sync
 
 Mount the /BOOT partition:
@@ -1098,31 +1359,89 @@ Programming steps
 
 - Set **S9** to JTAG
 - Power on the FPGA
-- Open the Quartus Programmer and flash the ad9081_fmca_ebz_fm87.jic
+- Open the Quartus Programmer and flash the ad9081_fmca_ebz_fm87.hps.jic
 - Power off the FPGA
 - Set **S9** to QSPI
 - Insert the SD-card and power up the board
 
 **S9** 4-bit DIP Switch
 
-========== =====  =====  =====  =====
-Switch Bit 1      2      3      4
-Name       MSEL0  MSEL1  MSEL2  MSEL3
-JTAG Mode  ON     ON     ON     OFF
-QSPI Mode  ON     OFF    OFF    OFF
-========== =====  =====  =====  =====
+.. list-table::
+   :header-rows: 1
+
+   * - Switch Bit
+     - 1
+     - 2
+     - 3
+     - 4
+   * - Name
+     - MSEL0
+     - MSEL1
+     - MSEL2
+     - MSEL3
+   * - JTAG Mode
+     - ON
+     - ON
+     - ON
+     - OFF
+   * - QSPI Mode
+     - ON
+     - OFF
+     - OFF
+     - OFF
 
 Default Switch Positions for the AD9081 project
 
-================ =====  =====  =====  =====
-4-bit DIP Switch 1      2      3      4
-S4               ON     ON     ON     ON
-S15              ON     ON     ON     OFF
-S10              ON     ON     ON     ON
-S23              ON     ON     ON     ON
-S6               OFF    OFF    OFF    OFF
-S1               OFF    OFF    OFF    OFF
-S22              OFF    ON     ON     ON
-S19              OFF    OFF    ON     ON
-S20              ON     ON     ON     ON
-================ =====  =====  =====  =====
+.. list-table::
+   :header-rows: 1
+
+   * - 4-bit DIP Switch
+     - 1
+     - 2
+     - 3
+     - 4
+   * - S4
+     - ON
+     - ON
+     - ON
+     - ON
+   * - S15
+     - ON
+     - ON
+     - ON
+     - OFF
+   * - S10
+     - ON
+     - ON
+     - ON
+     - ON
+   * - S23
+     - ON
+     - ON
+     - ON
+     - ON
+   * - S6
+     - OFF
+     - OFF
+     - OFF
+     - OFF
+   * - S1
+     - OFF
+     - OFF
+     - OFF
+     - OFF
+   * - S22
+     - OFF
+     - ON
+     - ON
+     - ON
+   * - S19
+     - OFF
+     - OFF
+     - ON
+     - ON
+   * - S20
+     - ON
+     - ON
+     - ON
+     - ON
