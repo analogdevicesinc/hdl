@@ -13,15 +13,15 @@ cd projects/ad469x_evb/de10nano
 make
 ```
 
-The overwritable parameter from the environment:
+### Overridable parameters
 
-- SPI_4WIRE - Defines if CNV signal is linked to PWM or to SPI_CS
-   - 0 - CNV signal is linked to PWM
-   - 1 - CNV signal is linked to SPI_CS
+| Key | Default | Values and description |
+| --- | --- | --- |
+| SPI_4WIRE | 0 | CNV signal connection: `0` = linked to PWM, `1` = linked to SPI_CS |
 
 ### Example configurations
 
-#### Default configuration
+#### [DEFAULT] Default configuration
 
 This specific command is equivalent to running `make` only:
 

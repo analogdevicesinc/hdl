@@ -19,34 +19,22 @@ and ADAQ42xx. A new bitstream should be generated each time when the targeted
 configuration changes.
 
 If other configurations are desired, then the parameters from the HDL project
-need to be changed, as well as the Linux project configurations:
+need to be changed, as well as the Linux project configurations.
 
-The overwritable parameters from the environment are:
+### Overridable parameters
 
-- CLK_MODE: clocking mode of the device's digital interface
-  - 0 - SPI (default);
-  - 1 - Echo-clock or Master clock;
-- NUM_OF_CHANNEL: the number of ADC channels
-  - 1 - AD403x devices;
-  - 2 - AD463x/adaq42xx devices (default).
-- LANES_PER_CHANNEL: the number of MISO lanes of the SPI interface per channel
-  - 1 - 1 lane per channel: Interleaved mode or single lane per channel;
-  - 2 - 2 lanes per channel;
-  - 4 - 4 lanes per channel (default).
-- CAPTURE_ZONE: the capture zone of the next sample
-  - 1 - negative edge of BUSY;
-  - 2 - next positive edge of CNV (default);
-- DDR_EN: in echo or master clock mode, the MISO lanes can have Single or Double data rates
-  - 0 - MISO runs on SDR (default);
-  - 1 - MISO runs on DDR;
-- INTERLEAVE_MODE: parameter used for NUM_OF_CHANNEL = 2 and LANES_PER_CHANNEL = 1 (ad463x).
-  Enabling INTERLEAVE_MODE for any other configuration is invalid.
-  - 0 - interleave mode disabled, each channel has their own MISO lanes. (default);
-  - 1 - interleave mode enabled, the ad463x ADC share the same MISO lanes.
+| Key | Default | Values and description |
+| --- | --- | --- |
+| CLK_MODE | 0 | Digital interface clocking mode: `0` = SPI, `1` = Echo-clock or Master clock |
+| NUM_OF_CHANNEL | 2 | Number of ADC channels: `1` = AD403x devices, `2` = AD463x/ADAQ42xx devices |
+| LANES_PER_CHANNEL | 2 | MISO lanes per channel: `1` = 1 lane per channel (interleaved mode or single lane per channel), `2` = 2 lanes per channel, `4` = 4 lanes per channel |
+| CAPTURE_ZONE | 2 | Capture zone of the next sample: `1` = negative edge of BUSY, `2` = next positive edge of CNV |
+| DDR_EN | 0 | MISO data rate (echo or master clock mode only): `0` = SDR, `1` = DDR |
+| INTERLEAVE_MODE | 0 | `0` = disabled, `1` = enabled (ad463x MISO lane sharing; only valid with NUM_OF_CHANNEL=2 and LANES_PER_CHANNEL=1) |
 
 ### Example configurations
 
-#### Clock mode SPI, 2 channels, MISO lanes 4 (2 per channel), Capture zone 2, SDR (default)
+#### [DEFAULT] Clock mode SPI, 2 channels, MISO lanes 4 (2 per channel), Capture zone 2, SDR
 
 This specific command is equivalent to running `make` only:
 

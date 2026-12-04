@@ -1,3 +1,5 @@
+<!-- no_build_example, no_no_os -->
+
 # JUPITER-SDR HDL Project
 
 - Evaluation board product page: [AD-JUPITER-EBZ](https://www.analog.com/ad-jupiter-ebz)

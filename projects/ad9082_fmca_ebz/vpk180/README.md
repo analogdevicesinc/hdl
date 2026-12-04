@@ -17,23 +17,30 @@ make
 
 All of the RX/TX link modes can be found in the [AD9082 data sheet](https://www.analog.com/media/en/technical-documentation/user-guides/ad9081-ad9082-ug-1578.pdf). We offer support for only a few of them.
 
-The overwritable parameters from the environment are:
+### Overridable parameters
 
-- JESD_MODE: link layer encoder mode used;
-  - 8B10B - 8b10b link layer defined in JESD204B, uses Xilinx IP as Physical layer
-  - 64B66B - 64b66b link layer defined in JESD204C, uses ADI IP as Physical layer
-- [RX/TX]_LANE_RATE: lane rate of the [RX/TX] link (RX: MxFE to FPGA/TX: FPGA to MxFE)
-- REF_CLK_RATE: frequency of the reference clock in MHz used in 64B66B mode (LANE_RATE/66)
-- [RX/TX]_JESD_M: [RX/TX] number of converters per link
-- [RX/TX]_JESD_L: [RX/TX] number of lanes per link
-- [RX/TX]_JESD_S: [RX/TX] number of samples per converter per frame
-- [RX/TX]_JESD_NP: [RX/TX] number of bits per sample, only 16 is supported
-- [RX/TX]_NUM_LINKS: [RX/TX] number of links, which matches the number of MxFE devices
-- [RX/TX]_KS_PER_CHANNEL: [RX/TX] number of samples stored in internal buffers in kilosamples per converter (M), for each channel in a block RAM, for a contiguous capture
+| Key               | Default | Values and description |
+| ----------------- | ------- | --- |
+| JESD_MODE         | 64B66B  | Link layer encoder mode: `8B10B` (JESD204B, ADI IP as Physical layer) / `64B66B` (JESD204C, Xilinx IP as Physical layer) |
+| RX_LANE_RATE      | 24.75   | RX link lane rate [Gbps] (MxFE to FPGA) |
+| TX_LANE_RATE      | 24.75   | TX link lane rate [Gbps] (FPGA to MxFE) |
+| REF_CLK_RATE      | 375     | Reference clock frequency [MHz]; lane rate / 66 for JESD204C, lane rate / 40 for JESD204B |
+| RX_JESD_M         | 4       | RX number of converters per link |
+| RX_JESD_L         | 8       | RX number of lanes per link |
+| RX_JESD_S         | 4       | RX number of samples per converter per frame |
+| RX_JESD_NP        | 12      | RX number of bits per sample |
+| RX_NUM_LINKS      | 1       | RX number of links, matches the number of MxFE devices |
+| TX_JESD_M         | 4       | TX number of converters per link |
+| TX_JESD_L         | 8       | TX number of lanes per link |
+| TX_JESD_S         | 4       | TX number of samples per converter per frame |
+| TX_JESD_NP        | 12      | TX number of bits per sample |
+| TX_NUM_LINKS      | 1       | TX number of links, matches the number of MxFE devices |
+| RX_KS_PER_CHANNEL | 64      | RX number of samples stored in internal buffers, in kilosamples per converter (M), for each channel in a block RAM, for a contiguous capture |
+| TX_KS_PER_CHANNEL | 64      | TX number of samples stored in internal buffers, in kilosamples per converter (M), for each channel in a block RAM, for a contiguous capture |
 
 ### Example configurations
 
-#### JESD204C subclass 1, TX mode 17, RX mode 18 (default)
+#### [DEFAULT] JESD204C subclass 1, TX mode 17, RX mode 18
 
 This specific command is equivalent to running `make` only:
 

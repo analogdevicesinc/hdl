@@ -15,37 +15,36 @@ make
 
 All of the RX/TX link modes can be found in the [AD9081 data sheet](https://www.analog.com/media/en/technical-documentation/user-guides/ad9081-ad9082-ug-1578.pdf). We offer support for only a few of them.
 
-The overwritable parameters from the environment are:
+### Overridable parameters
 
-- JESD_MODE: link layer encoder mode used;
-  - 8B10B - 8b10b link layer defined in JESD204B
-  - 64B66B - 64b66b link layer defined in JESD204C
-- [RX/TX]_LANE_RATE: lane rate of the [RX/TX] link (RX: MxFE to FPGA/TX: FPGA to MxFE)
-- [RX/TX]_JESD_M: [RX/TX] number of converters per link
-- [RX/TX]_JESD_L: [RX/TX] number of lanes per link
-- [RX/TX]_JESD_S: [RX/TX] number of samples per converter per frame
-- [RX/TX]_JESD_NP: [RX/TX] number of bits per sample, only 16 is supported
-- [RX/TX]_NUM_LINKS: [RX/TX] number of links, which matches the number of MxFE devices
-- [RX/TX]_KS_PER_CHANNEL: [RX/TX] number of samples stored in internal buffers in kilosamples per converter (M), for each channel in a block RAM, for a contiguous capture
-- CORUNDUM: includes and enables the Corundum Network Stack in the design
-
-#### XCVR build parameters
-
-- PLL_TYPE: The PLL used for driving the XCVR link [CPLL/QPLL0/QPLL1]
-- REF_CLK: Value of the reference clock [MHz]
-- LANE_RATE: Value of lane rate [gbps]
-
-#### Optional XCVR overrides
-
-The following parameters allow configuring the RX transceiver independently from the TX path. If omitted, the RX path inherits the corresponding base parameter (PLL_TYPE, LANE_RATE, REF_CLK).
-
-- XCVR_RX_PLL_TYPE - RX PLL type [CPLL/QPLL0/QPLL1]
-- XCVR_RX_LANE_RATE - RX lane rate [gbps]
-- XCVR_RX_REF_CLK - RX reference clock [MHz] (usually XCVR_RX_LANE_RATE/20 or XCVR_RX_LANE_RATE/40)
+| Key               | Default | Values and description |
+| ----------------- | ------- | --- |
+| LANE_RATE         | 10      | XCVR lane rate [Gbps] |
+| REF_CLK           | 500     | XCVR reference clock [MHz] |
+| PLL_TYPE          | QPLL0   | XCVR PLL: `CPLL` / `QPLL0` / `QPLL1` |
+| JESD_MODE         | 8B10B   | Link layer encoder mode: `8B10B` (JESD204B) / `64B66B` (JESD204C) |
+| RX_LANE_RATE      | 10      | RX link lane rate [Gbps] (MxFE to FPGA) |
+| TX_LANE_RATE      | 10      | TX link lane rate [Gbps] (FPGA to MxFE) |
+| RX_JESD_M         | 8       | RX number of converters per link |
+| RX_JESD_L         | 4       | RX number of lanes per link |
+| RX_JESD_S         | 1       | RX number of samples per converter per frame |
+| RX_JESD_NP        | 16      | RX number of bits per sample, only 16 is supported |
+| RX_NUM_LINKS      | 1       | RX number of links, matches the number of MxFE devices |
+| TX_JESD_M         | 8       | TX number of converters per link |
+| TX_JESD_L         | 4       | TX number of lanes per link |
+| TX_JESD_S         | 1       | TX number of samples per converter per frame |
+| TX_JESD_NP        | 16      | TX number of bits per sample, only 16 is supported |
+| TX_NUM_LINKS      | 1       | TX number of links, matches the number of MxFE devices |
+| RX_KS_PER_CHANNEL | 64      | RX number of samples stored in internal buffers, in kilosamples per converter (M), for each channel in a block RAM, for a contiguous capture |
+| TX_KS_PER_CHANNEL | 64      | TX number of samples stored in internal buffers, in kilosamples per converter (M), for each channel in a block RAM, for a contiguous capture |
+| CORUNDUM          | 0       | `0` disabled, `1` includes and enables the Corundum Network Stack |
+| XCVR_RX_PLL_TYPE  | -       | Optional RX-only XCVR PLL override: `CPLL` / `QPLL0` / `QPLL1`; if not set, PLL_TYPE is used |
+| XCVR_RX_LANE_RATE | -       | Optional RX-only XCVR lane rate override [Gbps]; if not set, LANE_RATE is used |
+| XCVR_RX_REF_CLK   | -       | Optional RX-only XCVR reference clock override [MHz] (usually XCVR_RX_LANE_RATE/20 or XCVR_RX_LANE_RATE/40); if not set, REF_CLK is used |
 
 ### Example configurations
 
-#### JESD204B subclass 1, TX mode 9, RX mode 10 (default)
+#### [DEFAULT] JESD204B subclass 1, TX mode 9, RX mode 10
 
 This specific command is equivalent to running `make` only:
 
@@ -214,7 +213,7 @@ TX_JESD_NP=16 \
 TX_NUM_LINKS=1 \
 RX_KS_PER_CHANNEL=64 \
 TX_KS_PER_CHANNEL=64 \
-CORUNDUM = 1 \
+CORUNDUM=1 \
 PLL_TYPE=QPLL0 \
 REF_CLK=500 \
 LANE_RATE=10

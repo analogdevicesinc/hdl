@@ -13,29 +13,17 @@ cd projects/ad485x/zed
 make
 ```
 
-The overwritable parameters from the environment are:
+### Overridable parameters
 
-- LVDS_CMOS_N - selects the interface type to be used:
-  - 0 - CMOS interface (default)
-  - 1 - LVDS interface
-
-- THREE_W_SPI - selects the SPI configuration to be used:
-  - 0 - 4 wire SPI (default)
-  - 1 - 3 wire SPI
-
-- DEVICE - selects the device to be used:
-  - AD4851
-  - AD4852
-  - AD4853
-  - AD4854
-  - AD4855
-  - AD4856
-  - AD4857
-  - AD4858 (default)
+| Key | Default | Values and description |
+| --- | --- | --- |
+| LVDS_CMOS_N | 0 | Interface type: `0` = CMOS, `1` = LVDS |
+| THREE_W_SPI | 0 | SPI configuration: `0` = 4-wire SPI, `1` = 3-wire SPI |
+| DEVICE | AD4858 | Target device: `AD4851`, `AD4852`, `AD4853`, `AD4854`, `AD4855`, `AD4856`, `AD4857`, `AD4858` |
 
 ### Example configurations
 
-#### Configuration using CMOS interface, 4 wire SPI (default)
+#### [DEFAULT] Configuration using CMOS interface, 4 wire SPI
 
 Connect the evaluation board FMC to the FMC connector of Zedboard.
 

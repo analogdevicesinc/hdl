@@ -13,15 +13,15 @@ cd projects/ad4062_ardz/coraz7s
 make
 ```
 
-The overwritable parameter from the environment:
+### Overridable parameters
 
-- OFFLOAD - enables the offload mode, which adds the AXI_DMAC and AXI_PWM to the design;
-  - 0 - offload mode disabled (default)
-  - 1 - offload mode enabled
+| Key | Default | Values and description |
+| --- | --- | --- |
+| OFFLOAD | 0 | Offload mode, adds AXI_DMAC and AXI_PWM to the design: `0` = disabled, `1` = enabled |
 
 ### Example configurations
 
-#### Offload mode disabled (default)
+#### [DEFAULT] Offload mode disabled
 
 This specific command is equivalent to running `make` only:
 

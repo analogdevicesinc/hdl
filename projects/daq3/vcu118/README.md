@@ -21,21 +21,23 @@ All of the TX link modes can be found in the [AD9152 data sheet](https://www.ana
 
 If other configurations are desired, then the parameters from the HDL project (see below) need to be changed, as well as the Linux/no-OS project configurations.
 
-The overwritable parameters from the environment are:
+### Overridable parameters
 
-- [RX/TX]_JESD_M - [RX/TX] number of converters per link
-- [RX/TX]_JESD_L - [RX/TX] number of lanes per link
-- [RX/TX]_JESD_S - [RX/TX] number of samples per converter per frame
-
-#### XCVR build parameters
-
-- PLL_TYPE - The PLL used for driving the XCVR link [CPLL/QPLL0/QPLL1]
-- REF_CLK - Value of the reference clock [MHz]
-- LANE_RATE - Value of lane rate [gbps]
+| Key | Default | Values and description |
+| --- | --- | --- |
+| RX_JESD_M | 2 | RX number of converters per link |
+| RX_JESD_L | 4 | RX number of lanes per link |
+| RX_JESD_S | 1 | RX number of samples per converter per frame |
+| TX_JESD_M | 2 | TX number of converters per link |
+| TX_JESD_L | 4 | TX number of lanes per link |
+| TX_JESD_S | 1 | TX number of samples per converter per frame |
+| PLL_TYPE | QPLL0 | The PLL used for driving the XCVR link: `CPLL` / `QPLL0` / `QPLL1` |
+| REF_CLK | 625 | Value of the reference clock [MHz] |
+| LANE_RATE | 12.5 | Value of lane rate [Gbps] |
 
 ### Example configurations
 
-#### TX mode 04, RX mode 0x88 (default)
+#### [DEFAULT] TX mode 04, RX mode 0x88
 
 This specific command is equivalent to running `make` only:
 

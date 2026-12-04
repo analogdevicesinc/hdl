@@ -19,17 +19,19 @@ If other configurations are desired, then the parameters from the HDL project (s
 
 :warning: To have multichip synchronization, we will be treating the two links as one, thus L and M parameters are doubled!
 
-The overwritable parameters from the environment:
+This project uses the 8b10b link layer defined in JESD204B.
 
-- JESD_MODE: link layer encoder mode used;
-  - 8B10B - 8b10b link layer defined in JESD204B
-- RX_JESD_M: RX number of converters
-- RX_JESD_L: RX number of lanes
-- RX_JESD_S: RX number of samples per converter per frame
+### Overridable parameters
+
+| Key | Default | Values and description |
+| --- | --- | --- |
+| RX_JESD_M | 4 | RX number of converters |
+| RX_JESD_L | 4 | RX number of lanes |
+| RX_JESD_S | 1 | RX number of samples per converter per frame |
 
 ### Example configurations
 
-#### Default configuration
+#### [DEFAULT] Default configuration
 
 This specific command is equivalent to running `make` only:
 

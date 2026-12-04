@@ -18,28 +18,22 @@ If other configurations are desired, then the parameters from the HDL project (s
 
 All of the configuration modes can be found in the chosen chips's data sheet. We offer support for only a few of them.
 
-- INTF - Defines the operation interface
-  - 0 - Parallel
-  - 1 - Serial
-- NUM_OF_SDIO - Defines the number of SDI lines used: 1, 2, 4 or 8
-- ADC_N_BITS - Specifies the ADC resolution: 16 or 18 bits (only for the Parallel Interface)
-
-For the serial interface (INTF=1), the following parameters will be used in make command:
-- INTF
-- NUM_OF_SDIO.
-
-For the parallel interface (INTF=0), the following parameters will be used in make command:
-- INTF
-- ADC_N_BITS.
-
 :warning: When switching between Serial and Parallel Interface,
 make sure to replicate this move in hardware too by changing the hardware switch (JP5). Rebuild the design if the variable has been changed.
+
+### Overridable parameters
+
+| Key | Default | Values and description |
+| --- | --- | --- |
+| INTF | 0 | Operation interface: `0` = parallel, `1` = serial |
+| NUM_OF_SDIO | 2 | Number of SDI lines (serial interface only): `1`, `2`, `4`, `8` |
+| ADC_N_BITS | 16 | ADC resolution (parallel interface only): `16`, `18` |
 
 ### Example configurations
 
 This specific command is equivalent to running `make` only:
 
-#### 16-bit parallel interface (default)
+#### [DEFAULT] 16-bit parallel interface
 
 ```
 make INTF=0 ADC_N_BITS=16
