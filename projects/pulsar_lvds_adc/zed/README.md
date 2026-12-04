@@ -13,15 +13,15 @@ cd projects/pulsar_lvds_adc/zed
 make
 ```
 
-The overwritable parameter from the environment:
+### Overridable parameters
 
-- RESOLUTION_16_18N - defines the resolution of the ADC (16 or 18 bits);
-  - 0 - 16 bits
-  - 1 - 18 bits
+| Key | Default | Values and description |
+| --- | --- | --- |
+| RESOLUTION_16_18N | 0 | ADC resolution: `0` = 16 bits, `1` = 18 bits |
 
 ### Example configurations
 
-#### 16-bit resolution (default) - corresponding to AD7960
+#### [DEFAULT] 16-bit resolution - corresponding to AD7960
 
 This specific command is equivalent to running `make` only:
 

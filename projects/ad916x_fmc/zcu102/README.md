@@ -23,19 +23,21 @@ We offer support for only a few of them.
 
 If other configurations are desired, then the parameters from the HDL project (see below) need to be changed, as well as the Linux project configurations.
 
-The overwritable parameters from the environment are:
+### Overridable parameters
 
-- ADI_DAC_DEVICE - the target device (AD9161/AD9162/AD9163/AD9164);
-- ADI_LANE_RATE - lane rate of the [TX] link (:warning: must be supported by the device, check the data sheet);
-- ADI_DAC_MODE - predefined configuration of JESD M, L, S, F, HD, N, NP parameters based on the no. of lanes (check **common/config.tcl**);
-- M - number of converters per link
-- L - number of lanes per link
-- S - number of samples per converter per frame
-- NP - number of bits per sample, only 16 is supported
+| Key | Default | Values and description |
+| --- | --- | --- |
+| ADI_DAC_DEVICE | AD9162 | Target device: `AD9161` / `AD9162` / `AD9163` / `AD9164` |
+| ADI_DAC_MODE | 08 | Predefined configuration of JESD M, L, S, F, HD, N, NP parameters based on the no. of lanes (check **common/config.tcl**) |
+| ADI_LANE_RATE | 12.5 | Lane rate of the TX link [Gbps] (:warning: must be supported by the device, check the data sheet) |
+| M | 2 | Number of converters per link (derived from `ADI_DAC_DEVICE`/`ADI_DAC_MODE` if not set) |
+| L | 8 | Number of lanes per link (derived from `ADI_DAC_DEVICE`/`ADI_DAC_MODE` if not set) |
+| S | 2 | Number of samples per converter per frame (derived from `ADI_DAC_DEVICE`/`ADI_DAC_MODE` if not set) |
+| NP | 16 | Number of bits per sample, only 16 is supported |
 
 ### Example configurations
 
-#### AD9162, TX mode 08 (default)
+#### [DEFAULT] AD9162, TX mode 08
 
 This specific command is equivalent to running `make` only:
 

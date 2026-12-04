@@ -1,3 +1,5 @@
+<!-- no_build_example, no_no_os -->
+
 # M2K HDL Project
 
 - Board product page: [ADALM2000](https://www.analog.com/adalm2000)

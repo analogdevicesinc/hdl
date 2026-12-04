@@ -19,34 +19,33 @@ All of the RX/TX link modes can be found in the [AD9081 data sheet](https://www.
 
 :warning: **Only JESD204B (8B10B) is supported for this carrier!**
 
-The overwritable parameters from the environment are:
+### Overridable parameters
 
-- JESD_MODE: link layer encoder mode used;
-  - 8B10B - 8b10b link layer defined in JESD204B
-- [RX/TX]_LANE_RATE: lane rate of the [RX/TX] link (RX: MxFE to FPGA/TX: FPGA to MxFE)
-- [RX/TX]_JESD_M: [RX/TX] number of converters per link
-- [RX/TX]_JESD_L: [RX/TX] number of lanes per link
-- [RX/TX]_JESD_S: [RX/TX] number of samples per converter per frame
-- [RX/TX]_JESD_NP: [RX/TX] number of bits per sample, only 16 is supported
-- [RX/TX]_NUM_LINKS: [RX/TX] number of links, which matches the number of MxFE devices
-
-#### XCVR build parameters
-
-- PLL_TYPE: The PLL used for driving the XCVR link [CPLL/QPLL]
-- REF_CLK: Value of the reference clock [MHz]
-- LANE_RATE: Value of lane rate [gbps]
-
-#### Optional XCVR overrides
-
-The following parameters allow configuring the RX transceiver independently from the TX path. If omitted, the RX path inherits the corresponding base parameter (PLL_TYPE, LANE_RATE, REF_CLK).
-
-- XCVR_RX_PLL_TYPE - RX PLL type [CPLL/QPLL0/QPLL1]
-- XCVR_RX_LANE_RATE - RX lane rate [gbps]
-- XCVR_RX_REF_CLK - RX reference clock [MHz] (usually XCVR_RX_LANE_RATE/20 or XCVR_RX_LANE_RATE/40)
+| Key               | Default | Values and description |
+| ----------------- | ------- | --- |
+| LANE_RATE         | 10      | XCVR lane rate [Gbps] |
+| REF_CLK           | 250     | XCVR reference clock [MHz] |
+| PLL_TYPE          | QPLL    | XCVR PLL: `CPLL` / `QPLL` |
+| RX_LANE_RATE      | 10      | RX link lane rate [Gbps] (MxFE to FPGA) |
+| TX_LANE_RATE      | 10      | TX link lane rate [Gbps] (FPGA to MxFE) |
+| RX_JESD_M         | 8       | RX number of converters per link |
+| RX_JESD_L         | 4       | RX number of lanes per link |
+| RX_JESD_S         | 1       | RX number of samples per converter per frame |
+| RX_JESD_NP        | 16      | RX number of bits per sample |
+| RX_NUM_LINKS      | 1       | RX number of links, matches the number of MxFE devices |
+| TX_JESD_M         | 8       | TX number of converters per link |
+| TX_JESD_L         | 4       | TX number of lanes per link |
+| TX_JESD_S         | 1       | TX number of samples per converter per frame |
+| TX_JESD_NP        | 16      | TX number of bits per sample |
+| TX_NUM_LINKS      | 1       | TX number of links, matches the number of MxFE devices |
+| XCVR_RX_PLL_TYPE  | -       | Optional RX-only XCVR PLL override: `CPLL` / `QPLL0` / `QPLL1`; if not set, PLL_TYPE is used |
+| XCVR_RX_LANE_RATE | -       | Optional RX-only XCVR lane rate override [Gbps]; if not set, LANE_RATE is used |
+| XCVR_RX_REF_CLK   | -       | Optional RX-only XCVR reference clock override [MHz] (usually XCVR_RX_LANE_RATE/20 or XCVR_RX_LANE_RATE/40); if not set, REF_CLK is used |
+| JESD_MODE         | 8B10B   | Link layer encoder mode: only `8B10B` (JESD204B) is supported on this carrier |
 
 ### Example configurations
 
-#### JESD204B subclass 1, TX mode 9, RX mode 10 (default)
+#### [DEFAULT] JESD204B subclass 1, TX mode 9, RX mode 10
 
 This specific command is equivalent to running `make` only:
 

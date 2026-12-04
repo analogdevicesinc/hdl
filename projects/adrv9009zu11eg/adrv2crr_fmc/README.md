@@ -1,4 +1,4 @@
-<!-- no_dts, no_no_os -->
+<!-- no_no_os -->
 
 # ADRV9009ZU11EG/ADRV2CRR-FMC HDL Project
 
@@ -17,15 +17,24 @@ All of the RX/TX link modes can be found in the [ADRV9009 data sheet](https://ww
 
 If other configurations are desired, then the parameters from the HDL project (found in *adrv2crr_fmc/system_project.tcl*) need to be changed, as well as the Linux/no-OS project configurations.
 
-The overwritable parameters from the environment are:
+### Overridable parameters
 
-- [RX/TX/RX_OS]_JESD_M: [RX/TX/RX_OS] number of converters per link
-- [RX/TX/RX_OS]_JESD_L: [RX/TX/RX_OS] number of lanes per link
-- [RX/TX/RX_OS]_JESD_S: [RX/TX/RX_OS] number of samples per converter per frame
+| Key | Default | Values and description |
+| --- | --- | --- |
+| RX_JESD_M | 8 | RX number of converters per link |
+| RX_JESD_L | 4 | RX number of lanes per link |
+| RX_JESD_S | 1 | RX number of samples per converter per frame |
+| TX_JESD_M | 8 | TX number of converters per link |
+| TX_JESD_L | 8 | TX number of lanes per link |
+| TX_JESD_S | 1 | TX number of samples per converter per frame |
+| RX_OS_JESD_M | 4 | RX_OS number of converters per link |
+| RX_OS_JESD_L | 4 | RX_OS number of lanes per link |
+| RX_OS_JESD_S | 1 | RX_OS number of samples per converter per frame |
+| CORUNDUM | 0 | `0` = disabled, `1` = enables the Corundum Network Stack (QSFP+ 10 Gbps) |
 
 ### Example configurations
 
-#### Default configuration
+#### [DEFAULT] Default configuration
 
 This specific command is equivalent to running `make` only:
 

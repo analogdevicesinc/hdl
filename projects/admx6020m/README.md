@@ -1,3 +1,5 @@
+<!-- no_build_example, no_no_os -->
+
 # ADMX6020M HDL Project
 
 - Evaluation board product page: TO BE ADDED

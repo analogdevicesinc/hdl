@@ -13,15 +13,15 @@ cd projects/ad7405_fmc/zed
 make
 ```
 
-The overwritable parameter from the environment:
+### Overridable parameters
 
-- LVDS_CMOS_N - specific to the type of the data and clock signals
-  - 0 - Single-ended data and clock signals (default)
-  - 1 - Differential data and clock signals
+| Key | Default | Values and description |
+| --- | --- | --- |
+| LVDS_CMOS_N | 0 | Data and clock signal type: `0` = single-ended (CMOS), `1` = differential (LVDS) |
 
 ### Example configurations
 
-#### Configuration using CMOS interface (default)
+#### [DEFAULT] Configuration using CMOS interface
 
 This specific command is equivalent to running "make" only:
 

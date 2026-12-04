@@ -11,15 +11,15 @@ cd projects/adrv9001/zcu102
 make
 ```
 
-The overwritable parameter from the environment:
+### Overridable parameters
 
-- CMOS_LVDS_N - specific to the type of the data and clock signals
-  - 0 - Differential data and clock signals
-  - 1 - Single-ended data and clock signals (default)
+| Key | Default | Values and description |
+| --- | --- | --- |
+| CMOS_LVDS_N | 1 | Type of the data and clock signals: `0` = differential (LVDS), `1` = single-ended (CMOS) |
 
 ### Example configurations
 
-#### Configuration using CMOS interface (default)
+#### [DEFAULT] Configuration using CMOS interface
 
 This specific command is equivalent to running "make" only:
 

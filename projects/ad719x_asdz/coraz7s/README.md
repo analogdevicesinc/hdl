@@ -13,15 +13,15 @@ cd projects/ad719x_asdz/coraz7s
 make
 ```
 
-The overwritable parameters from the environment are:
+### Overridable parameters
 
-- ARDZ_PMOD_N - selects the type of connection to be used:
-  - 0 - through the PMOD connector
-  - 1 - through the Arduino shield
+| Key | Default | Values and description |
+| --- | --- | --- |
+| ARDZ_PMOD_N | 0 | Connection type: `0` = PMOD connector, `1` = Arduino shield |
 
 ### Example configurations
 
-#### Configuration using PMOD connector (default)
+#### [DEFAULT] Configuration using PMOD connector
 
 Connect the evaluation board PMOD to the PMOD JA connector of Cora.
 This specific command is equivalent to running `make` only:

@@ -13,24 +13,21 @@ cd projects/ad7616_sdz/zed
 make
 ```
 
-The overwritable parameter from the environment:
-
-- INTF - specifies the interface to be used;
-  - 0 - parallel interface (default)
-  - 1 - serial interface
-
-- NUM_OF_SDIO - specifies the number of SDI lines used when **serial interface** is set;
-  - 1 - one SDI line
-  - 2 - two SDI lines (default)
-
 Depending on the required interface mode, some hardware modifications need to be done.
   - SL5 - unmounted - Parallel interface
   - SL5 - mounted - Serial interface
 Note: This switch is a hardware switch. Please rebuild the design if the variable has been changed.
 
+### Overridable parameters
+
+| Key | Default | Values and description |
+| --- | --- | --- |
+| INTF | 0 | Interface: `0` = parallel, `1` = serial |
+| NUM_OF_SDIO | 2 | Number of SDI lines (serial interface only): `1`, `2` |
+
 ### Example configurations
 
-#### Parallel interface (default)
+#### [DEFAULT] Parallel interface
 
 This specific command is equivalent to running `make` only:
 

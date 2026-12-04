@@ -17,43 +17,42 @@ All of the RX/TX link modes can be found in the [AD9081 data sheet](https://www.
 
 If other configurations are desired, then the parameters from the HDL project (see below) need to be changed, as well as the Linux/no-OS project configurations.
 
-The overwritable parameters from the environment:
+### Overridable parameters
 
-- JESD_MODE - link layer encoder mode used;
-  - 8B10B - 8b10b link layer defined in JESD204B, uses ADI IP as Physical layer
-  - 64B66B - 64b66b link layer defined in JESD204C, uses Xilinx IP as Physical layer
-- [RX/TX]_LANE_RATE - lane rate of the [RX/TX] link (RX: MxFE to FPGA/TX: FPGA to MxFE)
-- [RX/TX]_JESD_M - [RX/TX] number of converters per link
-- [RX/TX]_JESD_L - [RX/TX] number of lanes per link
-- [RX/TX]_JESD_S - [RX/TX] number of samples per converter per frame
-- [RX/TX]_JESD_NP - [RX/TX] number of bits per sample, only 16 is supported
-- [RX/TX]_NUM_LINKS - [RX/TX] number of links, which matches the number of MxFE devices
-- [RX/TX]_KS_PER_CHANNEL - Data Offload IP depth capability, kilosamples per channel
-- TDD_SUPPORT - enables external synchronization through TDD; if enabled, then SHARED_DEVCLK must be enabled as well
-- SHARED_DEVCLK - if the device clock is shared among devices
-- TDD_CHANNEL_CNT
-- TDD_SYNC_WIDTH
-- TDD_SYNC_INT
-- TDD_SYNC_EXT
-- TDD_SYNC_EXT_CDC - adds the CDC circuitry for the external sync signal
-
-#### XCVR build parameters
-
-- PLL_TYPE: The PLL used for driving the XCVR link [CPLL/QPLL0/QPLL1]
-- REF_CLK: Value of the reference clock [MHz]
-- LANE_RATE: Value of lane rate [Gbps]
-
-#### Optional XCVR overrides
-
-The following parameters allow configuring the RX transceiver independently from the TX path. If omitted, the RX path inherits the corresponding base parameter (PLL_TYPE, LANE_RATE, REF_CLK).
-
-- XCVR_RX_PLL_TYPE - RX PLL type [CPLL/QPLL0/QPLL1]
-- XCVR_RX_LANE_RATE - RX lane rate [Gbps]
-- XCVR_RX_REF_CLK - RX reference clock [MHz] (usually XCVR_RX_LANE_RATE/20 or XCVR_RX_LANE_RATE/40)
+| Key               | Default | Values and description |
+| ----------------- | ------- | --- |
+| LANE_RATE         | 10      | XCVR lane rate [Gbps] |
+| REF_CLK           | 500     | XCVR reference clock [MHz] |
+| PLL_TYPE          | QPLL0   | XCVR PLL: `CPLL` / `QPLL0` / `QPLL1` |
+| JESD_MODE         | 8B10B   | Link layer encoder mode: `8B10B` (JESD204B, ADI IP as Physical layer) / `64B66B` (JESD204C, Xilinx IP as Physical layer) |
+| RX_LANE_RATE      | 10      | RX link lane rate [Gbps] (MxFE to FPGA) |
+| TX_LANE_RATE      | 10      | TX link lane rate [Gbps] (FPGA to MxFE) |
+| RX_JESD_M         | 8       | RX number of converters per link |
+| RX_JESD_L         | 4       | RX number of lanes per link |
+| RX_JESD_S         | 1       | RX number of samples per converter per frame |
+| RX_JESD_NP        | 16      | RX number of bits per sample |
+| RX_NUM_LINKS      | 1       | RX number of links, matches the number of MxFE devices |
+| TX_JESD_M         | 8       | TX number of converters per link |
+| TX_JESD_L         | 4       | TX number of lanes per link |
+| TX_JESD_S         | 1       | TX number of samples per converter per frame |
+| TX_JESD_NP        | 16      | TX number of bits per sample |
+| TX_NUM_LINKS      | 1       | TX number of links, matches the number of MxFE devices |
+| RX_KS_PER_CHANNEL | 64      | RX number of samples stored in internal buffers, in kilosamples per converter; Data Offload IP depth capability |
+| TX_KS_PER_CHANNEL | 64      | TX number of samples stored in internal buffers, in kilosamples per converter; Data Offload IP depth capability |
+| TDD_SUPPORT       | 1       | `1` enables external synchronization through TDD (requires SHARED_DEVCLK=1), `0` disabled |
+| SHARED_DEVCLK     | 1       | `1` if the device clock is shared among devices, `0` otherwise |
+| TDD_CHANNEL_CNT   | 6       | Number of TDD output channels |
+| TDD_SYNC_WIDTH    | 0       | Width of the TDD internal sync counter (axi_tdd SYNC_COUNT_WIDTH) |
+| TDD_SYNC_INT      | 0       | `1` enables the internal TDD sync source, `0` disabled |
+| TDD_SYNC_EXT      | 1       | `1` enables the external TDD sync input, `0` disabled |
+| TDD_SYNC_EXT_CDC  | 1       | `1` adds the CDC circuitry for the external sync signal, `0` disabled |
+| XCVR_RX_PLL_TYPE  | -       | Optional RX-only XCVR PLL override: `CPLL` / `QPLL0` / `QPLL1`; if not set, PLL_TYPE is used |
+| XCVR_RX_LANE_RATE | -       | Optional RX-only XCVR lane rate override [Gbps]; if not set, LANE_RATE is used |
+| XCVR_RX_REF_CLK   | -       | Optional RX-only XCVR reference clock override [MHz] (usually XCVR_RX_LANE_RATE/20 or XCVR_RX_LANE_RATE/40); if not set, REF_CLK is used |
 
 ### Example configurations
 
-#### RX link mode 10, TX link mode 9, subclass 1 with TDD support (default)
+#### [DEFAULT] RX link mode 10, TX link mode 9, subclass 1 with TDD support
 
 This specific command is equivalent to running `make` only:
 

@@ -13,21 +13,16 @@ cd projects/ad4080_fmc_evb/zed
 make
 ```
 
-The overwritable parameters from the environment:
+### Overridable parameters
 
-- ADC_N_BITS - Optimizes for the maximum available ADC sample data width.
-values:
-   - 20 (default required for AD4080) -> 32bit data bus
-   - 16 -> 16bit data bus
-   - 14 -> 16bit data bus
-
-- SPI_SLAVE - adds the SPI slave interface on the PMOD JB connector (pmod_spi_cs, pmod_spi_sclk, pmod_spi_miso, pmod_data_ready) and its constraints;
-  - 0 - SPI slave interface not included (default)
-  - 1 - SPI slave interface included
+| Key | Default | Values and description |
+| --- | --- | --- |
+| ADC_N_BITS | 20 | Maximum ADC sample data width: `20` = 32-bit data bus (required for AD4080), `16` / `14` = 16-bit data bus |
+| SPI_SLAVE | 0 | SPI slave interface on PMOD JB (pmod_spi_cs, pmod_spi_sclk, pmod_spi_miso, pmod_data_ready): `0` = not included, `1` = included |
 
 ### Example configurations
 
-#### Default configuration
+#### [DEFAULT] Default configuration
 
 This specific command is equivalent to running `make` only:
 

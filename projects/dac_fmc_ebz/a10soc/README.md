@@ -15,15 +15,17 @@ make
 
 If other configurations are desired, then the parameters from the HDL project (see below) need to be changed, as well as the Linux/no-OS project configurations.
 
-The overwritable parameters from the environment:
+### Overridable parameters
 
-- ADI_DAC_DEVICE: **AD9172**; desired device (currently supported: AD9144, AD9154, AD917x);
-- ADI_DAC_MODE: **04**; configuration mode of JESD parameters supported by the device (check **common/config.tcl**);
-- L: **4**; TX number of lanes per link
+| Key | Default | Values and description |
+| --- | --- | --- |
+| ADI_DAC_DEVICE | AD9172 | Desired device (currently supported: AD9144, AD9154, AD917x) |
+| ADI_DAC_MODE | 04 | Configuration mode of JESD parameters supported by the device (check **common/config.tcl**) |
+| L | 4 | TX number of lanes per link (derived from `ADI_DAC_DEVICE`/`ADI_DAC_MODE` if not set) |
 
 ### Example configurations
 
-#### ADI_DAC_DEVICE=AD9172, ADI_DAC_MODE=04 (default)
+#### [DEFAULT] ADI_DAC_DEVICE=AD9172, ADI_DAC_MODE=04
 
 This specific command is equivalent to running `make` only:
 

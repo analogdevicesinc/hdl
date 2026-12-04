@@ -17,40 +17,42 @@ If other configurations are desired, then the parameters from the HDL project (s
 
 **Warning**: The JESD link mode is configured using the [ADRV9026 Evaluation Software](https://www.analog.com/en/resources/evaluation-hardware-and-software/evaluation-boards-kits/eval-adrv9026.html#eb-relatedsoftware:~:text=Design%20Tool%20(1)-,Evaluation%20Software,-ADRV9026%20Released%20Software) application. The default device tree is: [vcu118_adrv9025.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_adrv9025.dts). For ORX integration in NLS mode the device tree is: [vcu118_adrv9025_nls.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_adrv9025_nls.dts). For JESD204C and ORX in NLS mode the device tree is: [vcu118_adrv9025_jesd204c.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_adrv9025_jesd204c.dts).
 
+### Overridable parameters
 
-The overwritable parameters from the environment:
-
-- JESD_MODE - link layer encoder mode used;
-  - 8B10B - 8b10b link layer defined in JESD204Br
-  - 64B66B - 64b66b link layer defined in JESD204C
-- ORX_ENABLE : Additional data path for RX-OS
-  - 0 - Disabled (used for profiles with RX-OS disabled)
-  - 1 - Enabled (used for profiles with RX-OS enabled)
-- [RX/TX]_LANE_RATE - lane rate of the [RX/TX] link
-- [RX/TX/RX_OS]_JESD_M - [RX/TX/RX_OS] number of converters per link
-- [RX/TX/RX_OS]_JESD_L - [RX/TX/RX_OS] number of lanes per link
-- [RX/TX/RX_OS]_JESD_S - [RX/TX/RX_OS] number of samples per converter per frame
-- [RX/TX/RX_OS]_JESD_NP - [RX/TX/RX_OS] number of bits per sample
-- [RX/TX/RX_OS]_TPL_WIDTH - [RX/TX/RX_OS] TPL data path width in bits
-- [RX/TX/RX_OS]_NUM_LINKS - [RX/TX/RX_OS] number of links
-
-#### XCVR build parameters
-
-- PLL_TYPE - The PLL used for driving the XCVR link [CPLL/QPLL0/QPLL1]
-- REF_CLK - Value of the reference clock [MHz]
-- LANE_RATE - Value of lane rate [gbps]
-
-#### Optional XCVR overrides
-
-The following parameters allow configuring the RX transceiver independently from the TX path. If omitted, the RX path inherits the corresponding base parameter (PLL_TYPE, LANE_RATE, REF_CLK).
-
-- XCVR_RX_PLL_TYPE - RX PLL type [CPLL/QPLL0/QPLL1]
-- XCVR_RX_LANE_RATE - RX lane rate [gbps]
-- XCVR_RX_REF_CLK - RX reference clock [MHz] (usually XCVR_RX_LANE_RATE/20 or XCVR_RX_LANE_RATE/40)
+| Key | Default | Values and description |
+| --- | --- | --- |
+| JESD_MODE | 8B10B | Link layer encoder mode: `8B10B` (JESD204B) / `64B66B` (JESD204C) |
+| ORX_ENABLE | 0 | Additional data path for RX-OS: `0` = disabled (profiles with RX-OS disabled), `1` = enabled (profiles with RX-OS enabled) |
+| TX_LANE_RATE | 9.83 | Lane rate of the TX link [Gbps] |
+| RX_LANE_RATE | 9.83 | Lane rate of the RX link [Gbps] |
+| TX_NUM_LINKS | 1 | TX number of links |
+| TX_JESD_M | 8 | TX number of converters per link |
+| TX_JESD_L | 4 | TX number of lanes per link |
+| TX_JESD_S | 1 | TX number of samples per converter per frame |
+| TX_JESD_NP | 16 | TX number of bits per sample |
+| TX_TPL_WIDTH | (empty) | TX TPL data path width in bits; empty = derived automatically |
+| RX_NUM_LINKS | 1 | RX number of links |
+| RX_JESD_M | 8 | RX number of converters per link |
+| RX_JESD_L | 4 | RX number of lanes per link |
+| RX_JESD_S | 1 | RX number of samples per converter per frame |
+| RX_JESD_NP | 16 | RX number of bits per sample |
+| RX_TPL_WIDTH | (empty) | RX TPL data path width in bits; empty = derived automatically |
+| RX_OS_NUM_LINKS | 1 | RX_OS number of links |
+| RX_OS_JESD_M | 0 | RX_OS number of converters per link |
+| RX_OS_JESD_L | 0 | RX_OS number of lanes per link |
+| RX_OS_JESD_S | 0 | RX_OS number of samples per converter per frame |
+| RX_OS_JESD_NP | 0 | RX_OS number of bits per sample |
+| RX_OS_TPL_WIDTH | (empty) | RX_OS TPL data path width in bits; empty = derived automatically |
+| PLL_TYPE | QPLL0 | The PLL used for driving the XCVR link: `CPLL` / `QPLL0` / `QPLL1` |
+| REF_CLK | 245.75 | Value of the reference clock [MHz] |
+| LANE_RATE | 9.83 | Value of lane rate [Gbps] |
+| XCVR_RX_PLL_TYPE | - | Optional RX-only XCVR PLL override: `CPLL` / `QPLL0` / `QPLL1`; if not set, PLL_TYPE is used |
+| XCVR_RX_LANE_RATE | - | Optional RX-only XCVR lane rate override [Gbps]; if not set, LANE_RATE is used |
+| XCVR_RX_REF_CLK | - | Optional RX-only XCVR reference clock override [MHz] (usually XCVR_RX_LANE_RATE/20 or XCVR_RX_LANE_RATE/40); if not set, REF_CLK is used |
 
 ### Example configurations
 
-#### Default configuration
+#### [DEFAULT] Default configuration
 
 This specific command is equivalent to running `make` only:
 
@@ -60,7 +62,7 @@ ORX_ENABLE=0 \
 RX_LANE_RATE=9.83 \
 TX_LANE_RATE=9.83 \
 RX_NUM_LINKS=1 \
-TX_NUM_LINK=1 \
+TX_NUM_LINKS=1 \
 RX_OS_NUM_LINKS=1 \
 RX_JESD_M=8 \
 RX_JESD_L=4 \

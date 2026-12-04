@@ -15,13 +15,15 @@ All of the RX link modes can be found in the [AD6676 data sheet](https://www.ana
 
 If other configurations are desired, then the parameter from the HDL project (see below) needs to be changed, as well as the Linux/no-OS project configurations.
 
-The overwritable parameter from the environment:
+### Overridable parameters
 
-- [RX/TX]_JESD_L: [RX/TX] number of lanes per link
+| Key | Default | Values and description |
+| --- | --- | --- |
+| RX_JESD_L | 2 | RX number of lanes per link |
 
 ### Example configurations
 
-#### Default configuration
+#### [DEFAULT] Default configuration
 
 This specific command is equivalent to running `make` only:
 

@@ -15,23 +15,26 @@ If other configurations are desired, then the parameters from the HDL project (s
 
 :warning: **Only JESD204B (8B10B) is supported for this project!**
 
-The overwritable parameters from the environment:
+### Overridable parameters
 
-- [TX/RX/RX_OS]_JESD_M: [RX/TX] number of converters per link
-- [TX/RX/RX_OS]_JESD_L: [RX/TX] number of lanes per link
-- [TX/RX/RX_OS]_JESD_S: [RX/TX] number of samples per converter per frame
-
-RX_OS means RX Observation path.
-
-#### XCVR build parameters
-
-- PLL_TYPE: The PLL used for driving the XCVR link [CPLL/QPLL]
-- REF_CLK: Value of the reference clock [MHz]
-- LANE_RATE: Value of lane rate [gbps]
+| Key | Default | Values and description |
+| --- | --- | --- |
+| TX_JESD_M | 4 | TX number of converters per link |
+| TX_JESD_L | 4 | TX number of lanes per link |
+| TX_JESD_S | 1 | TX number of samples per converter per frame |
+| RX_JESD_M | 4 | RX number of converters per link |
+| RX_JESD_L | 2 | RX number of lanes per link |
+| RX_JESD_S | 1 | RX number of samples per converter per frame |
+| RX_OS_JESD_M | 2 | RX_OS (RX Observation path) number of converters per link |
+| RX_OS_JESD_L | 2 | RX_OS (RX Observation path) number of lanes per link |
+| RX_OS_JESD_S | 1 | RX_OS (RX Observation path) number of samples per converter per frame |
+| PLL_TYPE | CPLL | The PLL used for driving the XCVR link: `CPLL` / `QPLL` |
+| REF_CLK | 125 | Value of the reference clock [MHz] |
+| LANE_RATE | 5 | Value of lane rate [Gbps] |
 
 ### Example configurations
 
-#### Default configuration
+#### [DEFAULT] Default configuration
 
 This specific command is equivalent to running `make` only:
 

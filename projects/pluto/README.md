@@ -1,3 +1,5 @@
+<!-- no_build_example, no_no_os -->
+
 # PLUTO HDL Project
 
 - Evaluation board product page: [ADALM-PLUTO](https://www.analog.com/adalm-pluto)

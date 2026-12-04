@@ -13,20 +13,16 @@ cd projects/pulsar_adc/zed
 make
 ```
 
-The overwritable parameters from the environment are:
+### Overridable parameters
 
-- FMC_N_PMOD - selects the evaluation board to be used:
-  - 1 - EVAL-AD40XX-FMCZ (default option)
-  - 0 - EVAL-ADAQ400x
-
-- SPI_OP_MODE - selects the SPI operating mode (only applies when FMC_N_PMOD=1):
-  - 0 - standard FMC version (default option)
-  - 1 - FMC version with ADC SDO pin driven by SPI Engine CS and ADC CS pin driven by GPIO
-  - 2 - FMC version with ADC SDO pin driven by GPIO and ADC CS pin driven by SPI Engine CS
+| Key | Default | Values and description |
+| --- | --- | --- |
+| FMC_N_PMOD | 1 | Evaluation board: `1` = EVAL-AD40XX-FMCZ, `0` = EVAL-ADAQ400x |
+| SPI_OP_MODE | 0 | SPI operating mode (only with FMC_N_PMOD=1): `0` = standard FMC version, `1` = ADC SDO driven by SPI Engine CS and ADC CS by GPIO, `2` = ADC SDO driven by GPIO and ADC CS by SPI Engine CS |
 
 ### Example configurations
 
-#### Building the project for EVAL-AD40XX-FMCZ, standard mode (default)
+#### [DEFAULT] Building the project for EVAL-AD40XX-FMCZ, standard mode
 
 This specific command is equivalent to running `make` only:
 

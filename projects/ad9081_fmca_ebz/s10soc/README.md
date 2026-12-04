@@ -19,21 +19,30 @@ All of the RX/TX link modes can be found in the [AD9081 data sheet](https://www.
 
 :warning: **Only JESD204B (8B10B) is supported for this carrier!**
 
-The overwritable parameters from the environment are:
+### Overridable parameters
 
-- [RX/TX]_LANE_RATE: lane rate of the [RX/TX] link (RX: MxFE to FPGA/TX: FPGA to MxFE)
-- REF_CLK_RATE: frequency of the reference clock in MHz used in 8B10B mode (LANE_RATE/40)
-- DEVICE_CLK_RATE: frequency of the device clock in MHz, usually equal to REF_CLK_RATE
-- [RX/TX]_JESD_M: [RX/TX] number of converters per link
-- [RX/TX]_JESD_L: [RX/TX] number of lanes per link
-- [RX/TX]_JESD_S: [RX/TX] number of samples per converter per frame
-- [RX/TX]_JESD_NP: [RX/TX] number of bits per sample, only 16 is supported
-- [RX/TX]_NUM_LINKS: [RX/TX] number of links, which matches the number of MxFE devices
-- [RX/TX]_KS_PER_CHANNEL: [RX/TX] number of samples stored in internal buffers in kilosamples per converter (M), for each channel in a block RAM, for a contiguous capture
+| Key               | Default | Values and description |
+| ----------------- | ------- | --- |
+| RX_LANE_RATE      | 10      | RX link lane rate [Gbps] (MxFE to FPGA) |
+| TX_LANE_RATE      | 10      | TX link lane rate [Gbps] (FPGA to MxFE) |
+| REF_CLK_RATE      | 250     | Reference clock frequency [MHz]; lane rate / 66 for JESD204C, lane rate / 40 for JESD204B |
+| DEVICE_CLK_RATE   | 250     | Device clock frequency [MHz], usually equal to REF_CLK_RATE |
+| RX_JESD_M         | 8       | RX number of converters per link |
+| RX_JESD_L         | 4       | RX number of lanes per link |
+| RX_JESD_S         | 1       | RX number of samples per converter per frame |
+| RX_JESD_NP        | 16      | RX number of bits per sample, only 16 is supported |
+| RX_NUM_LINKS      | 1       | RX number of links, matches the number of MxFE devices |
+| TX_JESD_M         | 8       | TX number of converters per link |
+| TX_JESD_L         | 4       | TX number of lanes per link |
+| TX_JESD_S         | 1       | TX number of samples per converter per frame |
+| TX_JESD_NP        | 16      | TX number of bits per sample, only 16 is supported |
+| TX_NUM_LINKS      | 1       | TX number of links, matches the number of MxFE devices |
+| RX_KS_PER_CHANNEL | 32      | RX number of samples stored in internal buffers, in kilosamples per converter (M), for each channel in a block RAM, for a contiguous capture |
+| TX_KS_PER_CHANNEL | 32      | TX number of samples stored in internal buffers, in kilosamples per converter (M), for each channel in a block RAM, for a contiguous capture |
 
 ### Example configurations
 
-#### Default configuration
+#### [DEFAULT] Default configuration
 
 This specific command is equivalent to running `make` only:
 

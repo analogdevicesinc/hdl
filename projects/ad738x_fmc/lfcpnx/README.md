@@ -2,6 +2,8 @@
 
 # AD738X-FMC/LFCPNX HDL Project
 
+Corresponding No-OS project: [ad738x_fmcz](https://github.com/analogdevicesinc/no-OS/tree/main/projects/ad738x_fmcz)
+
 ## Requirements
 
 Download the necessary Lattice Propel Builder IPs by running the following commands in the Lattice Propel Builder TCL Console:
@@ -26,21 +28,18 @@ cd projects/ad738x_fmc/lfcpnx
 make
 ```
 
-The overwritable parameters from the environment:
+### Overridable parameters
 
-- ALERT_SPI_N - If set to 1 the sdi[1] and sdi[3] ports are connected to gpio
-  inputs and there is only a single accessible SPI sdi[0] data line for serial data.
-- NUM_OF_SDIO - Defines the number of SDI lines used: 1, 2, 4 (if the ALERT_SPI_N=0).
-- SYSMEM_INIT_FILE - The file path to the system memory initialization file
-  (<path_to>/<sysmem_file>.mem). It can be used to build a project with an
-  already initialized system memory, otherwise you can load it using the
-  OCM debugger from Lattice Propel SDK.
-- DATA_WIDTH - The word length, in bits, of the SDO simulation model used in the
-  simulation project (default 16).
+| Key | Default | Values and description |
+| --- | --- | --- |
+| ALERT_SPI_N | 0 | `1` = sdi[1] and sdi[3] connected to GPIO inputs, leaving a single SDI line (sdi[0]); `0` = all SDI lines used for data |
+| NUM_OF_SDIO | 1 | Number of SDI lines: `1`, `2`, `4` (if ALERT_SPI_N=0) |
+| DATA_WIDTH | 16 | Word length [bits] of the SDO simulation model used in the simulation project |
+| SYSMEM_INIT_FILE | (empty) | Path to a system memory initialization file (`<path_to>/<sysmem_file>.mem`), to build the project with an already initialized system memory; otherwise it can be loaded using the OCM debugger from Lattice Propel SDK |
 
 ### Example configurations
 
-#### Default configuration
+#### [DEFAULT] Default configuration
 
 This specific command is equivalent to running `make` only:
 
