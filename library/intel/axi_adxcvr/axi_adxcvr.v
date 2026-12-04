@@ -50,6 +50,7 @@ module axi_adxcvr #(
   parameter   integer NUM_OF_LANES = 4,
   parameter   integer NUM_OF_PHYS = 1,
   parameter   integer RESET_FSM_EN = 0,
+  parameter   integer EXT_CTRL = 0,
   parameter           GTS = (FPGA_TECHNOLOGY == 105 || FPGA_TECHNOLOGY == 106),
   parameter           LOCKED_W = GTS ? NUM_OF_LANES : 1,
   // On GTS the ready/reset_ack handshake is per PHY instance, not per lane.
@@ -75,6 +76,10 @@ module axi_adxcvr #(
   output   [RESET_W-1  : 0]     phy_reset_done,
   output   [READY_W-1  : 0]     phy_ready,
   output   [READY_W-1  : 0]     phy_reset_ack,
+
+  // EXT_CTRL only. ext_resetn is asynchronous, ext_status is on s_axi_aclk.
+  input                         ext_resetn,
+  output                        ext_status,
 
   input                         s_axi_aclk,
   input                         s_axi_aresetn,
@@ -214,6 +219,17 @@ module axi_adxcvr #(
     .out_resetn(up_rstn),
     .out_bits(up_reset_ack_s));
 
+  wire                    up_ext_resetn_s;
+
+  sync_bits #(
+    .NUM_OF_BITS(1),
+    .ASYNC_CLK(1)
+  ) i_ext_resetn_cdc (
+    .in_bits(ext_resetn),
+    .out_clk(up_clk),
+    .out_resetn(up_rstn),
+    .out_bits(up_ext_resetn_s));
+
   // instantiations
 
   axi_adxcvr_up #(
@@ -226,8 +242,11 @@ module axi_adxcvr #(
     .FPGA_VOLTAGE (FPGA_VOLTAGE),
     .TX_OR_RX_N (TX_OR_RX_N),
     .NUM_OF_LANES (NUM_OF_LANES),
+    .EXT_CTRL (EXT_CTRL),
     .READY_W (UP_READY_W)
   ) i_up (
+    .up_ext_resetn (up_ext_resetn_s),
+    .up_status (ext_status),
     .up_rst (up_rst),
     .up_pll_locked (&up_pll_locked_s),
     .up_rx_lockedtodata (&up_rx_lockedtodata_s),
