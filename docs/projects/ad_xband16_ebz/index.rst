@@ -7,8 +7,8 @@ Overview
 -------------------------------------------------------------------------------
 
 The :git-hdl:`AD-XBAND16-EBZ <projects/ad_xband16_ebz>` reference design
-(also known as Quad-Apollo) is a processor based (e.g. Microblaze) embedded
-system, which showcases the :adi:`ADXBAND16EBZ` evaluation board.
+(also known as Quad-Apollo) is a MicroBlaze based embedded system, which
+showcases the :adi:`ADXBAND16EBZ` evaluation board.
 
 The ADXBAND16EBZ System Development Platform contains four Apollo (AD9084)
 MxFE (Mixed-signal Front End) software defined, direct RF sampling transceivers,
@@ -50,14 +50,14 @@ The design consists of a receive and a transmit chain.
 The **receive chain** transports the captured samples from ADC to the system
 memory (DDR). Before transferring the data to DDR, the samples are stored
 in a buffer implemented on BRAMs from the FPGA fabric
-(:git-hdl:`util_adcfifo <library/util_adcfifo>`).
+(:git-hdl:`data_offload <library/data_offload>`).
 The space allocated in the buffer for each channel
 depends on the number of currently active channels.
 
 The **transmit chain** transports samples from the system memory to the DAC
 devices. Before streaming out the data to the DAC through the JESD link,
-the samples first are loaded into a buffer
-(:git-hdl:`util_dacfifo <library/util_dacfifo>`) which will
+the samples first are loaded into a buffer implemented on BRAMs
+(:git-hdl:`data_offload <library/data_offload>`), which can
 cyclically stream the samples at the ``tx_device_clk`` data rate.
 
 All cores from the receive and transmit chains are programmable through
@@ -219,12 +219,18 @@ This configuration doubles the lane rate to 26.4 Gbps for higher throughput:
       * - AXI_HSCI
         - :git-hdl:`axi_hsci <library/axi_hsci>`
         - ---
-        - High-Speed Chip Interconnect for board synchronization
+        - High-Speed Serial Control Interface to each AD9084
 
 Configuration modes
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The following are the parameters of this project that can be configured:
+
+- **HW_REV**: Hardware revision of the AD-XBAND16-EBZ, selects the constraints
+  file
+
+  - OLD_REV - Boards up to Rev. C (``old_rev_constr.xdc``)
+  - NEW_REV - Later board revisions (``new_rev_constr.xdc``)
 
 - **MCS_MODE**: Multi-Chip Synchronization mode
 
@@ -235,18 +241,15 @@ The following are the parameters of this project that can be configured:
 
   - 64B66B - 64b66b link layer defined in JESD204C, uses ADI IP as Physical Layer
 
-- **RX_LANE_RATE**: Lane rate of the RX link (Apollo to FPGA)
-- **TX_LANE_RATE**: Lane rate of the TX link (FPGA to Apollo)
-- **[RX/TX]_JESD_M**: Number of converters per link
-- **[RX/TX]_JESD_L**: Number of lanes per link
+- **RX_LANE_RATE**: Lane rate of the RX link (Apollo to FPGA), in Gbps
+- **TX_LANE_RATE**: Lane rate of the TX link (FPGA to Apollo), in Gbps
+- **[RX/TX]_JESD_M**: Number of converters per link (one link per AD9084)
+- **[RX/TX]_JESD_L**: Number of lanes per link (one link per AD9084)
 - **[RX/TX]_JESD_S**: Number of samples per frame
 - **[RX/TX]_JESD_NP**: Number of bits per sample
 - **[RX/TX]_NUM_LINKS**: Number of links (this project has 4 Apollos so 4 is the default)
 - **[RX/TX]_KS_PER_CHANNEL**: Number of samples stored in internal buffers in
   kilosamples per converter (M)
-- **HSCI_BYPASS**: Bypass the HSCI interface (0=enabled, 1=bypassed)
-- **TDD_SUPPORT**: Enable TDD (Time Division Duplex) support
-- **SHARED_DEVCLK**: Use shared device clock for RX and TX (required for TDD)
 - **DO_HAS_BYPASS**: Enable data offload bypass mode
 
 .. important::
@@ -277,7 +280,7 @@ Limitations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 One :adi:`Apollo (AD9084) <AD9084>` has 4 lanes per link in this design, with
-maximum lane rate supported in JESD204C = 26.4 Gbps.
+a maximum lane rate of 26.4 Gbps.
 
 The board has 4 Apollo devices with 4 lanes each = 16 total lanes per direction.
 
@@ -324,6 +327,9 @@ There are separate SPI buses for:
 - Apollo devices (4x AD9084) via apollo_sclk/sdi/sdo/csb
 - Clock devices (ART, LTC6952, LTC6953, ADF4030, VCO) via spi_2 bus
 - Calibration board (PMOD1) via spi_3 bus
+
+Each AD9084 is also controlled through HSCI, by ``axi_hsci_0`` to
+``axi_hsci_3``.
 
 .. list-table::
    :widths: 25 25 25 25
@@ -546,6 +552,8 @@ Example of building the SLAVE design for multi-board sync:
    +---------------------+---------+
    | Parameter           | VCU118  |
    +=====================+=========+
+   | HW_REV              | OLD_REV |
+   +---------------------+---------+
    | MCS_MODE            | MASTER  |
    +---------------------+---------+
    | JESD_MODE           | 64B66B  |
@@ -579,10 +587,6 @@ Example of building the SLAVE design for multi-board sync:
    | TX_KS_PER_CHANNEL   | 16      |
    +---------------------+---------+
    | DO_HAS_BYPASS       | 0       |
-   +---------------------+---------+
-   | HSCI_BYPASS         | 0       |
-   +---------------------+---------+
-   | TDD_SUPPORT         | 0       |
    +---------------------+---------+
 
 A more comprehensive build guide can be found in the :ref:`build_hdl` user guide.
@@ -629,9 +633,6 @@ BSYNC interface. The design can be built in two modes:
 - **MASTER**: Generates the reference triggers for synchronization
 - **SLAVE**: Receives triggers from the master board
 
-The HSCI (High-Speed Chip Interconnect) interface provides high-speed
-communication between boards for synchronization purposes.
-
 Resources
 -------------------------------------------------------------------------------
 
@@ -647,7 +648,7 @@ Hardware related
 
   - :adi:`AD9084`
 
-- :adi:`UG-1578, AD9084/AD9088 Device User Guide <media/en/technical-documentation/user-guides/ad9084-ad9088-device-ug-2300.pdf>`
+- :adi:`UG-2300, AD9084/AD9088 Device User Guide <media/en/technical-documentation/user-guides/ad9084-ad9088-device-ug-2300.pdf>`
 
 HDL related
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
