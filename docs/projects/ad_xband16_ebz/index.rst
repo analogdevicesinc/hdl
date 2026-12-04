@@ -309,6 +309,8 @@ axi_apollo_tx_dma                               0x7C43_0000
 apollo_tx_data_offload                          0x7C44_0000
 apollo_rx_data_offload                          0x7C45_0000
 axi_gpio_2                                      0x7C47_0000
+axi_spi_2                                       0x44A8_0000
+axi_spi_3                                       0x44B8_0000
 axi_hsci_clkgen            $HSCI_BYPASS==0      0x44AD_0000
 axi_hsci_0                 $HSCI_BYPASS==0      0x7C50_0000
 axi_hsci_1                 $HSCI_BYPASS==0      0x7C60_0000
@@ -325,8 +327,8 @@ The :adi:`AD9084` SPI interface is directly connected through dedicated ports.
 There are separate SPI buses for:
 
 - Apollo devices (4x AD9084) via apollo_sclk/sdi/sdo/csb
-- Clock devices (ART, LTC6952, LTC6953, ADF4030, VCO) via spi_2 bus
-- Calibration board (PMOD1) via spi_3 bus
+- Clock devices (ADF4382, LTC6952, LTC6953, ADF4030, ADF4351) via axi_spi_2
+- Calibration board (PMOD1) via axi_spi_3
 
 Each AD9084 is also controlled through HSCI, by ``axi_hsci_0`` to
 ``axi_hsci_3``.
@@ -340,32 +342,32 @@ Each AD9084 is also controlled through HSCI, by ``axi_hsci_0`` to
      - SPI subordinate
      - CS
    * - PL
-     - spi_0
+     - axi_spi
      - AD9084 (Apollo 0-3)
      - 3:0
    * - PL
-     - spi_2
-     - ART (AD9545)
+     - axi_spi_2
+     - ADF4382 (sampling clock PLLs, one per AD9084)
      - 3:0
    * - PL
-     - spi_2
-     - AD4030
+     - axi_spi_2
+     - ADF4030
      - 4
    * - PL
-     - spi_2
-     - VCO
+     - axi_spi_2
+     - ADF4351 (VCO)
      - 5
    * - PL
-     - spi_2
+     - axi_spi_2
      - LTC6952
      - 6
    * - PL
-     - spi_2
+     - axi_spi_2
      - LTC6953
      - 7
    * - PL
-     - spi_3
-     - Calibration ADC (PMOD1)
+     - axi_spi_3
+     - AD5592R (calibration board, PMOD1)
      - 0
 
 GPIOs
@@ -379,8 +381,12 @@ The following table lists the GPIO signals used in this project.
 
    * - GPIO signal
      - Direction
-     - HDL GPIO EMIO
+     - HDL GPIO
      - Description
+   * - gpio_bd[16:0]
+     - INOUT
+     - 16:0
+     - VCU118 DIP switches, push buttons and LEDs
    * - gp4[3:0]
      - INOUT
      - 35:32
@@ -445,6 +451,22 @@ The following table lists the GPIO signals used in this project.
      - OUT
      - 95
      - ART 5V enable
+   * - pmod1_5045_v2
+     - OUT
+     - 96
+     - Calibration board (PMOD1) 5045 V2 control
+   * - pmod1_5045_v1
+     - OUT
+     - 97
+     - Calibration board (PMOD1) 5045 V1 control
+   * - pmod1_ctrl_ind
+     - OUT
+     - 98
+     - Calibration board (PMOD1) CTRL_IND
+   * - pmod1_ctrl_rx_combined
+     - OUT
+     - 99
+     - Calibration board (PMOD1) CTRL_RX_COMBINED
    * - pdn_12v_pg
      - IN
      - 100
@@ -490,11 +512,13 @@ Below are the Programmable Logic interrupts used in this project.
 ==================== === ================
 Instance name        HDL Linux Microblaze
 ==================== === ================
-axi_apollo_rx_dma    13  12
-axi_apollo_tx_dma    12  13
-axi_apollo_rx_jesd   11  14
-axi_apollo_tx_jesd   10  15
-axi_gpio_2           14  8
+axi_spi_2            7   7
+axi_gpio_2           8   8
+axi_apollo_rx_dma    12  12
+axi_apollo_tx_dma    13  13
+axi_apollo_rx_jesd   14  14
+axi_apollo_tx_jesd   15  15
+axi_spi_3            16  16
 ==================== === ================
 
 Building the HDL project
@@ -714,11 +738,11 @@ HDL related
 Software related
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-- :dokuwiki:`[Wiki] AD9084 Linux driver wiki page <resources/tools-software/linux-drivers/ad9084>`
+- :external+linux:ref:`AD9084 Linux driver <ad9088>`
 - Python support:
 
-  - `AD9084 class documentation <https://analogdevicesinc.github.io/pyadi-iio/devices/adi.ad9084.html>`__
-  - `PyADI-IIO documentation <https://analogdevicesinc.github.io/pyadi-iio/>`__
+  - :external+pyadi-iio:py:mod:`AD9084 class documentation <adi.ad9084>`
+  - :external+pyadi-iio:doc:`index`
 
 .. include:: ../common/more_information.rst
 
