@@ -1,0 +1,78 @@
+diff --git a/fpga/common/rtl/tx_scheduler_rr.v b/fpga/common/rtl/tx_scheduler_rr.v
+index 365ef8bc..98adb624 100644
+--- a/fpga/common/rtl/tx_scheduler_rr.v
++++ b/fpga/common/rtl/tx_scheduler_rr.v
+@@ -452,6 +452,11 @@ reg [DATA_FC_W-1:0] ch_data_fc_lim_reg = (MAX_TX_SIZE + 2**CL_FC_SCALE - 1) >> C
+ 
+ reg [TX_FC_W-1:0] ch_fetch_fc_cnt_d1_reg = 0;
+ reg [TX_FC_W-1:0] ch_fetch_fc_cnt_d2_reg = 0;
++reg [TX_FC_W-1:0] ch_fetch_fc_cnt_d3_reg = 0;
++reg [PKT_FC_W-1:0] ch_fetch_pkt_fc_cnt_d1_reg = 0;
++reg [PKT_FC_W-1:0] ch_tx_pkt_fc_cnt_d1_reg = 0;
++reg [DATA_FC_W-1:0] ch_fetch_data_fc_cnt_reg = 0;
++reg [DATA_FC_W-1:0] ch_tx_data_fc_cnt_d1_reg = 0;
+ reg [PKT_FC_W-1:0] ch_fetch_pkt_fc_cnt_reg = 0;
+ reg [PKT_FC_W-1:0] ch_tx_pkt_fc_cnt_reg = 0;
+ reg [PKT_FC_W-1:0] ch_pkt_fc_cnt_reg = 0;
+@@ -526,25 +531,34 @@ always @(posedge clk) begin
+     ch_tx_data_fc_cnt_reg <= ch_tx_data_fc_cons_reg - ch_tx_data_fc_rel_reg;
+     ch_fetch_fc_cnt_d1_reg <= ch_fetch_fc_cnt_reg;
+ 
+-    // final counts
+-    ch_pkt_fc_cnt_reg <= ch_fetch_pkt_fc_cnt_reg + ch_tx_pkt_fc_cnt_reg;
+-    ch_data_fc_cnt_reg <= ch_fetch_pkt_fc_cnt_reg*ch_data_fc_budget_reg + ch_tx_data_fc_cnt_reg;
++    // ADI: the budget product gets a stage of its own; the other counts and
++    // the fetch count are delayed with it, so credits still come from one
++    // consistent snapshot
++    ch_fetch_data_fc_cnt_reg <= ch_fetch_pkt_fc_cnt_reg*ch_data_fc_budget_reg;
++    ch_fetch_pkt_fc_cnt_d1_reg <= ch_fetch_pkt_fc_cnt_reg;
++    ch_tx_pkt_fc_cnt_d1_reg <= ch_tx_pkt_fc_cnt_reg;
++    ch_tx_data_fc_cnt_d1_reg <= ch_tx_data_fc_cnt_reg;
+     ch_fetch_fc_cnt_d2_reg <= ch_fetch_fc_cnt_d1_reg;
+ 
++    // final counts
++    ch_pkt_fc_cnt_reg <= ch_fetch_pkt_fc_cnt_d1_reg + ch_tx_pkt_fc_cnt_d1_reg;
++    ch_data_fc_cnt_reg <= ch_fetch_data_fc_cnt_reg + ch_tx_data_fc_cnt_d1_reg;
++    ch_fetch_fc_cnt_d3_reg <= ch_fetch_fc_cnt_d2_reg;
++
+     ch_fetch_active_reg <= ch_fetch_pkt_fc_cnt_reg != 0;
+     ch_active_reg <= ch_fetch_pkt_fc_cnt_reg != 0 || ch_tx_pkt_fc_cnt_reg != 0;
+ 
+     // generate credits
+     if ($signed({1'b0, ch_data_fc_lim_reg}) - $signed({1'b0, ch_data_fc_cnt_reg}) >= {ch_data_fc_budget_reg, 3'd0} && $signed({1'b0, ch_pkt_fc_lim_reg}) - $signed({1'b0, ch_pkt_fc_cnt_reg}) >= 8 && TX_FC_W > 3) begin
+-        ch_fetch_fc_lim_reg <= ch_fetch_fc_cnt_d2_reg + 8;
++        ch_fetch_fc_lim_reg <= ch_fetch_fc_cnt_d3_reg + 8;
+     end else if ($signed({1'b0, ch_data_fc_lim_reg}) - $signed({1'b0, ch_data_fc_cnt_reg}) >= {ch_data_fc_budget_reg, 2'd0} && $signed({1'b0, ch_pkt_fc_lim_reg}) - $signed({1'b0, ch_pkt_fc_cnt_reg}) >= 4 && TX_FC_W > 2) begin
+-        ch_fetch_fc_lim_reg <= ch_fetch_fc_cnt_d2_reg + 4;
++        ch_fetch_fc_lim_reg <= ch_fetch_fc_cnt_d3_reg + 4;
+     end else if ($signed({1'b0, ch_data_fc_lim_reg}) - $signed({1'b0, ch_data_fc_cnt_reg}) >= {ch_data_fc_budget_reg, 1'd0} && $signed({1'b0, ch_pkt_fc_lim_reg}) - $signed({1'b0, ch_pkt_fc_cnt_reg}) >= 2) begin
+-        ch_fetch_fc_lim_reg <= ch_fetch_fc_cnt_d2_reg + 2;
++        ch_fetch_fc_lim_reg <= ch_fetch_fc_cnt_d3_reg + 2;
+     end else if ($signed({1'b0, ch_data_fc_lim_reg}) - $signed({1'b0, ch_data_fc_cnt_reg}) >= ch_data_fc_budget_reg && $signed({1'b0, ch_pkt_fc_lim_reg}) - $signed({1'b0, ch_pkt_fc_cnt_reg}) >= 1) begin
+-        ch_fetch_fc_lim_reg <= ch_fetch_fc_cnt_d2_reg + 1;
++        ch_fetch_fc_lim_reg <= ch_fetch_fc_cnt_d3_reg + 1;
+     end else begin
+-        ch_fetch_fc_lim_reg <= ch_fetch_fc_cnt_d2_reg;
++        ch_fetch_fc_lim_reg <= ch_fetch_fc_cnt_d3_reg;
+         ch_fetch_fc_av_reg <= 1'b0;
+     end
+ 
+@@ -552,6 +566,7 @@ always @(posedge clk) begin
+         ch_fetch_fc_cnt_reg <= 0;
+         ch_fetch_fc_cnt_d1_reg <= 0;
+         ch_fetch_fc_cnt_d2_reg <= 0;
++        ch_fetch_fc_cnt_d3_reg <= 0;
+         ch_fetch_fc_lim_reg <= 0;
+         ch_fetch_fc_av_reg <= 0;
+         ch_fetch_pkt_fc_cons_reg <= 0;
+@@ -567,6 +582,10 @@ always @(posedge clk) begin
+         ch_tx_data_fc_rel_reg <= 0;
+         ch_tx_data_fc_cnt_reg <= 0;
+         ch_data_fc_cnt_reg <= 0;
++        ch_fetch_pkt_fc_cnt_d1_reg <= 0;
++        ch_tx_pkt_fc_cnt_d1_reg <= 0;
++        ch_fetch_data_fc_cnt_reg <= 0;
++        ch_tx_data_fc_cnt_d1_reg <= 0;
+     end
+ end
+ 
