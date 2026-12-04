@@ -152,6 +152,16 @@ set_property -dict [list \
   ] \
 [ipx::get_ports rd_underflow -of_objects $cc]
 
+foreach port {ext_resetn ext_bypass ext_status} {
+  set_property -dict [list \
+    enablement_resolve_type dependent \
+    enablement_dependency {EXT_CTRL == 1} \
+    ] \
+  [ipx::get_ports $port -of_objects $cc]
+}
+set_property driver_value 0 [ipx::get_ports ext_resetn -of_objects $cc]
+set_property driver_value 0 [ipx::get_ports ext_bypass -of_objects $cc]
+
 ## Parameter validations
 
 ## MEM_TYPE

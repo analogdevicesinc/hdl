@@ -15,6 +15,7 @@ util_cdc_sync_bits_constr {*|data_offload_regmap:i_regmap|sync_bits:i_src_xfer_c
 util_cdc_sync_bits_constr {*|data_offload_regmap:i_regmap|sync_bits:i_dst_xfer_control}
 util_cdc_sync_bits_constr {*|data_offload_regmap:i_regmap|sync_bits:i_ddr_calib_done_sync}
 util_cdc_sync_bits_constr {*|data_offload_regmap:i_regmap|sync_bits:i_dst_oneshot_sync}
+util_cdc_sync_bits_constr {*|data_offload_regmap:i_regmap|sync_bits:i_ext_control_sync}
 
 util_cdc_sync_data_constr {*|data_offload_regmap:i_regmap|sync_data:i_dst_fsm_status}
 util_cdc_sync_data_constr {*|data_offload_regmap:i_regmap|sync_data:i_src_fsm_status}

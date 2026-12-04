@@ -40,6 +40,13 @@ set dac_fifo_samples_per_converter [expr $ad_project_params(TX_KS_PER_CHANNEL)*1
 source $ad_hdl_dir/projects/scripts/adi_pd.tcl
 source $ad_hdl_dir/projects/common/nios_a5e/nios_a5e_system_qsys.tcl
 
+# The JESD204 PHYs get their own reset sequencer (gts_reset_phy); the carrier's
+# would be left with an unloaded o_pma_cu_clk, a Design Assistant IPC-40039
+# critical violation.
+
+remove_interface o_pma_cu_clk
+remove_instance gts_reset
+
 set jesd_mode $ad_project_params(JESD_MODE)
 
 set jesd204_ref_clock [format {%.6f} $ad_project_params(REF_CLK_RATE)]
@@ -53,11 +60,21 @@ set TRANSCEIVER_TYPE "GTS"
 
 set HSCI_ENABLE 0
 set ASYMMETRIC_A_B_MODE 0
+set JESD_STATIC_CONFIG 1
+set TPL_EXT_CTRL 1
+set DO_EXT_CTRL 1
 if [info exists ad_project_dir] {
   source ../../common/ad9084_ebz_qsys.tcl
 } else {
   source ../common/ad9084_ebz_qsys.tcl
 }
+
+# In 8B10B mode the TX device clock is lane rate / 40 (337.5 MHz at 13.5 Gbps),
+# too fast for the offload read address to reach every M20K of the buffer in
+# one cycle.
+
+set_instance_parameter_value $dac_data_offload_name {RD_ADDRESS_REGISTERED} {1}
+set_instance_parameter_value apollo_tx_upack {PIPELINE_STAGES} {1}
 
 # One instance per transceiver bank, each fed by that bank's own reference clock.
 # A single PLL only ever brought up the bank whose refclk it was driven from,
@@ -116,6 +133,7 @@ M=$ad_project_params(RX_JESD_M)\
 L=$ad_project_params(RX_JESD_L)\
 S=$ad_project_params(RX_JESD_S)\
 NP=$ad_project_params(RX_JESD_NP)\
+K=$ad_project_params(RX_JESD_K)\
 LINKS=$ad_project_params(RX_NUM_LINKS)\
 KS/CH=$ad_project_params(RX_KS_PER_CHANNEL)\
 TX:RATE=$ad_project_params(TX_LANE_RATE)\
@@ -123,6 +141,7 @@ M=$ad_project_params(TX_JESD_M)\
 L=$ad_project_params(TX_JESD_L)\
 S=$ad_project_params(TX_JESD_S)\
 NP=$ad_project_params(TX_JESD_NP)\
+K=$ad_project_params(TX_JESD_K)\
 LINKS=$ad_project_params(TX_NUM_LINKS)\
 KS/CH=$ad_project_params(TX_KS_PER_CHANNEL)\
 REF_CLK=$ad_project_params(REF_CLK_RATE)\

@@ -41,7 +41,10 @@ module data_offload_regmap #(
   parameter MEM_SIZE_LOG2 = 10,
   parameter TX_OR_RXN_PATH = 0,
   parameter AUTO_BRINGUP = 0,
-  parameter HAS_BYPASS = 1
+  parameter HAS_BYPASS = 1,
+  // EXT_CTRL: ext_status clears while ext_resetn is low (no write-1-to-clear),
+  // and AUTO_BRINGUP is ignored.
+  parameter EXT_CTRL = 0
 ) (
 
   // microprocessor interface
@@ -87,7 +90,12 @@ module data_offload_regmap #(
   input       [ 3:0]      dst_fsm_status,
 
   input                   src_overflow,
-  input                   dst_underflow
+  input                   dst_underflow,
+
+  // EXT_CTRL only, asynchronous inputs
+  input                   ext_resetn,
+  input                   ext_bypass,
+  output                  ext_status
 );
 
   // local parameters
@@ -119,13 +127,26 @@ module data_offload_regmap #(
   wire  [33:0]  src_transfer_length_s;
   wire          up_src_overflow_set_s;
   wire          up_dst_underflow_set_s;
+  wire          up_ext_resetn_s;
+  wire          up_ext_bypass_s;
+
+  sync_bits #(
+    .NUM_OF_BITS (2),
+    .ASYNC_CLK (1)
+  ) i_ext_control_sync (
+    .in_bits ({ext_resetn, ext_bypass}),
+    .out_clk (up_clk),
+    .out_resetn (1'b1),
+    .out_bits ({up_ext_resetn_s, up_ext_bypass_s}));
+
+  assign ext_status = TX_OR_RXN_PATH ? up_dst_underflow : up_src_overflow;
 
   // write interface
   always @(posedge up_clk) begin
     if (up_rstn == 1'b0) begin
       up_wack <= up_wreq;
       up_scratch <= 'd0;
-      up_sw_resetn <= AUTO_BRINGUP;
+      up_sw_resetn <= (EXT_CTRL == 0) && (AUTO_BRINGUP != 0);
       up_oneshot <= ~TX_OR_RXN_PATH;
       up_bypass <= 'd0;
       up_sync <= 'd0;
@@ -172,6 +193,14 @@ module data_offload_regmap #(
       /* SYNC RX Configuration Register */
       if ((up_wreq == 1'b1) && (up_waddr[13:0] == 14'h41)) begin
         up_sync_config <= up_wdata[1:0];
+      end
+      if (EXT_CTRL != 0) begin
+        up_sw_resetn <= up_ext_resetn_s;
+        up_bypass <= up_ext_bypass_s & HAS_BYPASS;
+        if (up_ext_resetn_s == 1'b0) begin
+          up_src_overflow <= 1'b0;
+          up_dst_underflow <= 1'b0;
+        end
       end
     end
   end

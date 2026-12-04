@@ -73,7 +73,10 @@ ad_ip_files ad_ip_jesd204_tpl_adc [list \
   $ad_hdl_dir/library/intel/common/up_xfer_cntrl_constr.sdc \
   $ad_hdl_dir/library/intel/common/up_xfer_status_constr.sdc \
   $ad_hdl_dir/library/intel/common/up_clock_mon_constr.sdc \
-  $ad_hdl_dir/library/intel/common/up_rst_constr.sdc]
+  $ad_hdl_dir/library/intel/common/up_rst_constr.sdc \
+  $ad_hdl_dir/library/util_cdc/sync_bits.v \
+  $ad_hdl_dir/library/util_cdc/sync_data.v \
+  $ad_hdl_dir/library/jesd204/ad_ip_jesd204_tpl_common/ad_ip_jesd204_tpl_ext_ctrl_constr.sdc]
 
 # parameters
 
@@ -199,6 +202,12 @@ ad_ip_parameter PN15_ENABLE boolean 1 true [list \
   GROUP $group \
 ]
 
+ad_ip_parameter EXT_CTRL INTEGER 0 true [list \
+  DISPLAY_NAME "Channel enables from the ext_enable conduit (no AXI)" \
+  ALLOWED_RANGES {0 1} \
+  GROUP $group \
+]
+
 # axi4 slave
 
 ad_ip_intf_s_axi s_axi_aclk s_axi_aresetn 13
@@ -317,4 +326,11 @@ proc p_ad_ip_jesd204_tpl_adc_elab {} {
   }
 
   ad_interface signal  adc_dovf  input  1 ovf
+
+  set ext_ctrl [get_parameter_value "EXT_CTRL"]
+  add_interface ext_enable conduit end
+  set_interface_property ext_enable associatedClock s_axi_clock
+  add_interface_port ext_enable ext_enable export input $M
+  set_interface_property ext_enable ENABLED [expr {$ext_ctrl != 0}]
+  set_interface_property s_axi ENABLED [expr {$ext_ctrl == 0}]
 }

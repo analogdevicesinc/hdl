@@ -100,6 +100,7 @@ adi_add_bus_clock "link_clk" "link"
 adi_set_ports_dependency "adc_sync_in"             "EXT_SYNC == 1"
 adi_set_ports_dependency "adc_sync_manual_req_out" "EXT_SYNC == 1"
 adi_set_ports_dependency "adc_sync_manual_req_in"  "EXT_SYNC == 1"
+adi_set_ports_dependency "ext_enable"              "EXT_CTRL == 1" 0
 
 foreach {p v} {
   "NUM_LANES" "1 2 3 4 6 8 12 16 24 32" \

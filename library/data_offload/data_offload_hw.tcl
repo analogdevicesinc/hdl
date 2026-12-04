@@ -117,6 +117,12 @@ set_parameter_property AUTO_BRINGUP DISPLAY_HINT boolean
 set_parameter_property AUTO_BRINGUP HDL_PARAMETER true
 set_parameter_property AUTO_BRINGUP GROUP $group
 
+add_parameter EXT_CTRL INTEGER 0
+set_parameter_property EXT_CTRL DISPLAY_NAME "Control through conduits (no AXI)"
+set_parameter_property EXT_CTRL DISPLAY_HINT boolean
+set_parameter_property EXT_CTRL HDL_PARAMETER true
+set_parameter_property EXT_CTRL GROUP $group
+
 add_parameter DST_CYCLIC_EN INTEGER 1
 set_parameter_property DST_CYCLIC_EN DISPLAY_NAME "Destination Cyclic Mode Enabled"
 set_parameter_property DST_CYCLIC_EN DISPLAY_HINT boolean
@@ -280,4 +286,12 @@ proc data_offload_elaborate {} {
   if {[get_parameter_value HAS_AXIS_TLAST] == 0} {
     set_port_property m_axis_last termination true
   }
+
+  set ext_ctrl [expr {[get_parameter_value EXT_CTRL] != 0}]
+  foreach {intf dir} {ext_resetn Input ext_bypass Input ext_status Output} {
+    add_interface $intf conduit end
+    add_interface_port $intf $intf export $dir 1
+    set_interface_property $intf ENABLED $ext_ctrl
+  }
+  set_interface_property s_axi ENABLED [expr {!$ext_ctrl}]
 }

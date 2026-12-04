@@ -96,6 +96,16 @@ ad_ip_parameter SHARED_DEVCLK INTEGER 0 false { \
   ALLOWED_RANGES { "0:Disable" "1:Enable" }
 }
 
+ad_ip_parameter RD_ADDRESS_REGISTERED INTEGER 0 false { \
+  DISPLAY_NAME "Register the internal RAM read address" \
+  ALLOWED_RANGES { "0:Disable" "1:Enable" }
+}
+
+ad_ip_parameter EXT_CTRL INTEGER 0 false { \
+  DISPLAY_NAME "Control through conduits (no AXI)" \
+  ALLOWED_RANGES {0 1} \
+}
+
 proc data_offload_compose {} {
 
   set instance_name [get_parameter_value "INSTANCE_NAME"]
@@ -110,6 +120,8 @@ proc data_offload_compose {} {
   set src_interface_type [get_parameter_value "SRC_INTERFACE_TYPE"]
   set src_has_axis_tkeep [get_parameter_value "SRC_HAS_AXIS_TKEEP"]
   set src_has_axis_tlast [get_parameter_value "SRC_HAS_AXIS_TLAST"]
+  set rd_address_registered [get_parameter_value "RD_ADDRESS_REGISTERED"]
+  set ext_ctrl [get_parameter_value "EXT_CTRL"]
 
   set source_addresses [expr ($mem_size * 8) / $source_dwidth]
   set source_awidth [log2 $source_addresses]
@@ -162,9 +174,17 @@ proc data_offload_compose {} {
   set_instance_parameter_value i_data_offload {SRC_INTERFACE_TYPE} $src_interface_type
   set_instance_parameter_value i_data_offload {SRC_HAS_AXIS_TKEEP} $src_has_axis_tkeep
   set_instance_parameter_value i_data_offload {SRC_HAS_AXIS_TLAST} $src_has_axis_tlast
+  set_instance_parameter_value i_data_offload {EXT_CTRL} $ext_ctrl
 
-  add_interface s_axi axi4lite slave
-  set_interface_property s_axi EXPORT_OF i_data_offload.s_axi
+  if {$ext_ctrl} {
+    foreach intf {ext_resetn ext_bypass ext_status} {
+      add_interface $intf conduit end
+      set_interface_property $intf EXPORT_OF i_data_offload.$intf
+    }
+  } else {
+    add_interface s_axi axi4lite slave
+    set_interface_property s_axi EXPORT_OF i_data_offload.s_axi
+  }
 
   add_interface m_axis axi4stream start
   set_interface_property m_axis EXPORT_OF i_data_offload.m_axis
@@ -195,6 +215,7 @@ proc data_offload_compose {} {
     set_instance_parameter_value storage_unit {SRC_DATA_WIDTH} $source_dwidth
     set_instance_parameter_value storage_unit {DST_DATA_WIDTH} $destination_dwidth
     set_instance_parameter_value storage_unit {LENGTH_WIDTH} [log2 $mem_size]
+    set_instance_parameter_value storage_unit {RD_ADDRESS_REGISTERED} $rd_address_registered
 
   } else {
     ###########################################################################

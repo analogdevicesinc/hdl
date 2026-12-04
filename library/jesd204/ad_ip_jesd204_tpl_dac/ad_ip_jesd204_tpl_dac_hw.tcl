@@ -75,6 +75,9 @@ ad_ip_files ad_ip_jesd204_tpl_dac [list \
   $ad_hdl_dir/library/intel/common/up_xfer_status_constr.sdc \
   $ad_hdl_dir/library/intel/common/up_clock_mon_constr.sdc \
   $ad_hdl_dir/library/intel/common/up_rst_constr.sdc \
+  $ad_hdl_dir/library/util_cdc/sync_bits.v \
+  $ad_hdl_dir/library/util_cdc/sync_data.v \
+  $ad_hdl_dir/library/jesd204/ad_ip_jesd204_tpl_common/ad_ip_jesd204_tpl_ext_ctrl_constr.sdc \
   \
   ad_ip_jesd204_tpl_dac.v \
   ad_ip_jesd204_tpl_dac_channel.v \
@@ -243,6 +246,12 @@ ad_ip_parameter DDS_CORDIC_PHASE_DW INTEGER 16 true [list \
 
 ad_ip_parameter XBAR_ENABLE boolean 0 true [list \
   DISPLAY_NAME "Channel Crossbar Enable" \
+  GROUP $group \
+]
+
+ad_ip_parameter EXT_CTRL INTEGER 0 true [list \
+  DISPLAY_NAME "Channel enables from the ext_enable conduit (no AXI)" \
+  ALLOWED_RANGES {0 1} \
   GROUP $group \
 ]
 
@@ -552,4 +561,11 @@ proc p_ad_ip_jesd204_tpl_dac_elab {} {
   }
 
   ad_interface signal  dac_dunf  input  1 unf
+
+  set ext_ctrl [get_parameter_value "EXT_CTRL"]
+  add_interface ext_enable conduit end
+  set_interface_property ext_enable associatedClock s_axi_clock
+  add_interface_port ext_enable ext_enable export input $M
+  set_interface_property ext_enable ENABLED [expr {$ext_ctrl != 0}]
+  set_interface_property s_axi ENABLED [expr {$ext_ctrl == 0}]
 }

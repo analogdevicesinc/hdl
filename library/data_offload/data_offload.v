@@ -50,6 +50,7 @@ module data_offload #(
   parameter          AUTO_BRINGUP = 1,
   parameter          SYNC_EXT_ADD_INTERNAL_CDC = 1,
   parameter          HAS_BYPASS = 1,
+  parameter          EXT_CTRL = 0,                  // see data_offload_regmap.v
   parameter          ASYNC_CLK = 1
 ) (
 
@@ -57,6 +58,10 @@ module data_offload #(
 
   input                                       s_axi_aclk,
   input                                       s_axi_aresetn,
+
+  input                                       ext_resetn,
+  input                                       ext_bypass,
+  output                                      ext_status,
   input                                       s_axi_awvalid,
   input       [15:0]                          s_axi_awaddr,
   input       [ 2:0]                          s_axi_awprot,
@@ -289,7 +294,8 @@ module data_offload #(
     .MEM_SIZE_LOG2 (MEM_SIZE_LOG2),
     .TX_OR_RXN_PATH (TX_OR_RXN_PATH),
     .AUTO_BRINGUP (AUTO_BRINGUP),
-    .HAS_BYPASS (HAS_BYPASS)
+    .HAS_BYPASS (HAS_BYPASS),
+    .EXT_CTRL (EXT_CTRL)
   ) i_regmap (
     .up_clk (up_clk),
     .up_rstn (up_rstn),
@@ -316,7 +322,10 @@ module data_offload #(
     .src_fsm_status (src_fsm_status_s),
     .dst_fsm_status (dst_fsm_status_s),
     .src_overflow (wr_overflow),
-    .dst_underflow (rd_underflow));
+    .dst_underflow (rd_underflow),
+    .ext_resetn (ext_resetn),
+    .ext_bypass (ext_bypass),
+    .ext_status (ext_status));
 
   // axi interface wrapper
 

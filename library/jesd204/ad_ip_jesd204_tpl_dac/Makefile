@@ -44,6 +44,9 @@ INTEL_DEPS += ../../intel/common/up_clock_mon_constr.sdc
 INTEL_DEPS += ../../intel/common/up_rst_constr.sdc
 INTEL_DEPS += ../../intel/common/up_xfer_cntrl_constr.sdc
 INTEL_DEPS += ../../intel/common/up_xfer_status_constr.sdc
+INTEL_DEPS += ../../jesd204/ad_ip_jesd204_tpl_common/ad_ip_jesd204_tpl_ext_ctrl_constr.sdc
+INTEL_DEPS += ../../util_cdc/sync_bits.v
+INTEL_DEPS += ../../util_cdc/sync_data.v
 INTEL_DEPS += ad_ip_jesd204_tpl_dac_hw.tcl
 
 include ../../scripts/library.mk

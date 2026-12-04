@@ -47,17 +47,22 @@ module system_top #(
   parameter RX_JESD_L          = 2,
   parameter RX_JESD_S          = 1,
   parameter RX_JESD_NP         = 16,
+  parameter RX_JESD_K          = 32,
   parameter RX_NUM_LINKS       = 2,
   parameter TX_JESD_M          = 4,
   parameter TX_JESD_L          = 2,
   parameter TX_JESD_S          = 1,
   parameter TX_JESD_NP         = 16,
+  parameter TX_JESD_K          = 32,
   parameter TX_NUM_LINKS       = 2,
   parameter RX_KS_PER_CHANNEL  = 16,
   parameter TX_KS_PER_CHANNEL  = 16,
 
   parameter RX_NO_LANES = RX_JESD_L * RX_NUM_LINKS,
   parameter TX_NO_LANES = TX_JESD_L * TX_NUM_LINKS,
+  // Up to 8 per direction: each has an 8-bit enable field in gpio_o.
+  parameter RX_NO_CHANNELS = RX_JESD_M * RX_NUM_LINKS,
+  parameter TX_NO_CHANNELS = TX_JESD_M * TX_NUM_LINKS,
 
   parameter NUM_OF_PHYS = 2,
   parameter PHY_NO_LANES = RX_NO_LANES / NUM_OF_PHYS
@@ -144,7 +149,6 @@ module system_top #(
   wire          sys_cpu_clk;
   wire          ninit_done;
   wire          sys_reset_n;
-  wire          pma_cu_clk;
 
   wire          syspll_clk_a;
   wire          syspll_lock_a;
@@ -154,6 +158,19 @@ module system_top #(
   wire          refclk_ready;
   wire          refclk_ready_1;
   wire          refclk_ready_0;
+
+  wire          rx_xcvr_resetn;
+  wire          tx_xcvr_resetn;
+  wire          rx_xcvr_ready;
+  wire          tx_xcvr_ready;
+  wire          rx_do_status;
+  wire          tx_do_status;
+  wire [RX_NO_CHANNELS-1:0] rx_tpl_enable;
+  wire [TX_NO_CHANNELS-1:0] tx_tpl_enable;
+  wire          rx_link_en;
+  wire          tx_link_en;
+  wire   [1:0]  rx_link_state;
+  wire   [1:0]  tx_link_state;
 
   wire          spi_clk;
   wire  [ 7:0]  spi_csn;
@@ -227,12 +244,35 @@ module system_top #(
    */
   assign refclk_ready = refclk_ready_1 && refclk_ready_0;
 
+  // xcvr_ready is already in the sys_cpu_clk domain.
+  assign rx_xcvr_resetn = gpio_o[48];
+  assign tx_xcvr_resetn = gpio_o[49];
+  assign rx_link_en     = gpio_o[54];
+  assign tx_link_en     = gpio_o[55];
+
+  // sys_gpio_bd reads back gpio_i, and software writes it read-modify-write,
+  // so gpio_i[31:12] must stay loopbacks of gpio_o. Status goes to sys_gpio_in.
+  assign rx_tpl_enable  = gpio_o[12 +: RX_NO_CHANNELS];
+  assign tx_tpl_enable  = gpio_o[20 +: TX_NO_CHANNELS];
+
+  assign gpio_i[52] = rx_do_status;
+  assign gpio_i[63] = tx_do_status;
+
+  assign gpio_i[54] = rx_xcvr_ready;
+  assign gpio_i[55] = tx_xcvr_ready;
+
+  // Polled only, so per-bit synchronization is enough.
+  sync_bits #(
+    .NUM_OF_BITS (4)
+  ) i_link_state_sync (
+    .in_bits ({tx_link_state, rx_link_state}),
+    .out_resetn (sys_reset_n),
+    .out_clk (sys_cpu_clk),
+    .out_bits (gpio_i[51:48]));
+
   // Unused GPIOs
   assign gpio_i[31:12] = gpio_o[31:12];
-  assign gpio_i[51:48] = gpio_o[51:48];
-  assign gpio_i[55:54] = gpio_o[55:54];
-  assign gpio_i[63:56] = gpio_o[63:56];
-  assign gpio_i[   52] = gpio_o[52];
+  assign gpio_i[62:56] = gpio_o[62:56];
 
   /*
    * Bit 0 of the sync vectors is the side-B pin: with the opposite order the
@@ -290,7 +330,6 @@ module system_top #(
     .rst_ninit_done                                             (ninit_done),
 
     .pr_rom_data_nc_rom_data                                    ('h0),
-    .o_pma_cu_clk_clk                                           (pma_cu_clk),
 
     .emif_mem_0_mem_cke                                         (emif_mem_cke),
     .emif_mem_0_mem_odt                                         (emif_mem_odt),
@@ -402,10 +441,26 @@ module system_top #(
     .tx_sync_export                                             (tx_syncin),
     .tx_sysref_export                                           (sysref_out),
     .tx_device_clk_clk                                          (tx_device_clk),
+    .tx_link_en_export                                          (tx_link_en),
+    .tx_link_state_export                                       (tx_link_state),
+    .tx_xcvr_resetn_export                                      (tx_xcvr_resetn),
+    .tx_xcvr_ready_export                                       (tx_xcvr_ready),
 
     .rx_sync_export                                             (rx_syncout),
     .rx_sysref_export                                           (sysref_out),
     .rx_device_clk_clk                                          (rx_device_clk),
+    .rx_link_en_export                                          (rx_link_en),
+    .rx_link_state_export                                       (rx_link_state),
+    .rx_xcvr_resetn_export                                      (rx_xcvr_resetn),
+    .rx_xcvr_ready_export                                       (rx_xcvr_ready),
+    .rx_tpl_enable_export                                       (rx_tpl_enable),
+    .rx_do_resetn_export                                        (gpio_o[28]),
+    .tx_do_resetn_export                                        (gpio_o[29]),
+    .rx_do_bypass_export                                        (gpio_o[30]),
+    .tx_do_bypass_export                                        (gpio_o[31]),
+    .rx_do_status_export                                        (rx_do_status),
+    .tx_do_status_export                                        (tx_do_status),
+    .tx_tpl_enable_export                                       (tx_tpl_enable),
 
     .apollo_gpio_export ({syncinb_a1_n_gpio,  // 19
                           syncinb_a1_p_gpio,  // 18

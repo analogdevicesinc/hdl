@@ -53,7 +53,9 @@ module ad_ip_jesd204_tpl_adc #(
   parameter EXT_SYNC = 0,
   parameter PNMON_ENABLE = 1,
   parameter PN7_ENABLE = 1,
-  parameter PN15_ENABLE = 1
+  parameter PN15_ENABLE = 1,
+  // EXT_CTRL: the data format is fixed to sign-extended two's complement.
+  parameter EXT_CTRL = 0
 ) (
 
   // jesd interface
@@ -78,6 +80,9 @@ module ad_ip_jesd204_tpl_adc #(
   input adc_sync_manual_req_in,
 
   output adc_rst,
+
+  // EXT_CTRL only, s_axi_aclk domain
+  input [NUM_CHANNELS-1:0] ext_enable,
 
   // axi interface
 
@@ -119,6 +124,10 @@ module ad_ip_jesd204_tpl_adc #(
   wire [NUM_CHANNELS-1:0] dfmt_enable_s;
   wire [NUM_CHANNELS-1:0] dfmt_sign_extend_s;
   wire [NUM_CHANNELS-1:0] dfmt_type_s;
+  wire [NUM_CHANNELS-1:0] dfmt_enable_reg_s;
+  wire [NUM_CHANNELS-1:0] dfmt_sign_extend_reg_s;
+  wire [NUM_CHANNELS-1:0] dfmt_type_reg_s;
+  wire [NUM_CHANNELS-1:0] enable_reg_s;
 
   wire [NUM_CHANNELS*4-1:0] pn_seq_sel_s;
   wire [NUM_CHANNELS-1:0] pn_err_s;
@@ -130,6 +139,32 @@ module ad_ip_jesd204_tpl_adc #(
   wire adc_sync_status;
 
   assign adc_rst = adc_rst_s | adc_rst_sync_s;
+
+  generate
+  if (EXT_CTRL != 0) begin: g_ext_ctrl
+    wire [NUM_CHANNELS-1:0] ext_enable_s;
+
+    // sync_data moves the whole mask at once, like up_xfer_cntrl does.
+    sync_data #(
+      .NUM_OF_BITS (NUM_CHANNELS),
+      .ASYNC_CLK (1)
+    ) i_ext_enable_sync (
+      .in_clk (s_axi_aclk),
+      .in_data (ext_enable),
+      .out_clk (link_clk),
+      .out_data (ext_enable_s));
+
+    assign enable = ext_enable_s;
+    assign dfmt_enable_s = {NUM_CHANNELS{1'b1}};
+    assign dfmt_sign_extend_s = {NUM_CHANNELS{1'b1}};
+    assign dfmt_type_s = {NUM_CHANNELS{1'b0}};
+  end else begin: g_reg_ctrl
+    assign enable = enable_reg_s;
+    assign dfmt_enable_s = dfmt_enable_reg_s;
+    assign dfmt_sign_extend_s = dfmt_sign_extend_reg_s;
+    assign dfmt_type_s = dfmt_type_reg_s;
+  end
+  endgenerate
 
   // regmap
   ad_ip_jesd204_tpl_adc_regmap #(
@@ -167,15 +202,15 @@ module ad_ip_jesd204_tpl_adc #(
 
     .link_clk (link_clk),
 
-    .dfmt_enable (dfmt_enable_s),
-    .dfmt_sign_extend (dfmt_sign_extend_s),
-    .dfmt_type (dfmt_type_s),
+    .dfmt_enable (dfmt_enable_reg_s),
+    .dfmt_sign_extend (dfmt_sign_extend_reg_s),
+    .dfmt_type (dfmt_type_reg_s),
 
     .pn_seq_sel (pn_seq_sel_s),
     .pn_err (pn_err_s),
     .pn_oos (pn_oos_s),
 
-    .enable (enable),
+    .enable (enable_reg_s),
 
     .adc_sync (adc_sync),
     .adc_sync_status (adc_sync_status),

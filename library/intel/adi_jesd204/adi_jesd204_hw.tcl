@@ -175,6 +175,54 @@ ad_ip_parameter RESET_FSM_EN BOOLEAN 0 false { \
   DISPLAY_NAME "Sequence the external PHY reset in axi_adxcvr" \
 }
 
+# STATIC_CONFIG: no AXI interfaces. The link parameters below are fixed at
+# synthesis and must match the converter profile.
+
+ad_ip_parameter STATIC_CONFIG BOOLEAN 0 false { \
+  DISPLAY_NAME "Static link configuration (no link_reconfig AXI interface)" \
+}
+
+ad_ip_parameter OCTETS_PER_FRAME INTEGER 1 false { \
+  DISPLAY_NAME "F (octets per frame)" \
+}
+
+ad_ip_parameter FRAMES_PER_MULTIFRAME INTEGER 32 false { \
+  DISPLAY_NAME "K (frames per multiframe)" \
+}
+
+ad_ip_parameter NUM_CONVERTERS INTEGER 1 false { \
+  DISPLAY_NAME "M (converters per link)" \
+}
+
+ad_ip_parameter CONVERTER_RESOLUTION INTEGER 16 false { \
+  DISPLAY_NAME "N (converter resolution)" \
+}
+
+ad_ip_parameter BITS_PER_SAMPLE INTEGER 16 false { \
+  DISPLAY_NAME "NP (bits per sample)" \
+}
+
+ad_ip_parameter SAMPLES_PER_FRAME INTEGER 1 false { \
+  DISPLAY_NAME "S (samples per converter per frame)" \
+}
+
+ad_ip_parameter HIGH_DENSITY BOOLEAN 0 false { \
+  DISPLAY_NAME "HD (high density)" \
+}
+
+ad_ip_parameter SCRAMBLING BOOLEAN 1 false { \
+  DISPLAY_NAME "SCR (scrambling)" \
+}
+
+ad_ip_parameter SUBCLASS INTEGER 1 false { \
+  DISPLAY_NAME "Subclass" \
+  ALLOWED_RANGES {0 1} \
+}
+
+ad_ip_parameter LMFC_OFFSET INTEGER 0 false { \
+  DISPLAY_NAME "LMFC offset" \
+}
+
 proc create_phy_reset_control {tx num_of_lanes sysclk_frequency} {
 
   set device [get_parameter_value DEVICE_FAMILY]
@@ -399,6 +447,30 @@ proc jesd204_validate {{quiet false}} {
     }
   }
 
+  if {[get_parameter_value "STATIC_CONFIG"]} {
+    set octets_per_multiframe [expr [get_parameter_value "OCTETS_PER_FRAME"] * \
+                                    [get_parameter_value "FRAMES_PER_MULTIFRAME"]]
+    set data_path_width [get_parameter_value "DATA_PATH_WIDTH"]
+    set tpl_data_path_width [get_parameter_value "TPL_DATA_PATH_WIDTH"]
+    set msg ""
+
+    if {$num_of_lanes % $num_of_links != 0} {
+      set msg "NUM_OF_LANES ($num_of_lanes) must be a multiple of NUM_OF_LINKS ($num_of_links)."
+    } elseif {$link_mode == 2 && $octets_per_multiframe % 256 != 0} {
+      set msg "F*K ($octets_per_multiframe) must be a multiple of 256 for JESD204C."
+    } elseif {$octets_per_multiframe % $data_path_width != 0 || \
+              $octets_per_multiframe % $tpl_data_path_width != 0} {
+      set msg "F*K ($octets_per_multiframe) must be a multiple of the data path widths ($data_path_width, $tpl_data_path_width)."
+    }
+
+    if {$msg != ""} {
+      if {!$quiet} {
+        send_message error $msg
+      }
+      return false
+    }
+  }
+
   set_parameter_property BONDING_CLOCKS_EN VISIBLE [expr ($num_of_lanes > 6) && ($tx_or_rx_n)]
 
   return true
@@ -427,6 +499,7 @@ proc jesd204_compose {} {
   set external_phy [get_parameter_value "EXTERNAL_PHY"]
   set num_of_phys [get_parameter_value "NUM_OF_PHYS"]
   set reset_fsm_en [get_parameter_value "RESET_FSM_EN"]
+  set static_config [get_parameter_value "STATIC_CONFIG"]
 
   set sip_tile ""
   set sip_tile_info [quartus::device::get_part_info -sip_tile $device]
@@ -583,13 +656,21 @@ proc jesd204_compose {} {
   set_instance_parameter_value axi_xcvr {NUM_OF_LANES} $num_of_lanes
   set_instance_parameter_value axi_xcvr {NUM_OF_PHYS} $num_of_phys
   set_instance_parameter_value axi_xcvr {RESET_FSM_EN} $reset_fsm_en
+  set_instance_parameter_value axi_xcvr {EXT_CTRL} [expr {$static_config ? 1 : 0}]
 
   add_connection sys_clock.clk axi_xcvr.s_axi_clock
   add_connection sys_clock.clk_reset axi_xcvr.s_axi_reset
   add_connection axi_xcvr.if_up_rst link_reset.in_reset
 
-  add_interface link_management axi4lite slave
-  set_interface_property link_management EXPORT_OF axi_xcvr.s_axi
+  if {$static_config} {
+    add_interface xcvr_resetn conduit end
+    set_interface_property xcvr_resetn EXPORT_OF axi_xcvr.ext_resetn
+    add_interface xcvr_ready conduit end
+    set_interface_property xcvr_ready EXPORT_OF axi_xcvr.ext_status
+  } else {
+    add_interface link_management axi4lite slave
+    set_interface_property link_management EXPORT_OF axi_xcvr.s_axi
+  }
 
   if {$device_family == "Arria 10" || $device_family == "Stratix 10"} {
     add_connection link_pll.pll_locked axi_xcvr.core_pll_locked
@@ -740,13 +821,48 @@ proc jesd204_compose {} {
     }
   }
 
-  add_instance axi_jesd204_${tx_rx} axi_jesd204_${tx_rx}
-  set_instance_parameter_value axi_jesd204_${tx_rx} {NUM_LANES} $num_of_lanes
-  set_instance_parameter_value axi_jesd204_${tx_rx} {NUM_LINKS} $num_of_links
-  set_instance_parameter_value axi_jesd204_${tx_rx} {LINK_MODE} $link_mode
+  if {$static_config} {
+    set link_ctrl static_jesd204_${tx_rx}
+    set subclass [get_parameter_value "SUBCLASS"]
 
-  add_connection sys_clock.clk axi_jesd204_${tx_rx}.s_axi_clock
-  add_connection sys_clock.clk_reset axi_jesd204_${tx_rx}.s_axi_reset
+    add_instance $link_ctrl adi_jesd204_static_${tx_rx}
+    set_instance_parameter_value $link_ctrl {NUM_LANES} $num_of_lanes
+    set_instance_parameter_value $link_ctrl {NUM_LINKS} $num_of_links
+    set_instance_parameter_value $link_ctrl {LINK_MODE} $link_mode
+    set_instance_parameter_value $link_ctrl {DATA_PATH_WIDTH} $data_path_width
+    set_instance_parameter_value $link_ctrl {TPL_DATA_PATH_WIDTH} $tpl_data_path_width
+    set_instance_parameter_value $link_ctrl {OCTETS_PER_FRAME} [get_parameter_value "OCTETS_PER_FRAME"]
+    set_instance_parameter_value $link_ctrl {FRAMES_PER_MULTIFRAME} [get_parameter_value "FRAMES_PER_MULTIFRAME"]
+    set_instance_parameter_value $link_ctrl {SCR} [expr {[get_parameter_value "SCRAMBLING"] ? 1 : 0}]
+    set_instance_parameter_value $link_ctrl {LMFC_OFFSET} [get_parameter_value "LMFC_OFFSET"]
+    set_instance_parameter_value $link_ctrl {SYSREF_DISABLE} [expr $subclass == 0]
+
+    if {$tx_or_rx_n} {
+      set_instance_parameter_value $link_ctrl {NUM_CONVERTERS} [get_parameter_value "NUM_CONVERTERS"]
+      set_instance_parameter_value $link_ctrl {N} [get_parameter_value "CONVERTER_RESOLUTION"]
+      set_instance_parameter_value $link_ctrl {NP} [get_parameter_value "BITS_PER_SAMPLE"]
+      set_instance_parameter_value $link_ctrl {SAMPLES_PER_FRAME} [get_parameter_value "SAMPLES_PER_FRAME"]
+      set_instance_parameter_value $link_ctrl {HIGH_DENSITY} [expr {[get_parameter_value "HIGH_DENSITY"] ? 1 : 0}]
+      set_instance_parameter_value $link_ctrl {SUBCLASSV} $subclass
+    } else {
+      set_instance_parameter_value $link_ctrl {BUFFER_EARLY_RELEASE} [expr $subclass == 0]
+    }
+
+    add_interface link_en conduit end
+    set_interface_property link_en EXPORT_OF $link_ctrl.link_en
+    add_interface link_state conduit end
+    set_interface_property link_state EXPORT_OF $link_ctrl.link_state
+  } else {
+    set link_ctrl axi_jesd204_${tx_rx}
+
+    add_instance $link_ctrl axi_jesd204_${tx_rx}
+    set_instance_parameter_value $link_ctrl {NUM_LANES} $num_of_lanes
+    set_instance_parameter_value $link_ctrl {NUM_LINKS} $num_of_links
+    set_instance_parameter_value $link_ctrl {LINK_MODE} $link_mode
+
+    add_connection sys_clock.clk $link_ctrl.s_axi_clock
+    add_connection sys_clock.clk_reset $link_ctrl.s_axi_reset
+  }
 
   add_instance jesd204_${tx_rx} jesd204_${tx_rx}
   set_instance_parameter_value jesd204_${tx_rx} {NUM_LANES} $num_of_lanes
@@ -756,17 +872,17 @@ proc jesd204_compose {} {
   set_instance_parameter_value jesd204_${tx_rx} {DATA_PATH_WIDTH} $data_path_width
   set_instance_parameter_value jesd204_${tx_rx} {LINK_MODE} $link_mode
 
-  add_connection $link_clock axi_jesd204_${tx_rx}.core_clock
-  add_connection $device_clock axi_jesd204_${tx_rx}.device_clock
+  add_connection $link_clock $link_ctrl.core_clock
+  add_connection $device_clock $link_ctrl.device_clock
   add_connection $link_clock jesd204_${tx_rx}.clock
   add_connection $device_clock jesd204_${tx_rx}.device_clock
 
-  add_connection link_reset.out_reset axi_jesd204_${tx_rx}.core_reset_ext
-  add_connection axi_jesd204_${tx_rx}.core_reset jesd204_${tx_rx}.reset
-  add_connection axi_jesd204_${tx_rx}.device_reset jesd204_${tx_rx}.device_reset
+  add_connection link_reset.out_reset $link_ctrl.core_reset_ext
+  add_connection $link_ctrl.core_reset jesd204_${tx_rx}.reset
+  add_connection $link_ctrl.device_reset jesd204_${tx_rx}.device_reset
 
   foreach intf $jesd204_intfs {
-    add_connection axi_jesd204_${tx_rx}.${intf} jesd204_${tx_rx}.${intf}
+    add_connection $link_ctrl.${intf} jesd204_${tx_rx}.${intf}
   }
 
   if {$device_family == "Arria 10" || $device_family == "Stratix 10"} {
@@ -827,10 +943,12 @@ proc jesd204_compose {} {
     }
   }
 
-  add_interface interrupt interrupt end
-  set_interface_property interrupt EXPORT_OF axi_jesd204_${tx_rx}.interrupt
-  add_interface link_reconfig axi4lite slave
-  set_interface_property link_reconfig EXPORT_OF axi_jesd204_${tx_rx}.s_axi
+  if {!$static_config} {
+    add_interface interrupt interrupt end
+    set_interface_property interrupt EXPORT_OF $link_ctrl.interrupt
+    add_interface link_reconfig axi4lite slave
+    set_interface_property link_reconfig EXPORT_OF $link_ctrl.s_axi
+  }
 
   add_interface link_data avalon_streaming $data_direction
   set_interface_property link_data EXPORT_OF jesd204_${tx_rx}.${tx_rx}_data

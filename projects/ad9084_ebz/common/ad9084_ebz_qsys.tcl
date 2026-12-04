@@ -44,6 +44,18 @@ set TRANSCEIVER_TYPE [ expr { [info exists TRANSCEIVER_TYPE] \
                           ? $TRANSCEIVER_TYPE : "F-Tile" } ]
 set EXTERNAL_PHY [expr {$TRANSCEIVER_TYPE == "GTS"} ? 1 : 0]
 
+# GPIO-controlled datapath, no AXI: static JESD204 link and transceivers
+# (link parameters must match the AD9084 profile), transport layers and offloads.
+set JESD_STATIC_CONFIG [ expr { [info exists JESD_STATIC_CONFIG] \
+                          ? $JESD_STATIC_CONFIG : 0 } ]
+set TPL_EXT_CTRL [ expr { [info exists TPL_EXT_CTRL] \
+                          ? $TPL_EXT_CTRL : 0 } ]
+set DO_EXT_CTRL [ expr { [info exists DO_EXT_CTRL] \
+                          ? $DO_EXT_CTRL : 0 } ]
+# no-OS forces subclass 1 over the profile (AD9088_JESD_SUBCLASS).
+set JESD_SUBCLASS [ expr { [info exists ad_project_params(JESD_SUBCLASS)] \
+                          ? $ad_project_params(JESD_SUBCLASS) : 1 } ]
+
 set ASYMMETRIC_A_B_MODE [ expr { [info exists ad_project_params(ASYMMETRIC_A_B_MODE)] \
                           ? $ad_project_params(ASYMMETRIC_A_B_MODE) : 0 } ]
 if {$ASYMMETRIC_A_B_MODE} {
@@ -82,6 +94,8 @@ set RX_JESD_M     $ad_project_params(RX_JESD_M)
 set RX_JESD_L     $ad_project_params(RX_JESD_L)
 set RX_JESD_S     $ad_project_params(RX_JESD_S)
 set RX_JESD_NP    $ad_project_params(RX_JESD_NP)
+set RX_JESD_K     [ expr { [info exists ad_project_params(RX_JESD_K)] \
+                          ? $ad_project_params(RX_JESD_K) : 32 } ]
 
 set RX_NUM_OF_LANES      [expr $RX_JESD_L * $RX_NUM_LINKS]
 set RX_NUM_OF_CONVERTERS [expr $RX_JESD_M * $RX_NUM_LINKS]
@@ -127,6 +141,8 @@ set TX_JESD_M     $ad_project_params(TX_JESD_M)
 set TX_JESD_L     $ad_project_params(TX_JESD_L)
 set TX_JESD_S     $ad_project_params(TX_JESD_S)
 set TX_JESD_NP    $ad_project_params(TX_JESD_NP)
+set TX_JESD_K     [ expr { [info exists ad_project_params(TX_JESD_K)] \
+                          ? $ad_project_params(TX_JESD_K) : 32 } ]
 
 set TX_NUM_OF_LANES      [expr $TX_JESD_L * $TX_NUM_LINKS]
 set TX_NUM_OF_CONVERTERS [expr $TX_JESD_M * $TX_NUM_LINKS]
@@ -361,6 +377,12 @@ if {$EXTERNAL_PHY} {
   set_instance_parameter_value apollo_rx_jesd204 {NUM_OF_PHYS} $NUM_OF_PHYS
   set_instance_parameter_value apollo_rx_jesd204 {RESET_FSM_EN} {1}
 }
+if {$JESD_STATIC_CONFIG} {
+  set_instance_parameter_value apollo_rx_jesd204 {STATIC_CONFIG} {1}
+  set_instance_parameter_value apollo_rx_jesd204 {OCTETS_PER_FRAME} $RX_OCTETS_PER_FRAME
+  set_instance_parameter_value apollo_rx_jesd204 {FRAMES_PER_MULTIFRAME} $RX_JESD_K
+  set_instance_parameter_value apollo_rx_jesd204 {SUBCLASS} $JESD_SUBCLASS
+}
 
 add_instance apollo_rx_tpl ad_ip_jesd204_tpl_adc
 set_instance_parameter_value apollo_rx_tpl {ID} {0}
@@ -371,6 +393,7 @@ set_instance_parameter_value apollo_rx_tpl {CONVERTER_RESOLUTION} $RX_SAMPLE_WID
 set_instance_parameter_value apollo_rx_tpl {TWOS_COMPLEMENT} {1}
 set_instance_parameter_value apollo_rx_tpl {OCTETS_PER_BEAT} $RX_TPL_DATAPATH_WIDTH
 set_instance_parameter_value apollo_rx_tpl {DMA_BITS_PER_SAMPLE} $RX_DMA_SAMPLE_WIDTH
+set_instance_parameter_value apollo_rx_tpl {EXT_CTRL} $TPL_EXT_CTRL
 
 # TX JESD204 PHY+Link
 
@@ -392,6 +415,16 @@ if {$EXTERNAL_PHY} {
   set_instance_parameter_value apollo_tx_jesd204 {NUM_OF_PHYS} $NUM_OF_PHYS
   set_instance_parameter_value apollo_tx_jesd204 {RESET_FSM_EN} {1}
 }
+if {$JESD_STATIC_CONFIG} {
+  set_instance_parameter_value apollo_tx_jesd204 {STATIC_CONFIG} {1}
+  set_instance_parameter_value apollo_tx_jesd204 {OCTETS_PER_FRAME} $TX_OCTETS_PER_FRAME
+  set_instance_parameter_value apollo_tx_jesd204 {FRAMES_PER_MULTIFRAME} $TX_JESD_K
+  set_instance_parameter_value apollo_tx_jesd204 {NUM_CONVERTERS} $TX_JESD_M
+  set_instance_parameter_value apollo_tx_jesd204 {CONVERTER_RESOLUTION} $TX_SAMPLE_WIDTH
+  set_instance_parameter_value apollo_tx_jesd204 {BITS_PER_SAMPLE} $TX_SAMPLE_WIDTH
+  set_instance_parameter_value apollo_tx_jesd204 {SAMPLES_PER_FRAME} $TX_SAMPLES_PER_FRAME
+  set_instance_parameter_value apollo_tx_jesd204 {SUBCLASS} $JESD_SUBCLASS
+}
 
 add_instance apollo_tx_tpl ad_ip_jesd204_tpl_dac
 set_instance_parameter_value apollo_tx_tpl {ID} {0}
@@ -401,6 +434,7 @@ set_instance_parameter_value apollo_tx_tpl {BITS_PER_SAMPLE} $TX_SAMPLE_WIDTH
 set_instance_parameter_value apollo_tx_tpl {CONVERTER_RESOLUTION} $TX_SAMPLE_WIDTH
 set_instance_parameter_value apollo_tx_tpl {OCTETS_PER_BEAT} $TX_TPL_DATAPATH_WIDTH
 set_instance_parameter_value apollo_tx_tpl {DMA_BITS_PER_SAMPLE} $TX_DMA_SAMPLE_WIDTH
+set_instance_parameter_value apollo_tx_tpl {EXT_CTRL} $TPL_EXT_CTRL
 
 # pack(s) & unpack(s)
 
@@ -455,6 +489,7 @@ proc ad9084_offload_create {name datapath_type mem_size src_dwidth dst_dwidth} {
   set_instance_parameter_value $name {MEM_SIZE} $mem_size
   set_instance_parameter_value $name {SOURCE_DWIDTH} $src_dwidth
   set_instance_parameter_value $name {DESTINATION_DWIDTH} $dst_dwidth
+  set_instance_parameter_value $name {EXT_CTRL} $::DO_EXT_CTRL
 }
 
 set adc_data_offload_size [ad9084_offload_size $adc_fifo_samples_per_converter \
@@ -690,6 +725,31 @@ set_interface_property tx_sysref        EXPORT_OF apollo_tx_jesd204.sysref
 set_interface_property tx_sync          EXPORT_OF apollo_tx_jesd204.sync
 set_interface_property tx_device_clk    EXPORT_OF tx_device_clk.in_clk
 
+if {$JESD_STATIC_CONFIG} {
+  foreach txrx {rx tx} {
+    foreach intf {link_en link_state xcvr_resetn xcvr_ready} {
+      add_interface ${txrx}_${intf} conduit end
+      set_interface_property ${txrx}_${intf} EXPORT_OF apollo_${txrx}_jesd204.${intf}
+    }
+  }
+}
+
+if {$DO_EXT_CTRL} {
+  foreach {txrx name} [list rx $adc_data_offload_name tx $dac_data_offload_name] {
+    foreach intf {resetn bypass status} {
+      add_interface ${txrx}_do_${intf} conduit end
+      set_interface_property ${txrx}_do_${intf} EXPORT_OF ${name}.ext_${intf}
+    }
+  }
+}
+
+if {$TPL_EXT_CTRL} {
+  foreach txrx {rx tx} {
+    add_interface ${txrx}_tpl_enable conduit end
+    set_interface_property ${txrx}_tpl_enable EXPORT_OF apollo_${txrx}_tpl.ext_enable
+  }
+}
+
 if {!$EXTERNAL_PHY} {
   add_interface rx_ref_clk       clock   sink
   add_interface rx_serial_data   conduit end
@@ -899,12 +959,16 @@ if {!$EXTERNAL_PHY} {
   add_connection sys_clk.clk_reset jesd204_phy_b.reconfig_reset
 }
 
-ad_cpu_interconnect 0x000C0000 apollo_rx_jesd204.link_reconfig
-ad_cpu_interconnect 0x000C4000 apollo_rx_jesd204.link_management
-ad_cpu_interconnect 0x000C8000 apollo_tx_jesd204.link_reconfig
-ad_cpu_interconnect 0x000CC000 apollo_tx_jesd204.link_management
-ad_cpu_interconnect 0x000D2000 apollo_rx_tpl.s_axi
-ad_cpu_interconnect 0x000D4000 apollo_tx_tpl.s_axi
+if {!$JESD_STATIC_CONFIG} {
+  ad_cpu_interconnect 0x000C0000 apollo_rx_jesd204.link_reconfig
+  ad_cpu_interconnect 0x000C4000 apollo_rx_jesd204.link_management
+  ad_cpu_interconnect 0x000C8000 apollo_tx_jesd204.link_reconfig
+  ad_cpu_interconnect 0x000CC000 apollo_tx_jesd204.link_management
+}
+if {!$TPL_EXT_CTRL} {
+  ad_cpu_interconnect 0x000D2000 apollo_rx_tpl.s_axi
+  ad_cpu_interconnect 0x000D4000 apollo_tx_tpl.s_axi
+}
 ad_cpu_interconnect 0x000D8000 apollo_rx_dma.s_axi
 ad_cpu_interconnect 0x000DC000 apollo_tx_dma.s_axi
 if {$ASYMMETRIC_A_B_MODE} {
@@ -917,8 +981,10 @@ ad_cpu_interconnect 0x000E8000 apollo_gpio.s1
 
 # data_offload s_axi spans 64 kB (16-bit address), so it cannot sit in the 8 kB
 # grid the rest of the peripherals use.
-ad_cpu_interconnect 0x00100000 $adc_data_offload_name.s_axi
-ad_cpu_interconnect 0x00110000 $dac_data_offload_name.s_axi
+if {!$DO_EXT_CTRL} {
+  ad_cpu_interconnect 0x00100000 $adc_data_offload_name.s_axi
+  ad_cpu_interconnect 0x00110000 $dac_data_offload_name.s_axi
+}
 
 #
 ## interrupts
@@ -930,6 +996,8 @@ if {$ASYMMETRIC_A_B_MODE} {
 ad_cpu_interrupt 13  apollo_rx_b_dma.interrupt_sender
 ad_cpu_interrupt 14  apollo_tx_b_dma.interrupt_sender
 }
-ad_cpu_interrupt 15  apollo_rx_jesd204.interrupt
-ad_cpu_interrupt 16  apollo_tx_jesd204.interrupt
+if {!$JESD_STATIC_CONFIG} {
+  ad_cpu_interrupt 15  apollo_rx_jesd204.interrupt
+  ad_cpu_interrupt 16  apollo_tx_jesd204.interrupt
+}
 ad_cpu_interrupt 17  apollo_gpio.irq

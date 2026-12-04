@@ -38,8 +38,8 @@ source [file join [file dirname [info script]] ../../common/nios_a5e/system_cons
 ##   REF_CLK_RATE = DEVICE_CLK_RATE = 10312.5 / 66 = 156.25 MHz -> 6.400 ns
 ## When changing the lane rate these have to be updated as well!
 
-create_clock  -period "6.400 ns"  -name ref_clk_a      [get_ports {fpga_refclk_in_a}]
-create_clock  -period "6.400 ns"  -name ref_clk_b      [get_ports {fpga_refclk_in_b}]
+create_clock  -period "2.96296 ns"  -name ref_clk_a      [get_ports {fpga_refclk_in_a}]
+create_clock  -period "2.96296 ns"  -name ref_clk_b      [get_ports {fpga_refclk_in_b}]
 
 # In gearbox builds the device clocks also feed the link clock IOPLLs, whose
 # SDC is read first and already creates a clock on the pin. Use that one.
@@ -54,8 +54,8 @@ proc device_clk {name period port} {
   create_clock -period $period -name $name [get_ports $port]
   return $name
 }
-set rx_device_clk [device_clk rx_device_clk "6.400 ns" rx_device_clk]
-set tx_device_clk [device_clk tx_device_clk "6.400 ns" tx_device_clk]
+set rx_device_clk [device_clk rx_device_clk "2.96296 ns" rx_device_clk]
+set tx_device_clk [device_clk tx_device_clk "2.96296 ns" tx_device_clk]
 
 derive_clock_uncertainty
 
@@ -68,6 +68,8 @@ set_clock_groups -asynchronous \
 # SYNC~ is asynchronous to the link clock; it is captured by sync_bits
 # synchronizers inside the link layer.
 set_false_path -to [get_registers {*|i_cdc_sync|cdc_sync_stage*[0]}]
+# Static link state, link clock -> GPIO input (system_top.v).
+set_false_path -to [get_registers {*i_link_state_sync|*cdc_sync_stage1[*]}]
 # In 64B66B these ports are virtual, so the collections come back empty.
 if {[llength [get_ports -nowarn {syncoutb_a0 syncoutb_b0}]]} {
   set_false_path -from [get_ports {syncoutb_a0 syncoutb_b0}]

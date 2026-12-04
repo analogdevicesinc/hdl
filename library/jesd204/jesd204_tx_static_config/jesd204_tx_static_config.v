@@ -53,14 +53,18 @@ module jesd204_tx_static_config #(
   parameter NUM_LINKS = 1,
   parameter OCTETS_PER_FRAME = 1,
   parameter FRAMES_PER_MULTIFRAME = 32,
+  // NUM_CONVERTERS and the ILAS L field are per link; NUM_LANES is the core total.
   parameter NUM_CONVERTERS = 1,
   parameter N = 16,
   parameter NP = 16,
+  parameter SAMPLES_PER_FRAME = 1,
   parameter HIGH_DENSITY = 1,
   parameter SCR = 1,
   parameter LINK_MODE = 1,  // 2 - 64B/66B;  1 - 8B/10B
+  parameter SUBCLASSV = 1,
   parameter SYSREF_DISABLE = 0,
   parameter SYSREF_ONE_SHOT = 0,
+  parameter LMFC_OFFSET = 1,
   /* Only 4, 8 are supported at the moment for 8b/10b and 8 for 64b */
   parameter DATA_PATH_WIDTH = LINK_MODE == 2 ? 8 : 4,
   parameter TPL_DATA_PATH_WIDTH = LINK_MODE == 2 ? 8 : 4
@@ -105,26 +109,28 @@ module jesd204_tx_static_config #(
   assign device_cfg_octets_per_frame = OCTETS_PER_FRAME - 1;
   assign device_cfg_beats_per_multiframe = ((FRAMES_PER_MULTIFRAME * OCTETS_PER_FRAME) /
                                             TPL_DATA_PATH_WIDTH) - 1;
-  assign device_cfg_lmfc_offset = 1;
+  assign device_cfg_lmfc_offset = LMFC_OFFSET;
   assign device_cfg_sysref_oneshot = SYSREF_ONE_SHOT;
   assign device_cfg_sysref_disable = SYSREF_DISABLE;
 
+  // The ILAS fields are encoded minus one (JESD204B table 20).
   jesd204_ilas_cfg_static #(
     .DID(8'h00),
     .BID(5'h00),
-    .L(NUM_LANES - 1),
+    .L(NUM_LANES / NUM_LINKS - 1),
     .SCR(SCR),
     .F(OCTETS_PER_FRAME - 1),
     .K(FRAMES_PER_MULTIFRAME - 1),
     .M(NUM_CONVERTERS - 1),
-    .N(N),
-    .NP(NP),
-    .SUBCLASSV(3'h1),
-    .S(5'h00),
+    .N(N - 1),
+    .NP(NP - 1),
+    .SUBCLASSV(SUBCLASSV),
+    .S(SAMPLES_PER_FRAME - 1),
     .JESDV(3'h1),
     .CF(5'h00),
     .HD(HIGH_DENSITY),
     .NUM_LANES(NUM_LANES),
+    .NUM_LINKS(NUM_LINKS),
     .DATA_PATH_WIDTH(DATA_PATH_WIDTH)
   ) i_ilas_config (
     .clk(clk),

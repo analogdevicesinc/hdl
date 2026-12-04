@@ -57,7 +57,9 @@ module ad_ip_jesd204_tpl_dac #(
   parameter IQCORRECTION_DISABLE = 1,
   parameter EXT_SYNC = 0,
   parameter XBAR_ENABLE = 0,
-  parameter PNGEN_ENABLE = 1
+  parameter PNGEN_ENABLE = 1,
+  // EXT_CTRL: ext_enable selects DMA (1) or zero (0) per channel.
+  parameter EXT_CTRL = 0
 ) (
 
   // jesd interface
@@ -82,6 +84,9 @@ module ad_ip_jesd204_tpl_dac #(
   input dac_sync_in,
   output dac_sync_manual_req_out,
   input dac_sync_manual_req_in,
+
+  // EXT_CTRL only, s_axi_aclk domain
+  input [NUM_CHANNELS-1:0] ext_enable,
 
   // axi interface
 
@@ -136,12 +141,39 @@ module ad_ip_jesd204_tpl_dac #(
   wire [NUM_CHANNELS*16-1:0] dac_pat_data_1_s;
   wire [NUM_CHANNELS*4-1:0] dac_data_sel_s;
   wire [NUM_CHANNELS-1:0] dac_mask_enable_s;
+  wire [NUM_CHANNELS*4-1:0] dac_data_sel_reg_s;
+  wire [NUM_CHANNELS-1:0] dac_mask_enable_reg_s;
   wire [NUM_CHANNELS-1:0]  dac_iqcor_enb;
   wire [NUM_CHANNELS*16-1:0] dac_iqcor_coeff_1;
   wire [NUM_CHANNELS*16-1:0] dac_iqcor_coeff_2;
   wire [NUM_CHANNELS*8-1:0] dac_src_chan_sel;
 
   reg [LINK_DATA_WIDTH-1:0] dac_ddata_cr;
+
+  generate
+  if (EXT_CTRL != 0) begin: g_ext_ctrl
+    wire [NUM_CHANNELS-1:0] ext_enable_s;
+    genvar n;
+
+    // sync_data moves the whole mask at once, like up_xfer_cntrl does.
+    sync_data #(
+      .NUM_OF_BITS (NUM_CHANNELS),
+      .ASYNC_CLK (1)
+    ) i_ext_enable_sync (
+      .in_clk (s_axi_aclk),
+      .in_data (ext_enable),
+      .out_clk (link_clk),
+      .out_data (ext_enable_s));
+
+    for (n = 0; n < NUM_CHANNELS; n = n + 1) begin: g_sel
+      assign dac_data_sel_s[n*4+:4] = ext_enable_s[n] ? 4'h2 : 4'h3;
+    end
+    assign dac_mask_enable_s = {NUM_CHANNELS{1'b0}};
+  end else begin: g_reg_ctrl
+    assign dac_data_sel_s = dac_data_sel_reg_s;
+    assign dac_mask_enable_s = dac_mask_enable_reg_s;
+  end
+  endgenerate
 
   // regmap
 
@@ -203,8 +235,8 @@ module ad_ip_jesd204_tpl_dac #(
     .dac_dds_incr_1 (dac_dds_incr_1_s),
     .dac_pat_data_0 (dac_pat_data_0_s),
     .dac_pat_data_1 (dac_pat_data_1_s),
-    .dac_data_sel (dac_data_sel_s),
-    .dac_mask_enable (dac_mask_enable_s),
+    .dac_data_sel (dac_data_sel_reg_s),
+    .dac_mask_enable (dac_mask_enable_reg_s),
 
     .dac_iqcor_enb (dac_iqcor_enb),
     .dac_iqcor_coeff_1 (dac_iqcor_coeff_1),

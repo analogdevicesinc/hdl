@@ -53,3 +53,4 @@ util_cdc_sync_bits_constr {*|sync_bits:i_rx_lockedtodata_cdc}
 util_cdc_sync_bits_constr {*|sync_bits:i_link_pll_locked_cdc}
 util_cdc_sync_bits_constr {*|sync_bits:i_ready_cdc}
 util_cdc_sync_bits_constr {*|sync_bits:i_reset_ack_cdc}
+util_cdc_sync_bits_constr {*|sync_bits:i_ext_resetn_cdc}
