@@ -48,8 +48,12 @@ module axi_adxcvr_up #(
   parameter   integer XCVR_TYPE = 0,
   parameter   integer TX_OR_RX_N = 0,
   parameter   integer NUM_OF_LANES = 4,
+  parameter   integer EXT_CTRL = 0,
   parameter           READY_W = (FPGA_TECHNOLOGY != 105 && FPGA_TECHNOLOGY != 106) ?  NUM_OF_LANES : 1
 ) (
+  input                         up_ext_resetn,
+  output                        up_status,
+
   // xcvr, lane-pll and ref-pll are shared
 
   output                        up_rst,
@@ -119,13 +123,16 @@ module axi_adxcvr_up #(
     if (up_rstn == 0) begin
       up_resetn <= 'd0;
     end else begin
-      if ((up_wreq == 1'b1) && (up_waddr == 10'h004)) begin
+      if (EXT_CTRL != 0) begin
+        up_resetn <= up_ext_resetn;
+      end else if ((up_wreq == 1'b1) && (up_waddr == 10'h004)) begin
         up_resetn <= up_wdata[0];
       end
     end
   end
 
   assign up_rst = up_rst_cnt[3];
+  assign up_status = up_status_int;
   assign up_ready_s = & up_status_32_s[(NUM_OF_LANES+1):0];
   assign up_status_32_s[31:(NUM_OF_LANES+2)] = 'd0;
   assign up_status_32_s[NUM_OF_LANES+1] = up_link_pll_locked;

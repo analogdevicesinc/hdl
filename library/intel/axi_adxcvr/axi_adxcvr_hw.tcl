@@ -97,6 +97,12 @@ set_parameter_property LINK_PLL_EN UNITS None
 set_parameter_property LINK_PLL_EN ALLOWED_RANGES {0:1}
 set_parameter_property LINK_PLL_EN HDL_PARAMETER false
 
+add_parameter EXT_CTRL INTEGER 0
+set_parameter_property EXT_CTRL DISPLAY_NAME EXT_CTRL
+set_parameter_property EXT_CTRL UNITS None
+set_parameter_property EXT_CTRL ALLOWED_RANGES {0:1}
+set_parameter_property EXT_CTRL HDL_PARAMETER true
+
 adi_add_auto_fpga_spec_params
 
 adi_add_device_spec_param XCVR_TYPE
@@ -125,6 +131,17 @@ proc p_axi_adxcvr {} {
   set m_num_of_phys [get_parameter_value NUM_OF_PHYS]
   set m_reset_fsm_en [get_parameter_value RESET_FSM_EN]
   set m_link_pll_en [get_parameter_value LINK_PLL_EN]
+  set m_ext_ctrl [get_parameter_value EXT_CTRL]
+
+  add_interface ext_resetn conduit end
+  add_interface_port ext_resetn ext_resetn export Input 1
+  add_interface ext_status conduit end
+  set_interface_property ext_status associatedClock s_axi_clock
+  add_interface_port ext_status ext_status export Output 1
+
+  set_interface_property ext_resetn ENABLED [expr {$m_ext_ctrl != 0}]
+  set_interface_property ext_status ENABLED [expr {$m_ext_ctrl != 0}]
+  set_interface_property s_axi ENABLED [expr {$m_ext_ctrl == 0}]
 
   add_interface link_pll_locked conduit end
   add_interface_port link_pll_locked up_link_pll_locked export Input 1
