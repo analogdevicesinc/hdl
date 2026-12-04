@@ -127,12 +127,13 @@ BUILD_DIR := $(if $(strip $(DIR_NAME)),$(DIR_NAME),_bld)
 SIM_BUILD_DIR := $(if $(strip $(DIR_NAME)),$(DIR_NAME)_SIM,_bld_sim)
 TB_BUILD_DIR := $(if $(strip $(DIR_NAME)),$(DIR_NAME)_TB,_bld_tb)
 
-# The logs of a build without parameters are in the project directory, the
-# ones of a build with parameters in its build directory
+# The Libero and MSS logs of the project build without parameters are in the
+# project directory, with parameters in its build directory; the other logs
+# (HSS, simulation, testbench) are always in their build directory
 log_dir = $(if $(strip $(DIR_NAME)),$(1)/,)
 
 # The MSS log of the build directory $(1), named after its project
-mss_log = $(call log_dir,$(1))$(if $(filter $(SIM_BUILD_DIR),$(1)),$(SIM_PRJ_NAME),$(PROJECT_NAME))_mss.log
+mss_log = $(if $(filter $(SIM_BUILD_DIR),$(1)),$(1)/$(SIM_PRJ_NAME),$(call log_dir,$(1))$(PROJECT_NAME))_mss.log
 
 PROJECT_DIR ?= $(BUILD_DIR)/prj
 export ADI_BUILD_DIR := $(PROJECT_DIR)
@@ -145,7 +146,7 @@ BUILD_ZIP ?= $(dir $(FLASHPRO_JOB))$(PROJECT_NAME).zip
 
 HSS_SCRIPT ?= $(HDL_PROJECT_PATH)scripts/adi_make_hss.sh
 HSS_DIR ?= $(BUILD_DIR)/hss
-HSS_LOG ?= $(call log_dir,$(BUILD_DIR))$(PROJECT_NAME)_hss.log
+HSS_LOG ?= $(BUILD_DIR)/$(PROJECT_NAME)_hss.log
 HSS_FLAGS ?=
 
 DEFAULT_BUILD_TARGETS += $(PROJECT_PRJX)
@@ -220,14 +221,12 @@ endef
 # --------------------------------------------------------------------------- #
 # Dependencies                                                                #
 # --------------------------------------------------------------------------- #
-ifneq ($(strip $(DIR_NAME)), )
+# The whole build directory (with its MSS, HSS, tmp and logs); without
+# parameters the Libero and MSS logs are next to it, in the project directory
 CLEAN_TARGET += $(BUILD_DIR)
-else
-CLEAN_TARGET += $(PROJECT_DIR)
+ifeq ($(strip $(DIR_NAME)), )
 CLEAN_TARGET += $(PROJECT_LOG)
 CLEAN_TARGET += $(call mss_log,$(BUILD_DIR))
-CLEAN_TARGET += $(HSS_DIR)
-CLEAN_TARGET += $(HSS_LOG)
 endif
 
 CLEAN_ALL_TARGET += _bld
@@ -387,8 +386,10 @@ SIM_PRJ_NAME ?= $(PROJECT_NAME)_sim
 SIM_PRJ_TCL ?= system_project_sim.tcl
 SIM_PRJ_DIR ?= $(SIM_BUILD_DIR)/prj
 SIM_PRJ_PRJX ?= $(SIM_PRJ_DIR)/$(SIM_PRJ_NAME).prjx
-SIM_PRJ_LOG ?= $(call log_dir,$(SIM_BUILD_DIR))$(SIM_PRJ_NAME)_libero.log
-SIM_LOG ?= $(call log_dir,$(SIM_BUILD_DIR))$(SIM_PRJ_NAME).log
+# The simulation logs are in the simulation build directory, also without
+# parameters, clean-sim deletes them with it
+SIM_PRJ_LOG ?= $(SIM_BUILD_DIR)/$(SIM_PRJ_NAME)_libero.log
+SIM_LOG ?= $(SIM_BUILD_DIR)/$(SIM_PRJ_NAME).log
 
 SIM_DIR := $(SIM_PRJ_DIR)/simulation
 GEN_SIM_DO := $(SIM_DIR)/run.do
@@ -465,14 +466,8 @@ $(SIM_BUILD_DIR)/mss/$(MSS_NAME).v: $(SIM_MSS_CXZ)
 	$(PYTHON) -c 'import sys, zipfile; open(sys.argv[3], "wb").write(zipfile.ZipFile(sys.argv[1]).read(sys.argv[2]))' $< $(notdir $@) $@
 endif
 
-ifneq ($(strip $(DIR_NAME)), )
+# The whole simulation build directory, with its MSS, tmp and logs
 CLEAN_SIM_TARGET += $(SIM_BUILD_DIR)
-else
-CLEAN_SIM_TARGET += $(SIM_PRJ_DIR)
-CLEAN_SIM_TARGET += $(SIM_PRJ_LOG)
-CLEAN_SIM_TARGET += $(SIM_LOG)
-CLEAN_SIM_TARGET += $(call mss_log,$(SIM_BUILD_DIR))
-endif
 
 sim-prj: $(SIM_PRJ_RULES)
 
@@ -607,7 +602,9 @@ TB_OPTS ?=
 TB_DEPS ?=
 
 TB_DIR = $(TB_BUILD_DIR)/$(TB_TOP)
-TB_LOG = $(call log_dir,$(TB_BUILD_DIR))$(TB_TOP).log
+# The testbench logs are in the testbench build directory, also without
+# parameters, clean-tb deletes them with it
+TB_LOG = $(TB_BUILD_DIR)/$(TB_TOP).log
 
 # The command of the batch testbench (with the libero of PATH, whose
 # simulator and libraries it runs with), rewritten only if it changes; the
@@ -666,7 +663,7 @@ clean-tb: $(CLEAN_TB_RULES)
 
 clean-tb-dir:
 	$(call clean, \
-		$(TB_BUILD_DIR) $(if $(strip $(DIR_NAME)),,$(if $(strip $(TB_TOP)),$(TB_LOG))), \
+		$(TB_BUILD_DIR), \
 		$(HL)$(PROJECT_NAME)$(NC) testbenches)
 
 # --------------------------------------------------------------------------- #
