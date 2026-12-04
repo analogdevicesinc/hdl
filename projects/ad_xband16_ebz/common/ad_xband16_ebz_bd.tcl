@@ -393,9 +393,10 @@ ad_connect  $sys_cpu_clk util_apollo_xcvr/up_clk
 set max_lane_map {3 2 1 0 7 6 5 4 11 10 8 9 12 13 14 15}
 set lane_map {}
 
+set rx_lane_stride [expr min($MAX_RX_LANES_PER_LINK, $MAX_RX_LANES/$RX_NUM_LINKS)]
 for {set i 0}  {$i < $RX_NUM_LINKS} {incr i} {
   for {set j 0}  {$j < $RX_JESD_L} {incr j} {
-    set cur_lane [expr $i*$MAX_RX_LANES_PER_LINK+$j]
+    set cur_lane [expr $i*$rx_lane_stride+$j]
     lappend lane_map [lindex $max_lane_map $cur_lane]
   }
 }
@@ -405,9 +406,10 @@ ad_xcvrcon  util_apollo_xcvr axi_apollo_rx_xcvr axi_apollo_rx_jesd $max_lane_map
 set max_lane_map {3 2 1 0 5 4 7 6 8 11 10 9 12 13 14 15}
 set lane_map {}
 
+set tx_lane_stride [expr min($MAX_TX_LANES_PER_LINK, $MAX_TX_LANES/$TX_NUM_LINKS)]
 for {set i 0}  {$i < $TX_NUM_LINKS} {incr i} {
   for {set j 0}  {$j < $TX_JESD_L} {incr j} {
-    set cur_lane [expr $i*$MAX_TX_LANES_PER_LINK+$j]
+    set cur_lane [expr $i*$tx_lane_stride+$j]
     lappend lane_map [lindex $max_lane_map $cur_lane]
   }
 }
