@@ -65,6 +65,7 @@ module jesd204_ilas_cfg_static #(
   parameter CF = 5'h00,
   parameter HD = 1'b1,
   parameter NUM_LANES = 1,
+  parameter NUM_LINKS = 1,
   parameter DATA_PATH_WIDTH = 4
 ) (
   input clk,
@@ -73,6 +74,8 @@ module jesd204_ilas_cfg_static #(
   input ilas_config_rd,
   output reg [NUM_LANES*DATA_PATH_WIDTH*8-1:0] ilas_config_data
 );
+
+  localparam LANES_PER_LINK = NUM_LANES / NUM_LINKS;
 
   wire [31:0] ilas_mem[0:3];
   reg  [31:0] ilas_lane_mem[0:NUM_LANES-1][0:3];
@@ -114,13 +117,14 @@ module jesd204_ilas_cfg_static #(
   genvar i;
   genvar j;
 
+  // Lane IDs restart at 0 in every link.
   for (i = 0; i < NUM_LANES; i = i + 1) begin: gen_lane
     for(j = 0; j < 4; j = j + 1) begin : gen_word
       always @(*) begin
         ilas_lane_mem[i][j] = ilas_mem[j];
         case(j)
-          1: ilas_lane_mem[i][j][4:0] = i;
-          3: ilas_lane_mem[i][j][31:24] = ilas_mem[3][31:24] + i;
+          1: ilas_lane_mem[i][j][4:0] = i % LANES_PER_LINK;
+          3: ilas_lane_mem[i][j][31:24] = ilas_mem[3][31:24] + i % LANES_PER_LINK;
         endcase
       end
     end

@@ -58,6 +58,7 @@ module jesd204_rx_static_config #(
   parameter LINK_MODE = 1, // 2 - 64B/66B;  1 - 8B/10B
   parameter SYSREF_DISABLE = 0,
   parameter SYSREF_ONE_SHOT = 0,
+  parameter LMFC_OFFSET = 1,
   /* Only 4, 8 are supported at the moment for 8b/10b and 8 for 64b */
   parameter DATA_PATH_WIDTH = LINK_MODE == 2 ? 8 : 4,
   parameter TPL_DATA_PATH_WIDTH = LINK_MODE == 2 ? 8 : 4
@@ -88,7 +89,7 @@ module jesd204_rx_static_config #(
   assign device_cfg_octets_per_frame = OCTETS_PER_FRAME - 1;
   assign device_cfg_beats_per_multiframe = ((FRAMES_PER_MULTIFRAME * OCTETS_PER_FRAME) /
                                             TPL_DATA_PATH_WIDTH) - 1;
-  assign device_cfg_lmfc_offset = 1;
+  assign device_cfg_lmfc_offset = LMFC_OFFSET;
   assign device_cfg_sysref_oneshot = SYSREF_ONE_SHOT;
   assign device_cfg_sysref_disable = SYSREF_DISABLE;
   assign device_cfg_buffer_delay = 'h0;
