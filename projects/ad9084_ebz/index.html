@@ -767,7 +767,15 @@ kilosamples per converter (M) (A or A&amp;B link if ASYMMETRIC_A_B_MODE = 0)</p>
 <li><p>[RX/TX]_B_NUM_LINKS: number of links (B link)</p></li>
 <li><p>[RX/TX]_B_KS_PER_CHANNEL: Number of samples stored in internal buffers in
 kilosamples per converter (M) (B link)</p></li>
+<li><p>PNMON_ENABLE: when 0, removes the RX transport layer PN monitors (VCU118 only)</p></li>
 </ul>
+<p>Modes whose samples per channel per beat is not a power of two - for example
+mode 77, M=2 L=12 S=3 NP=16 at 27.5 Gbps, which carries 24 - are supported
+through a <code class="docutils literal notranslate"><span class="pre">util_axis_gearbox</span></code> in front of the pack cores. The gearbox converts
+the rate rather than the width, and the pack chain then runs on its own clock at
+the same fraction of the device clock, so the data offload and the DMA still see
+a power of two width with no padding and no bandwidth lost. Modes that are
+already a power of two build without the gearbox and the extra clock.</p>
 </section>
 <section id="clock-scheme">
 <h3>Clock scheme<a class="headerlink" href="#clock-scheme" title="Link to this heading"></a></h3>
@@ -1356,7 +1364,7 @@ for that project (ad9084_ebz/$carrier).</p>
 <p><code class="docutils literal notranslate"><span class="pre">NP</span></code> notation is equivalent with <code class="docutils literal notranslate"><span class="pre">N'</span></code></p>
 </div>
 <div><div class="collapsible docutils container">
-<input class="collapsible_input" id="c6877073f8d7d6d5b84df4695ae668754b4ba18a" name="c6877073f8d7d6d5b84df4695ae668754b4ba18a" type="checkbox"></input><label for="c6877073f8d7d6d5b84df4695ae668754b4ba18a"><p>Default values of the make parameters for AD9084-EBZ</p>
+<input class="collapsible_input" id="1875b1b310e9998a98162b131ef97a07f5d9de99" name="1875b1b310e9998a98162b131ef97a07f5d9de99" type="checkbox"></input><label for="1875b1b310e9998a98162b131ef97a07f5d9de99"><p>Default values of the make parameters for AD9084-EBZ</p>
 <div class="icon"></div></label><div class="collapsible_content docutils container">
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
@@ -1557,13 +1565,19 @@ for that project (ad9084_ebz/$carrier).</p>
 <td><p>64</p></td>
 <td colspan="2"><p>64</p></td>
 </tr>
-<tr class="row-even"><td><p>ADC_DO_MEM_TYPE</p></td>
+<tr class="row-even"><td><p>PNMON_ENABLE</p></td>
+<td><p>—</p></td>
+<td><p>1</p></td>
+<td><p>—</p></td>
+<td colspan="2"><p>—</p></td>
+</tr>
+<tr class="row-odd"><td><p>ADC_DO_MEM_TYPE</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 <td colspan="2"><p>—</p></td>
 </tr>
-<tr class="row-odd"><td><p>DAC_DO_MEM_TYPE</p></td>
+<tr class="row-even"><td><p>DAC_DO_MEM_TYPE</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 <td colspan="3"><p>— |    —</p></td>
