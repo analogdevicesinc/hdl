@@ -72,13 +72,13 @@ Block diagram
 
 The data path and clock domains are depicted in the below diagram.
 
-Default configuration (13.2 Gbps)
+Default configuration (26.4 Gbps)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. image:: ad_xband16_ebz_204c_13.2.svg
+.. image:: ad_xband16_ebz_204c_26.4.svg
    :width: 800
    :align: center
-   :alt: AD-XBAND16-EBZ JESD204C 13.2 Gbps block diagram
+   :alt: AD-XBAND16-EBZ JESD204C 26.4 Gbps block diagram
 
 The 4 Apollo RX and TX links are connected to a single transceiver block
 (ADI's util_adxcvr) having 16 RX and 16 TX lanes in total (4 lanes x 4 links).
@@ -89,7 +89,7 @@ Layer having a compatible configuration as described below.
 Similarly, the single transmit Link Layer and Transport Layer handle
 the 4 TX links.
 
-- JESD204C with lane rate 13.2 Gbps
+- JESD204C with lane rate 26.4 Gbps
 - RX: L=4, M=8, S=1, NP=16, NUM_LINKS=4
 - TX: L=4, M=8, S=1, NP=16, NUM_LINKS=4
 
@@ -102,8 +102,8 @@ the 4 TX links.
 
       /hdl/projects/ad_xband16_ebz/vcu118
       $make JESD_MODE=64B66B \
-      $     RX_LANE_RATE=13.2 \
-      $     TX_LANE_RATE=13.2 \
+      $     RX_LANE_RATE=26.4 \
+      $     TX_LANE_RATE=26.4 \
       $     RX_JESD_M=8 \
       $     RX_JESD_L=4 \
       $     RX_JESD_S=1 \
@@ -115,17 +115,17 @@ the 4 TX links.
       $     TX_JESD_NP=16 \
       $     TX_NUM_LINKS=4
 
-High-speed configuration (26.4 Gbps)
+13.2 Gbps configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. image:: ad_xband16_ebz_204c_26.4.svg
+.. image:: ad_xband16_ebz_204c_13.2.svg
    :width: 800
    :align: center
-   :alt: AD-XBAND16-EBZ JESD204C 26.4 Gbps block diagram
+   :alt: AD-XBAND16-EBZ JESD204C 13.2 Gbps block diagram
 
-This configuration doubles the lane rate to 26.4 Gbps for higher throughput:
+This configuration halves the lane rate to 13.2 Gbps:
 
-- JESD204C with lane rate 26.4 Gbps
+- JESD204C with lane rate 13.2 Gbps
 - RX: L=4, M=8, S=1, NP=16, NUM_LINKS=4
 - TX: L=4, M=8, S=1, NP=16, NUM_LINKS=4
 
@@ -137,8 +137,8 @@ This configuration doubles the lane rate to 26.4 Gbps for higher throughput:
 
       /hdl/projects/ad_xband16_ebz/vcu118
       $make JESD_MODE=64B66B \
-      $     RX_LANE_RATE=26.4 \
-      $     TX_LANE_RATE=26.4 \
+      $     RX_LANE_RATE=13.2 \
+      $     TX_LANE_RATE=13.2 \
       $     RX_JESD_M=8 \
       $     RX_JESD_L=4 \
       $     RX_JESD_S=1 \
@@ -551,8 +551,8 @@ Example of running the ``make`` command with custom parameters:
 
    $cd hdl/projects/ad_xband16_ebz/vcu118
    $make JESD_MODE=64B66B \
-   $     RX_LANE_RATE=26.4 \
-   $     TX_LANE_RATE=26.4 \
+   $     RX_LANE_RATE=13.2 \
+   $     TX_LANE_RATE=13.2 \
    $     RX_JESD_M=8 \
    $     RX_JESD_L=4 \
    $     RX_JESD_S=1 \
@@ -582,9 +582,9 @@ Example of building the SLAVE design for multi-board sync:
    +---------------------+---------+
    | JESD_MODE           | 64B66B  |
    +---------------------+---------+
-   | RX_LANE_RATE        | 13.2    |
+   | RX_LANE_RATE        | 26.4    |
    +---------------------+---------+
-   | TX_LANE_RATE        | 13.2    |
+   | TX_LANE_RATE        | 26.4    |
    +---------------------+---------+
    | RX_JESD_M           | 8       |
    +---------------------+---------+
@@ -606,9 +606,9 @@ Example of building the SLAVE design for multi-board sync:
    +---------------------+---------+
    | TX_NUM_LINKS        | 4       |
    +---------------------+---------+
-   | RX_KS_PER_CHANNEL   | 16      |
+   | RX_KS_PER_CHANNEL   | 8       |
    +---------------------+---------+
-   | TX_KS_PER_CHANNEL   | 16      |
+   | TX_KS_PER_CHANNEL   | 8       |
    +---------------------+---------+
    | DO_HAS_BYPASS       | 0       |
    +---------------------+---------+
