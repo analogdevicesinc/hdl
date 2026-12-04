@@ -15,37 +15,47 @@ make
 
 All of the RX/TX link modes can be found in the [AD9084 data sheet](https://www.analog.com/media/en/technical-documentation/user-guides/eval-ad9084-ad9088-ug-2326.pdf). We offer support for only a few of them.
 
-The overwritable parameters from the environment are:
+### Overridable parameters
 
-- JESD_MODE : Used link layer encoder mode
-  - 64B66B - 64b66b link layer defined in JESD 204C
-  - 8B10B  - 8b10b link layer defined in JESD 204B
--
-- REF_CLK_RATE : Reference clock frequency in MHz, should be Lane Rate / 66 for JESD204C or Lane Rate / 40 for JESD204B
-- HSCI_ENABLE : If set, adds and enables the HSCI core in the design
-- RX_LANE_RATE :  Lane rate of the Rx link ( Apollo to FPGA )
-- TX_LANE_RATE :  Lane rate of the Tx link ( FPGA to Apollo )
-- [RX/TX]_JESD_M : Number of converters per link
-- [RX/TX]_JESD_L : Number of lanes per link
-- [RX/TX]_JESD_S : Number of samples per converter per frame
-- [RX/TX]_JESD_NP : Number of bits per sample
-- [RX/TX]_NUM_LINKS : Number of links - only when ASYMMETRIC_A_B_MODE = 0
-- [RX/TX]_KS_PER_CHANNEL: Number of samples stored in internal buffers in kilosamples per converter (M)
-- ASYMMETRIC_A_B_MODE : When set, each Apollo side has its own JESD link
-- RX_B_LANE_RATE :  Lane rate of the Rx link ( Apollo to FPGA ) for B side
-- TX_B_LANE_RATE :  Lane rate of the Tx link ( FPGA to Apollo ) for B side
-- [RX/TX]_B_JESD_M : Number of converters per link for B side
-- [RX/TX]_B_JESD_L : Number of lanes per link for B side
-- [RX/TX]_B_JESD_S : Number of samples per converter per frame for B side
-- [RX/TX]_B_JESD_NP : Number of bits per sample for B side
-- [RX/TX]_B_KS_PER_CHANNEL: Number of samples stored in internal buffers in kilosamples per converter (M) for B side
-- AION_ENABLE : If set, adds and enables the AION core in the design; the adf4030 then sources sysref and drives the trigger pins
-- FSRC_ENABLE : When set, fractional sample rate conversion is inserted in both directions: RX deletes the samples Apollo marked invalid and compacts what is left, TX leaves holes where Apollo will not read
-- FSRC_ACCUM_WIDTH : Width of the FSRC rate accumulator, which sets the granularity of the achievable ratio
+| Key                 | Default | Values and description |
+| ------------------- | ------- | --- |
+| JESD_MODE           | 64B66B  | Link layer encoder mode: `8B10B` (JESD204B) / `64B66B` (JESD204C) |
+| REF_CLK_RATE        | 312.5   | Reference clock frequency [MHz]; lane rate / 66 for JESD204C, lane rate / 40 for JESD204B |
+| HSCI_ENABLE         | 1       | `1` adds and enables the HSCI core, `0` disabled |
+| AION_ENABLE         | 0       | `1` adds and enables the AION core (the ADF4030 then sources SYSREF and drives the trigger pins), `0` disabled |
+| RX_LANE_RATE        | 20.625  | RX link lane rate [Gbps] (Apollo to FPGA) |
+| TX_LANE_RATE        | 20.625  | TX link lane rate [Gbps] (FPGA to Apollo) |
+| RX_JESD_M           | 4       | RX number of converters per link |
+| RX_JESD_L           | 4       | RX number of lanes per link |
+| RX_JESD_S           | 1       | RX number of samples per converter per frame |
+| RX_JESD_NP          | 16      | RX number of bits per sample |
+| RX_NUM_LINKS        | 2       | RX number of links (only when ASYMMETRIC_A_B_MODE=0) |
+| TX_JESD_M           | 4       | TX number of converters per link |
+| TX_JESD_L           | 4       | TX number of lanes per link |
+| TX_JESD_S           | 1       | TX number of samples per converter per frame |
+| TX_JESD_NP          | 16      | TX number of bits per sample |
+| TX_NUM_LINKS        | 2       | TX number of links (only when ASYMMETRIC_A_B_MODE=0) |
+| RX_KS_PER_CHANNEL   | 64      | RX number of samples stored in internal buffers, in kilosamples per converter (M) |
+| TX_KS_PER_CHANNEL   | 64      | TX number of samples stored in internal buffers, in kilosamples per converter (M) |
+| ASYMMETRIC_A_B_MODE | 0       | `1` gives each Apollo side its own JESD link, `0` symmetric |
+| RX_B_LANE_RATE      | 20.625  | RX (B side) link lane rate [Gbps] (Apollo to FPGA) |
+| TX_B_LANE_RATE      | 20.625  | TX (B side) link lane rate [Gbps] (FPGA to Apollo) |
+| RX_B_JESD_M         | 4       | RX (B side) number of converters per link |
+| RX_B_JESD_L         | 4       | RX (B side) number of lanes per link |
+| RX_B_JESD_S         | 1       | RX (B side) number of samples per converter per frame |
+| RX_B_JESD_NP        | 16      | RX (B side) number of bits per sample |
+| TX_B_JESD_M         | 4       | TX (B side) number of converters per link |
+| TX_B_JESD_L         | 4       | TX (B side) number of lanes per link |
+| TX_B_JESD_S         | 1       | TX (B side) number of samples per converter per frame |
+| TX_B_JESD_NP        | 16      | TX (B side) number of bits per sample |
+| RX_B_KS_PER_CHANNEL | 64      | RX (B side) number of samples stored in internal buffers, in kilosamples per converter (M) |
+| TX_B_KS_PER_CHANNEL | 64      | TX (B side) number of samples stored in internal buffers, in kilosamples per converter (M) |
+| FSRC_ENABLE         | 0       | `1` inserts fractional sample rate conversion in both directions (RX deletes the samples Apollo marked invalid and compacts what is left, TX leaves holes where Apollo will not read), `0` disabled |
+| FSRC_ACCUM_WIDTH    | 56      | Width of the FSRC rate accumulator (sets the granularity of the achievable ratio) |
 
 ### Example configurations
 
-#### JESD204C, 20.625 Gbps lane rate (default)
+#### [DEFAULT] JESD204C, 20.625 Gbps lane rate
 
 This specific command is equivalent to running `make` only:
 

@@ -13,17 +13,15 @@ cd projects/ad9740_fmc/zed
 make
 ```
 
-The overwritable parameters from the environment are:
+### Overridable parameters
 
-- DEVICE - selects the target DAC device:
-  - AD9748 - 8-bit DAC
-  - AD9740 - 10-bit DAC
-  - AD9742 - 12-bit DAC
-  - AD9744 - 14-bit DAC (default)
+| Key | Default | Values and description |
+| --- | --- | --- |
+| DEVICE | AD9744 | Target DAC device: `AD9748` (8-bit), `AD9740` (10-bit), `AD9742` (12-bit), `AD9744` (14-bit) |
 
 ### Example configurations
 
-#### Default configuration (AD9744, 14-bit)
+#### [DEFAULT] Default configuration (AD9744, 14-bit)
 
 This specific command is equivalent to running "make" only:
 

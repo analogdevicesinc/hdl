@@ -13,23 +13,17 @@ cd hdl/projects/adrv9001_dual/zcu102
 make
 ```
 
-The overwritable parameters from the environment:
+### Overridable parameters
 
-- CMOS_LVDS_N - selects the interface type
-  - 0 = LVDS (default)
-  - 1 = CMOS
-- USE_RX_CLK_FOR_TX1 - selects the clock to drive the TX1 SSI interface
-  - 0 = TX1 dedicated clock (default)
-  - 1 = RX1 SSI clock
-  - 2 = RX2 SSI clock
-- USE_RX_CLK_FOR_TX2 - selects the clock to drive the TX2 SSI interface
-  - 0 = TX2 dedicated clock (default)
-  - 1 = RX1 SSI clock
-  - 2 = RX2 SSI clock
+| Key | Default | Values and description |
+| --- | --- | --- |
+| CMOS_LVDS_N | 0 | Interface type: `0` = LVDS, `1` = CMOS |
+| USE_RX_CLK_FOR_TX1 | 0 | Clock driving the TX1 SSI interface: `0` = TX1 dedicated clock, `1` = RX1 SSI clock, `2` = RX2 SSI clock |
+| USE_RX_CLK_FOR_TX2 | 0 | Clock driving the TX2 SSI interface: `0` = TX2 dedicated clock, `1` = RX1 SSI clock, `2` = RX2 SSI clock |
 
 ### Example configurations
 
-#### Default configuration
+#### [DEFAULT] Default configuration
 
 This specific command is equivalent to running `make` only:
 

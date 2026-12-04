@@ -11,19 +11,16 @@ cd projects/ad469x_evb/zed
 make
 ```
 
-The overwritable parameter from the environment:
+### Overridable parameters
 
-- SPI_4WIRE - Defines if CNV signal is linked to PWM or to SPI_CS
-   - 0 - CNV signal is linked to PWM
-   - 1 - CNV signal is linked to SPI_CS
-- PWM_OFFLOAD - Defines the SPI Engine offload trigger and CNV gating
-   - 0 - BUSY edge trigger, DMA+PWM+BUSY gated CNV (ad469x)
-   - 1 - BUSY edge trigger, PWM+BUSY gated CNV (ad4692 register)
-   - 2 - PWM+DMA gated trigger, no CNV gating (ad4692 manual)
+| Key | Default | Values and description |
+| --- | --- | --- |
+| SPI_4WIRE | 0 | CNV signal connection: `0` = linked to PWM, `1` = linked to SPI_CS |
+| PWM_OFFLOAD | 0 | SPI Engine offload trigger and CNV gating: `0` = BUSY edge trigger, DMA+PWM+BUSY gated CNV (ad469x), `1` = BUSY edge trigger, PWM+BUSY gated CNV (ad4692 register), `2` = PWM+DMA gated trigger, no CNV gating (ad4692 manual) |
 
 ### Example configurations
 
-#### Default configuration: ad469x, BUSY edge trigger, DMA+PWM+BUSY gated CNV
+#### [DEFAULT] Default configuration: ad469x, BUSY edge trigger, DMA+PWM+BUSY gated CNV
 
 This specific command is equivalent to running `make` only:
 

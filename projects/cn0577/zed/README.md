@@ -13,15 +13,15 @@ cd projects/cn0577/zed
 make
 ```
 
-The overwritable parameters from the environment are:
+### Overridable parameters
 
-- TWOLANES: whether to use two lanes or one lane mode;
-  - 1 - two-lane mode used (default)
-  - 0 - one-lane mode used
+| Key | Default | Values and description |
+| --- | --- | --- |
+| TWOLANES | 1 | Lane mode: `1` = two-lane, `0` = one-lane |
 
 ### Example configurations
 
-#### Two lanes, 18-bit resolution (default)
+#### [DEFAULT] Two lanes, 18-bit resolution
 
 This specific command is equivalent to running `make` only:
 

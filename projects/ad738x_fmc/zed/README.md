@@ -11,20 +11,19 @@ cd projects/ad738x_fmc/zed
 make
 ```
 
-The overwritable parameters from the environment:
-
-- ALERT_SPI_N pin can operate as a serial data output pin or alert indication output depending on its value:
-   - 0 - SDOB-SDOD
-   - 1 - ALERT
-
-- NUM_OF_SDIO - Defines the number of SDI lines used: 1, 2, 4
-
 For the ALERT functionality, the following parameter will be used in `make` command: ALERT_SPI_N.
 For the serial data output functionality, the following parameters will be used in `make` command: ALERT_SPI_N, NUM_OF_SDIO.
 
+### Overridable parameters
+
+| Key | Default | Values and description |
+| --- | --- | --- |
+| ALERT_SPI_N | 0 | ALERT_SPI_N pin function: `0` = serial data output (SDOB-SDOD), `1` = ALERT |
+| NUM_OF_SDIO | 1 | Number of SDI lines: `1`, `2`, `4` |
+
 ### Example configurations
 
-#### Default configuration
+#### [DEFAULT] Default configuration
 
 This specific command is equivalent to running `make` only:
 

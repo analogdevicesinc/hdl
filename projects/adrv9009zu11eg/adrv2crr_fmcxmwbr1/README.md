@@ -17,18 +17,24 @@ make
 
 All of the RX/TX link modes can be found in the [ADRV9009 data sheet](https://www.analog.com/media/en/technical-documentation/data-sheets/ADRV9009.pdf). We offer support for only a few of them.
 
-The overwritable parameters from the environment are:
+### Overridable parameters
 
-- ADI_PRODUCTION: interface variant
-  - 0 (default): FMCXMWBR1, used for production testing
-  - 1: XMICROWAVE, uses all the SPI lines and GPIOs
-- [RX/TX/RX_OS]_JESD_M: [RX/TX/RX_OS] number of converters per link
-- [RX/TX/RX_OS]_JESD_L: [RX/TX/RX_OS] number of lanes per link
-- [RX/TX/RX_OS]_JESD_S: [RX/TX/RX_OS] number of samples per converter per frame
+| Key | Default | Values and description |
+| --- | --- | --- |
+| ADI_PRODUCTION | 0 | Interface variant: `0` = FMCXMWBR1, used for production testing; `1` = XMICROWAVE, uses all the SPI lines and GPIOs |
+| RX_JESD_M | 8 | RX number of converters per link |
+| RX_JESD_L | 4 | RX number of lanes per link |
+| RX_JESD_S | 1 | RX number of samples per converter per frame |
+| TX_JESD_M | 8 | TX number of converters per link |
+| TX_JESD_L | 8 | TX number of lanes per link |
+| TX_JESD_S | 1 | TX number of samples per converter per frame |
+| RX_OS_JESD_M | 4 | RX_OS number of converters per link |
+| RX_OS_JESD_L | 4 | RX_OS number of lanes per link |
+| RX_OS_JESD_S | 1 | RX_OS number of samples per converter per frame |
 
 ### Example configurations
 
-#### Default configuration
+#### [DEFAULT] Default configuration
 
 This specific command is equivalent to running `make` only:
 

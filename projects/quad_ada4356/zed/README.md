@@ -1,3 +1,5 @@
+<!-- no_no_os -->
+
 # QUAD-ADA4356/ZED HDL Project
 
 - VADJ with which it was tested in hardware: 2.5V
@@ -35,9 +37,15 @@ Note that `SYNC_TRANSFER_START` is hardwired from the build parameter
 mode is cyclic — `CYCLIC` is 0 in both, so a transfer is still one buffer and an
 uninterrupted stream depends on the driver refilling buffers back to back.
 
+### Overridable parameters
+
+| Key | Default | Values and description |
+| --- | --- | --- |
+| TDD_SUPPORT | 1 | Capture gating: `1` = axi_tdd gates each DMA (triggered capture), `0` = no axi_tdd, free-running DMAs |
+
 ### Example configurations
 
-#### TDD-gated capture (default)
+#### [DEFAULT] TDD-gated capture
 
 This specific command builds the default configuration, in `TDDSUPPORT1/`:
 

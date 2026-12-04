@@ -19,30 +19,33 @@ All of the RX/TX link modes can be found in the [AD9081 data sheet](https://www.
 
 :warning: [RX/TX]_LANE_RATE, [RX/TX]_PLL_SEL, REF_CLK_RATE are used only in 64B66B mode!
 
-The overwritable parameters from the environment:
+### Overridable parameters
 
-- JESD_MODE - link layer encoder mode used;
-  - 8B10B - 8b10b link layer defined in JESD204B, uses ADI IP as Physical layer
-  - 64B66B - 64b66b link layer defined in JESD204C, uses Xilinx IP as Physical layer
-- [RX/TX]_LANE_RATE - lane rate of the [RX/TX] link (RX: MxFE to FPGA/TX: FPGA to MxFE)
-- [RX/TX]_PLL_SEL - used only in 64B66B mode:
-  - 0 - CPLL for lane rates 4-12.5 Gbps and integer sub-multiples
-  - 1 - QPLL0 for lane rates 19.6–32.75 Gbps and integer sub-multiples (e.g. 9.8–16.375;)
-  - 2 - QPLL1 for lane rates 16.0–26.0 Gbps and integer sub-multiple (e.g. 8.0–13.0;)
-  - For more details, see [JESD204 PHY v4.0 PG198](https://docs.amd.com/v/u/en-US/pg198-jesd204-phy) and [UltraScale Architecture GTY Transceivers UG578](https://docs.amd.com/v/u/en-US/ug578-ultrascale-gty-transceivers)
-- REF_CLK_RATE - frequency of the reference clock in MHz, used only in 64B66B mode
-- [RX/TX]_JESD_M - [RX/TX] number of converters per link
-- [RX/TX]_JESD_L - [RX/TX] number of lanes per link
-- [RX/TX]_JESD_S - [RX/TX] number of samples per converter per frame
-- [RX/TX]_JESD_NP - [RX/TX] number of bits per sample, only 16 is supported
-- [RX/TX]_NUM_LINKS - [RX/TX] number of links, which matches the number of MxFE devices
-- RX_KS_PER_CHANNEL: RX number of samples stored in internal buffers in kilosamples per converter (M), for each channel in a block RAM, for a contiguous capture
-- TX_KS_PER_CHANNEL: TX number of samples loaded for each channel in a block RAM for a contiguous cyclic streaming
-- DAC_TPL_XBAR_ENABLE: Enable NxN crossbar functionality at the transport layer, where N is the number of channels
+| Key                 | Default | Values and description |
+| ------------------- | ------- | --- |
+| JESD_MODE           | 64B66B  | Link layer encoder mode: `8B10B` (JESD204B, ADI IP as Physical layer) / `64B66B` (JESD204C, Xilinx IP as Physical layer) |
+| RX_LANE_RATE        | 16.5    | RX link lane rate [Gbps] (MxFE to FPGA) |
+| TX_LANE_RATE        | 16.5    | TX link lane rate [Gbps] (FPGA to MxFE) |
+| RX_PLL_SEL          | 2       | RX XCVR PLL, used only in 64B66B mode: `0` = CPLL (4–12.5 Gbps and integer sub-multiples), `1` = QPLL0 (19.6–32.75 Gbps and integer sub-multiples, e.g. 9.8–16.375), `2` = QPLL1 (16.0–26.0 Gbps and integer sub-multiples, e.g. 8.0–13.0); see [JESD204 PHY v4.0 PG198](https://docs.amd.com/v/u/en-US/pg198-jesd204-phy) and [UltraScale Architecture GTY Transceivers UG578](https://docs.amd.com/v/u/en-US/ug578-ultrascale-gty-transceivers) |
+| TX_PLL_SEL          | 2       | TX XCVR PLL, used only in 64B66B mode: `0` = CPLL (4–12.5 Gbps and integer sub-multiples), `1` = QPLL0 (19.6–32.75 Gbps and integer sub-multiples, e.g. 9.8–16.375), `2` = QPLL1 (16.0–26.0 Gbps and integer sub-multiples, e.g. 8.0–13.0); see [JESD204 PHY v4.0 PG198](https://docs.amd.com/v/u/en-US/pg198-jesd204-phy) and [UltraScale Architecture GTY Transceivers UG578](https://docs.amd.com/v/u/en-US/ug578-ultrascale-gty-transceivers) |
+| REF_CLK_RATE        | 250     | Reference clock frequency [MHz]; lane rate / 66 for JESD204C, lane rate / 40 for JESD204B |
+| RX_JESD_M           | 8       | RX number of converters per link |
+| RX_JESD_L           | 2       | RX number of lanes per link |
+| RX_JESD_S           | 1       | RX number of samples per converter per frame |
+| RX_JESD_NP          | 16      | RX number of bits per sample, only 16 is supported |
+| RX_NUM_LINKS        | 4       | RX number of links, matches the number of MxFE devices |
+| TX_JESD_M           | 16      | TX number of converters per link |
+| TX_JESD_L           | 4       | TX number of lanes per link |
+| TX_JESD_S           | 1       | TX number of samples per converter per frame |
+| TX_JESD_NP          | 16      | TX number of bits per sample, only 16 is supported |
+| TX_NUM_LINKS        | 4       | TX number of links, matches the number of MxFE devices |
+| RX_KS_PER_CHANNEL   | 32      | RX number of samples stored in internal buffers, in kilosamples per converter (M), for each channel in a block RAM, for a contiguous capture |
+| TX_KS_PER_CHANNEL   | 16      | TX number of samples loaded for each channel in a block RAM, in kilosamples per converter, for a contiguous cyclic streaming |
+| DAC_TPL_XBAR_ENABLE | 0       | `1` enables the NxN crossbar at the DAC transport layer (N = number of channels), `0` disabled |
 
 ### Example configurations
 
-#### AD9081, JESD204C subclass 1, TX mode 11, RX mode 4 (default)
+#### [DEFAULT] AD9081, JESD204C subclass 1, TX mode 11, RX mode 4
 
 This specific command is equivalent to running "make" only:
 

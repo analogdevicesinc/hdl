@@ -14,13 +14,15 @@ cd projects/cn0506/zed
 make
 ```
 
-The overwritable parameter from the environment:
+### Overridable parameters
 
-- INTF_CFG - defines the MAC to PHY interface type (MII, RGMII or RMII)
+| Key | Default | Values and description |
+| --- | --- | --- |
+| INTF_CFG | RGMII | MAC to PHY interface type: `MII`, `RGMII`, `RMII` |
 
 ### Example configurations
 
-#### RGMII mode (default)
+#### [DEFAULT] RGMII mode
 
 - RGMII mode uses a GMII-to-RGMII converter, connected to PS7's Ethernet 0(PHY 0) and Ethernet 1(PHY 1).
 
