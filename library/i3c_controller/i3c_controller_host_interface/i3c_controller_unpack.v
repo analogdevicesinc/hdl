@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2024 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2024-2026 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -90,7 +90,7 @@ module i3c_controller_unpack (
     end
   end
 
-  assign u32_ready = sm == SM_GET & (reset_n | stop);
+  assign u32_ready = sm == SM_GET && (reset_n && !stop);
   assign u8_valid = sm == SM_PUT;
   assign u8_lvl = u8_lvl_reg;
   assign u8 = u32_reg[7:0];
