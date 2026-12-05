@@ -937,9 +937,10 @@ if {$ASYMMETRIC_A_B_MODE} {
   set max_lane_map {0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23}
   set lane_map {}
 
+  set rx_lane_stride [expr min($MAX_RX_LANES_PER_LINK, $MAX_RX_LANES/$RX_NUM_LINKS)]
   for {set i 0}  {$i < $RX_NUM_LINKS} {incr i} {
     for {set j 0}  {$j < $RX_JESD_L} {incr j} {
-      set cur_lane [expr $i*$MAX_RX_LANES_PER_LINK+$j]
+      set cur_lane [expr $i*$rx_lane_stride+$j]
       lappend lane_map [lindex $max_lane_map $cur_lane]
     }
   }
@@ -981,9 +982,10 @@ if {$ASYMMETRIC_A_B_MODE} {
   set max_lane_map {0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23}
   set lane_map {}
 
+  set tx_lane_stride [expr min($MAX_TX_LANES_PER_LINK, $MAX_TX_LANES/$TX_NUM_LINKS)]
  for {set i 0}  {$i < $TX_NUM_LINKS} {incr i} {
     for {set j 0}  {$j < $TX_JESD_L} {incr j} {
-      set cur_lane [expr $i*$MAX_TX_LANES_PER_LINK+$j]
+      set cur_lane [expr $i*$tx_lane_stride+$j]
       lappend lane_map [lindex $max_lane_map $cur_lane]
     }
   }
