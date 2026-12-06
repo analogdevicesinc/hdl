@@ -720,6 +720,17 @@ proc ad_mem_hp3_interconnect {p_clk p_name} {
   if {$sys_zynq == 3} {ad_mem_hpx_interconnect "NOC" $p_clk $p_name}
 }
 
+## Limit a DMA memory-mapped data width to what ad_mem_hp*_interconnect
+#  can connect.
+#
+#  \param[width] - requested data width
+#
+proc ad_mem_dma_width {width} {
+  global sys_zynq
+  # Versal NoC NMU: 512; SmartConnect (PG247) / AXI Interconnect (PG059): 1024
+  expr {min($width, $sys_zynq == 3 ? 512 : 1024)}
+}
+
 ## Create an memory mapped interface connection to a MIG or PS7/8 IP, proc is
 #  called in the ad_mem_hp[0|1|2|3]_interconnect processes, should never be
 #  directly called in block designs.
