@@ -626,12 +626,7 @@ ad_ip_parameter axi_apollo_rx_dma CONFIG.DMA_2D_TRANSFER 0
 ad_ip_parameter axi_apollo_rx_dma CONFIG.MAX_BYTES_PER_BURST 4096
 ad_ip_parameter axi_apollo_rx_dma CONFIG.CYCLIC 0
 ad_ip_parameter axi_apollo_rx_dma CONFIG.DMA_DATA_WIDTH_SRC $adc_data_width
-if {$ADI_PHY_SEL} {
-  ad_ip_parameter axi_apollo_rx_dma CONFIG.DMA_DATA_WIDTH_DEST [expr min(1024, $adc_data_width)]
-} else {
-  # Versal limitation
-  ad_ip_parameter axi_apollo_rx_dma CONFIG.DMA_DATA_WIDTH_DEST [expr min(512, $adc_data_width)]
-}
+ad_ip_parameter axi_apollo_rx_dma CONFIG.DMA_DATA_WIDTH_DEST [ad_mem_dma_width $adc_data_width]
 
 if {$ASYMMETRIC_A_B_MODE} {
   adi_axi_jesd204_rx_create axi_apollo_rx_b_jesd $RX_B_NUM_OF_LANES $RX_NUM_LINKS $ENCODER_SEL
@@ -678,12 +673,7 @@ if {$ASYMMETRIC_A_B_MODE} {
   ad_ip_parameter axi_apollo_rx_b_dma CONFIG.MAX_BYTES_PER_BURST 4096
   ad_ip_parameter axi_apollo_rx_b_dma CONFIG.CYCLIC 0
   ad_ip_parameter axi_apollo_rx_b_dma CONFIG.DMA_DATA_WIDTH_SRC $adc_b_data_width
-  if {$ADI_PHY_SEL} {
-    ad_ip_parameter axi_apollo_rx_b_dma CONFIG.DMA_DATA_WIDTH_DEST $adc_b_data_width
-  } else {
-  # Versal limitation
-    ad_ip_parameter axi_apollo_rx_b_dma CONFIG.DMA_DATA_WIDTH_DEST [expr min(512, $adc_b_data_width)]
-  }
+  ad_ip_parameter axi_apollo_rx_b_dma CONFIG.DMA_DATA_WIDTH_DEST [ad_mem_dma_width $adc_b_data_width]
 }
 
 # dac peripherals
@@ -732,12 +722,7 @@ ad_ip_parameter axi_apollo_tx_dma CONFIG.DMA_LENGTH_WIDTH 24
 ad_ip_parameter axi_apollo_tx_dma CONFIG.DMA_2D_TRANSFER 0
 ad_ip_parameter axi_apollo_tx_dma CONFIG.CYCLIC 1
 ad_ip_parameter axi_apollo_tx_dma CONFIG.MAX_BYTES_PER_BURST 4096
-if {$ADI_PHY_SEL} {
-  ad_ip_parameter axi_apollo_tx_dma CONFIG.DMA_DATA_WIDTH_SRC [expr min(1024, $dac_data_width)]
-} else {
-  # Versal limitation
-  ad_ip_parameter axi_apollo_tx_dma CONFIG.DMA_DATA_WIDTH_SRC [expr min(512, $dac_data_width)]
-}
+ad_ip_parameter axi_apollo_tx_dma CONFIG.DMA_DATA_WIDTH_SRC [ad_mem_dma_width $dac_data_width]
 ad_ip_parameter axi_apollo_tx_dma CONFIG.DMA_DATA_WIDTH_DEST $dac_data_width
 
 if {$ASYMMETRIC_A_B_MODE} {
@@ -785,12 +770,7 @@ if {$ASYMMETRIC_A_B_MODE} {
   ad_ip_parameter axi_apollo_tx_b_dma CONFIG.DMA_2D_TRANSFER 0
   ad_ip_parameter axi_apollo_tx_b_dma CONFIG.CYCLIC 1
   ad_ip_parameter axi_apollo_tx_b_dma CONFIG.MAX_BYTES_PER_BURST 4096
-  if {$ADI_PHY_SEL} {
-    ad_ip_parameter axi_apollo_tx_b_dma CONFIG.DMA_DATA_WIDTH_SRC $dac_b_data_width
-  } else {
-    # Versal limitation
-    ad_ip_parameter axi_apollo_tx_b_dma CONFIG.DMA_DATA_WIDTH_SRC [expr min(512, $dac_b_data_width)]
-  }
+  ad_ip_parameter axi_apollo_tx_b_dma CONFIG.DMA_DATA_WIDTH_SRC [ad_mem_dma_width $dac_b_data_width]
   ad_ip_parameter axi_apollo_tx_b_dma CONFIG.DMA_DATA_WIDTH_DEST $dac_b_data_width
 }
 
