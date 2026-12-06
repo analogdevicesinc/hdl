@@ -32,7 +32,9 @@
 ## THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ###############################################################################
 
-set_property ASYNC_REG TRUE [get_cells -quiet -hier \
+# util_pack_cdc only exists with an RX gearbox or FSRC
+
+set_property -quiet ASYNC_REG TRUE [get_cells -quiet -hier \
   -filter {NAME =~ *_pack_cdc/*cdc_sync_stage*_reg* && IS_SEQUENTIAL}]
 
 set_false_path -quiet -to [get_cells -quiet -hier \
