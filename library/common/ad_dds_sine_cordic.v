@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2014-2023 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2014-2026 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -65,297 +65,128 @@ module ad_dds_sine_cordic #(
   // ((2^N)/2)/1.647...
   localparam [CORDIC_DW-1:0] X_VALUE = ((X_FSCALE/2)/(1.64676))-APROX_DW_GAIN_ERR;
 
+  function integer z_width;
+    input integer k;
+    begin
+      if (k == 0)
+        z_width = PHASE_DW - 1;
+      else if (k == 1)
+        z_width = PHASE_DW - 2;
+      else
+        z_width = PHASE_DW - k;
+    end
+  endfunction
+
+  localparam FOLD_N = 4;
+  localparam FOLD_IDX_DW = FOLD_N + 2;
+
+  function [2*CORDIC_DW-1:0] fold_xy;
+    input integer idx;
+    reg [CORDIC_DW-1:0] x;
+    reg [CORDIC_DW-1:0] y;
+    reg [CORDIC_DW-1:0] sx;
+    reg [CORDIC_DW-1:0] sy;
+    reg d;
+    integer k;
+    integer s;
+    begin
+      case ((idx >> FOLD_N) & 3)
+        1: begin
+          x = 0;
+          y = X_VALUE;
+        end
+        2: begin
+          x = 0;
+          y = -X_VALUE;
+        end
+        default: begin
+          x = X_VALUE;
+          y = 0;
+        end
+      endcase
+      for (k = 0; k < FOLD_N; k = k + 1) begin
+        d = idx[FOLD_N - 1 - k];
+        sx = x;
+        sy = y;
+        for (s = 0; s < k; s = s + 1) begin
+          sx = {sx[CORDIC_DW-1], sx[CORDIC_DW-1:1]};
+          sy = {sy[CORDIC_DW-1], sy[CORDIC_DW-1:1]};
+        end
+        x = x + ({CORDIC_DW{~d}} ^ sy) + {{(CORDIC_DW-1){1'b0}}, ~d};
+        y = y + ({CORDIC_DW{d}} ^ sx) + {{(CORDIC_DW-1){1'b0}}, d};
+      end
+      fold_xy = {x, y};
+    end
+  endfunction
+
+  // atan(2^-k)/(2*pi) * 2^32, truncated; derived by round-shift
+
+  function [PHASE_DW-1:0] atan_value;
+    input integer k;
+    reg [32:0] m;
+    begin
+      case (k)
+         0: m = 33'd536870912;
+         1: m = 33'd316933405;
+         2: m = 33'd167458907;
+         3: m = 33'd85004756;
+         4: m = 33'd42667331;
+         5: m = 33'd21354465;
+         6: m = 33'd10679838;
+         7: m = 33'd5340245;
+         8: m = 33'd2670163;
+         9: m = 33'd1335086;
+        10: m = 33'd667544;
+        11: m = 33'd333772;
+        12: m = 33'd166886;
+        13: m = 33'd83443;
+        14: m = 33'd41721;
+        15: m = 33'd20860;
+        16: m = 33'd10430;
+        17: m = 33'd5215;
+        18: m = 33'd2607;
+        19: m = 33'd1303;
+        20: m = 33'd651;
+        21: m = 33'd325;
+        22: m = 33'd162;
+        default: m = 33'd0;
+      endcase
+      m = m + (33'd1 << (31 - PHASE_DW));
+      atan_value = m >> (32 - PHASE_DW);
+    end
+  endfunction
+
   // Registers Declarations
 
-  reg  [CORDIC_DW-1:0] x0  = 'd0;
-  reg  [CORDIC_DW-1:0] y0  = 'd0;
-  reg  [ PHASE_DW-1:0] z0  = 'd0;
+  (* dont_touch = "true" *)
+  reg  [ PHASE_DW-2:0] z0  = 'd0;
+  reg  [           1:0] quadrant_d = 'd0;
+  reg  [FOLD_IDX_DW-2:0] fold_idx_d [1:FOLD_N-1];
+  (* rom_style = "distributed", romstyle = "logic" *)
+  reg  [CORDIC_DW-1:0] x_fold;
+  (* rom_style = "distributed", romstyle = "logic" *)
+  reg  [CORDIC_DW-1:0] y_fold;
 
   // Wires Declarations
 
   wire [CORDIC_DW-1:0] x_s       [0:CORDIC_DW-1];
   wire [CORDIC_DW-1:0] y_s       [0:CORDIC_DW-1];
-  wire [ PHASE_DW-1:0] z_s       [0:CORDIC_DW-1];
+  wire [ PHASE_DW-2:0] z_s       [0:CORDIC_DW-1];
   wire [ DELAY_DW-1:0] data_in_d [0:CORDIC_DW-1];
   wire [ PHASE_DW-1:0] atan_table[0:CORDIC_DW-2];
   wire [          1:0] quadrant;
 
   // arc tangent LUT
 
+  genvar i;
+
   generate
-    if (PHASE_DW == 24) begin
-      assign atan_table[ 0] = 24'd2097152; // 45.0000000000000
-      assign atan_table[ 1] = 24'd1238021; // 26.5650511770780
-      assign atan_table[ 2] = 24'd654136;  // 14.0362434679265
-      assign atan_table[ 3] = 24'd332050;  // 7.12501634890180
-      assign atan_table[ 4] = 24'd166669;  // 3.57633437499735
-      assign atan_table[ 5] = 24'd83416;   // 1.78991060824607
-      assign atan_table[ 6] = 24'd41718;   // 0.89517371021107
-      assign atan_table[ 7] = 24'd20860;   // 0.44761417086055
-      assign atan_table[ 8] = 24'd10430;   // 0.22381050036853
-      assign atan_table[ 9] = 24'd5215;    // 0.11190567706620
-      assign atan_table[10] = 24'd2608;    // 0.05595289189380
-      assign atan_table[11] = 24'd1304;    // 0.02797645261700
-      assign atan_table[12] = 24'd652;     // 0.01398822714226
-      assign atan_table[13] = 24'd326;     // 0.00699411367535
-      assign atan_table[14] = 24'd163;     // 0.00349705685070
-      assign atan_table[15] = 24'd81;      // 0.00174852842698
-      assign atan_table[16] = 24'd41;      // 0.00087426421369
-      assign atan_table[17] = 24'd20;      // 0.00043713210687
-      assign atan_table[18] = 24'd10;      // 0.00021856605343
-      assign atan_table[19] = 24'd5;       // 0.00010928302672
-      assign atan_table[20] = 24'd3;       // 0.00005464151336
-      assign atan_table[21] = 24'd1;       // 0.00002732075668
-      assign atan_table[22] = 24'd1;       // 0.00001366037834
-    end else if (PHASE_DW == 23) begin
-      assign atan_table[ 0] = 23'd1048576; // 45.0000000000000
-      assign atan_table[ 1] = 23'd619011;  // 26.5650511770780
-      assign atan_table[ 2] = 23'd327068;  // 14.0362434679265
-      assign atan_table[ 3] = 23'd166025;  // 7.12501634890180
-      assign atan_table[ 4] = 23'd83335;   // 3.57633437499735
-      assign atan_table[ 5] = 23'd41708;   // 1.78991060824607
-      assign atan_table[ 6] = 23'd20859;   // 0.89517371021107
-      assign atan_table[ 7] = 23'd10430;   // 0.44761417086055
-      assign atan_table[ 8] = 23'd5215;    // 0.22381050036853
-      assign atan_table[ 9] = 23'd2608;    // 0.11190567706620
-      assign atan_table[10] = 23'd1304;    // 0.05595289189380
-      assign atan_table[11] = 23'd652;     // 0.02797645261700
-      assign atan_table[12] = 23'd326;     // 0.01398822714226
-      assign atan_table[13] = 23'd163;     // 0.00699411367535
-      assign atan_table[14] = 23'd81;      // 0.00349705685070
-      assign atan_table[15] = 23'd41;      // 0.00174852842698
-      assign atan_table[16] = 23'd20;      // 0.00087426421369
-      assign atan_table[17] = 23'd10;      // 0.00043713210687
-      assign atan_table[18] = 23'd5;       // 0.00021856605343
-      assign atan_table[19] = 23'd3;       // 0.00010928302672
-      assign atan_table[20] = 23'd1;       // 0.00005464151336
-      assign atan_table[21] = 23'd1;       // 0.00002732075668
-    end else if (PHASE_DW == 22) begin
-      assign atan_table[ 0] = 22'd524288; // ...
-      assign atan_table[ 1] = 22'd309505;
-      assign atan_table[ 2] = 22'd163534;
-      assign atan_table[ 3] = 22'd83012;
-      assign atan_table[ 4] = 22'd41667;
-      assign atan_table[ 5] = 22'd20854;
-      assign atan_table[ 6] = 22'd10430;
-      assign atan_table[ 7] = 22'd5215;
-      assign atan_table[ 8] = 22'd2608;
-      assign atan_table[ 9] = 22'd1304;
-      assign atan_table[10] = 22'd652;
-      assign atan_table[11] = 22'd326;
-      assign atan_table[12] = 22'd163;
-      assign atan_table[13] = 22'd81;
-      assign atan_table[14] = 22'd41;
-      assign atan_table[15] = 22'd20;
-      assign atan_table[16] = 22'd10;
-      assign atan_table[17] = 22'd5;
-      assign atan_table[18] = 22'd3;
-      assign atan_table[19] = 22'd1;
-      assign atan_table[20] = 22'd1;
-    end else if (PHASE_DW == 21) begin
-      assign atan_table[ 0] = 21'd262144;
-      assign atan_table[ 1] = 21'd154753;
-      assign atan_table[ 2] = 21'd81767;
-      assign atan_table[ 3] = 21'd41506;
-      assign atan_table[ 4] = 21'd20834;
-      assign atan_table[ 5] = 21'd10427;
-      assign atan_table[ 6] = 21'd5215;
-      assign atan_table[ 7] = 21'd2608;
-      assign atan_table[ 8] = 21'd1304;
-      assign atan_table[ 9] = 21'd652;
-      assign atan_table[10] = 21'd326;
-      assign atan_table[11] = 21'd163;
-      assign atan_table[12] = 21'd81;
-      assign atan_table[13] = 21'd41;
-      assign atan_table[14] = 21'd20;
-      assign atan_table[15] = 21'd10;
-      assign atan_table[16] = 21'd5;
-      assign atan_table[17] = 21'd3;
-      assign atan_table[18] = 21'd1;
-      assign atan_table[19] = 21'd1;
-    end else if (PHASE_DW == 20) begin
-      assign atan_table[ 0] = 20'd131072;
-      assign atan_table[ 1] = 20'd77376;
-      assign atan_table[ 2] = 20'd40884;
-      assign atan_table[ 3] = 20'd20753;
-      assign atan_table[ 4] = 20'd10417;
-      assign atan_table[ 5] = 20'd5213;
-      assign atan_table[ 6] = 20'd2607;
-      assign atan_table[ 7] = 20'd1304;
-      assign atan_table[ 8] = 20'd652;
-      assign atan_table[ 9] = 20'd326;
-      assign atan_table[10] = 20'd163;
-      assign atan_table[11] = 20'd81;
-      assign atan_table[12] = 20'd41;
-      assign atan_table[13] = 20'd20;
-      assign atan_table[14] = 20'd10;
-      assign atan_table[15] = 20'd5;
-      assign atan_table[16] = 20'd3;
-      assign atan_table[17] = 20'd1;
-      assign atan_table[18] = 20'd1;
-    end else if (PHASE_DW == 19) begin
-      assign atan_table[ 0] = 19'd65536;
-      assign atan_table[ 1] = 19'd38688;
-      assign atan_table[ 2] = 19'd20442;
-      assign atan_table[ 3] = 19'd10377;
-      assign atan_table[ 4] = 19'd5208;
-      assign atan_table[ 5] = 19'd2607;
-      assign atan_table[ 6] = 19'd1304;
-      assign atan_table[ 7] = 19'd652;
-      assign atan_table[ 8] = 19'd326;
-      assign atan_table[ 9] = 19'd163;
-      assign atan_table[10] = 19'd81;
-      assign atan_table[11] = 19'd41;
-      assign atan_table[12] = 19'd20;
-      assign atan_table[13] = 19'd10;
-      assign atan_table[14] = 19'd5;
-      assign atan_table[15] = 19'd3;
-      assign atan_table[16] = 19'd1;
-      assign atan_table[17] = 19'd1;
-    end else if (PHASE_DW == 18) begin
-      assign atan_table[ 0] = 18'd32768;
-      assign atan_table[ 1] = 18'd19344;
-      assign atan_table[ 2] = 18'd10221;
-      assign atan_table[ 3] = 18'd5188;
-      assign atan_table[ 4] = 18'd2604;
-      assign atan_table[ 5] = 18'd1303;
-      assign atan_table[ 6] = 18'd652;
-      assign atan_table[ 7] = 18'd326;
-      assign atan_table[ 8] = 18'd163;
-      assign atan_table[ 9] = 18'd81;
-      assign atan_table[10] = 18'd41;
-      assign atan_table[11] = 18'd20;
-      assign atan_table[12] = 18'd10;
-      assign atan_table[13] = 18'd5;
-      assign atan_table[14] = 18'd3;
-      assign atan_table[15] = 18'd1;
-      assign atan_table[16] = 18'd1;
-    end else if (PHASE_DW == 17) begin
-      assign atan_table[ 0] = 17'd16384;
-      assign atan_table[ 1] = 17'd9672;
-      assign atan_table[ 2] = 17'd5110;
-      assign atan_table[ 3] = 17'd2594;
-      assign atan_table[ 4] = 17'd1302;
-      assign atan_table[ 5] = 17'd652;
-      assign atan_table[ 6] = 17'd326;
-      assign atan_table[ 7] = 17'd163;
-      assign atan_table[ 8] = 17'd81;
-      assign atan_table[ 9] = 17'd41;
-      assign atan_table[10] = 17'd20;
-      assign atan_table[11] = 17'd10;
-      assign atan_table[12] = 17'd5;
-      assign atan_table[13] = 17'd3;
-      assign atan_table[14] = 17'd1;
-      assign atan_table[15] = 17'd1;
-    end else if (PHASE_DW == 16) begin
-      assign atan_table[ 0] = 16'd8192;
-      assign atan_table[ 1] = 16'd4836;
-      assign atan_table[ 2] = 16'd2555;
-      assign atan_table[ 3] = 16'd1297;
-      assign atan_table[ 4] = 16'd651;
-      assign atan_table[ 5] = 16'd326;
-      assign atan_table[ 6] = 16'd163;
-      assign atan_table[ 7] = 16'd81;
-      assign atan_table[ 8] = 16'd41;
-      assign atan_table[ 9] = 16'd20;
-      assign atan_table[10] = 16'd10;
-      assign atan_table[11] = 16'd5;
-      assign atan_table[12] = 16'd3;
-      assign atan_table[13] = 16'd1;
-      assign atan_table[14] = 16'd1;
-    end else if (PHASE_DW == 15) begin
-      assign atan_table[ 0] = 15'd4096;
-      assign atan_table[ 1] = 15'd2418;
-      assign atan_table[ 2] = 15'd1278;
-      assign atan_table[ 3] = 15'd649;
-      assign atan_table[ 4] = 15'd326;
-      assign atan_table[ 5] = 15'd163;
-      assign atan_table[ 6] = 15'd81;
-      assign atan_table[ 7] = 15'd41;
-      assign atan_table[ 8] = 15'd20;
-      assign atan_table[ 9] = 15'd10;
-      assign atan_table[10] = 15'd5;
-      assign atan_table[11] = 15'd3;
-      assign atan_table[12] = 15'd1;
-      assign atan_table[13] = 15'd1;
-    end else if (PHASE_DW == 14) begin
-      assign atan_table[ 0] = 14'd2048;
-      assign atan_table[ 1] = 14'd1209;
-      assign atan_table[ 2] = 14'd639;
-      assign atan_table[ 3] = 14'd324;
-      assign atan_table[ 4] = 14'd163;
-      assign atan_table[ 5] = 14'd81;
-      assign atan_table[ 6] = 14'd41;
-      assign atan_table[ 7] = 14'd20;
-      assign atan_table[ 8] = 14'd10;
-      assign atan_table[ 9] = 14'd5;
-      assign atan_table[10] = 14'd3;
-      assign atan_table[11] = 14'd1;
-      assign atan_table[12] = 14'd1;
-    end else if (PHASE_DW == 13) begin
-      assign atan_table[ 0] = 13'd1024;
-      assign atan_table[ 1] = 13'd605;
-      assign atan_table[ 2] = 13'd319;
-      assign atan_table[ 3] = 13'd162;
-      assign atan_table[ 4] = 13'd81;
-      assign atan_table[ 5] = 13'd41;
-      assign atan_table[ 6] = 13'd20;
-      assign atan_table[ 7] = 13'd10;
-      assign atan_table[ 8] = 13'd5;
-      assign atan_table[ 9] = 13'd3;
-      assign atan_table[10] = 13'd1;
-      assign atan_table[11] = 13'd1;
-    end else if (PHASE_DW == 12) begin
-      assign atan_table[ 0] = 12'd512;
-      assign atan_table[ 1] = 12'd302;
-      assign atan_table[ 2] = 12'd160;
-      assign atan_table[ 3] = 12'd81;
-      assign atan_table[ 4] = 12'd41;
-      assign atan_table[ 5] = 12'd20;
-      assign atan_table[ 6] = 12'd10;
-      assign atan_table[ 7] = 12'd5;
-      assign atan_table[ 8] = 12'd3;
-      assign atan_table[ 9] = 12'd1;
-      assign atan_table[10] = 12'd1;
-    end else if (PHASE_DW == 11) begin
-      assign atan_table[ 0] = 11'd256;
-      assign atan_table[ 1] = 11'd151;
-      assign atan_table[ 2] = 11'd80;
-      assign atan_table[ 3] = 11'd41;
-      assign atan_table[ 4] = 11'd20;
-      assign atan_table[ 5] = 11'd10;
-      assign atan_table[ 6] = 11'd5;
-      assign atan_table[ 7] = 11'd3;
-      assign atan_table[ 8] = 11'd1;
-      assign atan_table[ 9] = 11'd1;
-    end else if (PHASE_DW == 10) begin
-      assign atan_table[ 0] = 10'd128;
-      assign atan_table[ 1] = 10'd76;
-      assign atan_table[ 2] = 10'd40;
-      assign atan_table[ 3] = 10'd20;
-      assign atan_table[ 4] = 10'd10;
-      assign atan_table[ 5] = 10'd5;
-      assign atan_table[ 6] = 10'd3;
-      assign atan_table[ 7] = 10'd1;
-      assign atan_table[ 8] = 10'd1;
-    end else if (PHASE_DW == 9) begin
-      assign atan_table[ 0] = 9'd64;
-      assign atan_table[ 1] = 9'd38;
-      assign atan_table[ 2] = 9'd20;
-      assign atan_table[ 3] = 9'd10;
-      assign atan_table[ 4] = 9'd5;
-      assign atan_table[ 5] = 9'd3;
-      assign atan_table[ 6] = 9'd1;
-      assign atan_table[ 7] = 9'd1;
-    end else if (PHASE_DW == 8) begin
-      assign atan_table[ 0] = 8'd32;
-      assign atan_table[ 1] = 8'd19;
-      assign atan_table[ 2] = 8'd10;
-      assign atan_table[ 3] = 8'd5;
-      assign atan_table[ 4] = 8'd3;
-      assign atan_table[ 5] = 8'd1;
-      assign atan_table[ 6] = 8'd1;
+  if ((PHASE_DW >= 8) && (PHASE_DW <= 24)) begin
+    for (i=0; i < PHASE_DW-1; i=i+1) begin: atan_lut
+      localparam [PHASE_DW-1:0] ATAN = atan_value(i);
+      assign atan_table[i] = ATAN;
     end
+  end
   endgenerate
 
   // pre-rotating
@@ -364,56 +195,97 @@ module ad_dds_sine_cordic #(
   assign   quadrant = angle[PHASE_DW-1:PHASE_DW-2];
 
   always @(posedge clk) begin
-    case (quadrant)
-      2'b00,
-      2'b11: begin
-         x0 <= X_VALUE;
-         y0 <= 0;
-         z0 <= angle;
-      end
-
-      2'b01: begin
-         x0 <= 0;
-         y0 <= X_VALUE;
-         z0 <= {2'b00, angle[PHASE_DW-3:0]};
-      end
-
-      2'b10: begin
-         x0 <= 0;
-         y0 <= -X_VALUE;
-         z0 <= {2'b11, angle[PHASE_DW-3:0]};
-      end
-    endcase
+    quadrant_d <= quadrant;
   end
 
-  assign x_s[0] = x0;
-  assign y_s[0] = y0;
+  always @(posedge clk) begin
+    z0 <= {angle[PHASE_DW-1], angle[PHASE_DW-3:0]};
+  end
+
   assign z_s[0] = z0;
   assign data_in_d[0] = ddata_in;
 
   // cordic pipeline
 
-  genvar i;
+  // {quadrant, dir[0], ..., dir[k-1]} is aligned with stage k
+
+  (* rom_style = "distributed", romstyle = "logic" *)
+  wire [CORDIC_DW-1:0] fold_x_table [0:(1<<FOLD_IDX_DW)-1];
+  (* rom_style = "distributed", romstyle = "logic" *)
+  wire [CORDIC_DW-1:0] fold_y_table [0:(1<<FOLD_IDX_DW)-1];
+  wire [FOLD_IDX_DW-2:0] fold_idx_s [0:FOLD_N-1];
+
+  generate
+  for (i=0; i < (1<<FOLD_IDX_DW); i=i+1) begin: fold_table
+    localparam [2*CORDIC_DW-1:0] FOLD_XY = fold_xy(i);
+    assign fold_x_table[i] = FOLD_XY[2*CORDIC_DW-1:CORDIC_DW];
+    assign fold_y_table[i] = FOLD_XY[CORDIC_DW-1:0];
+  end
+
+  assign fold_idx_s[0] = {{(FOLD_N-1){1'b0}}, quadrant_d};
+
+  for (i=1; i < FOLD_N; i=i+1) begin: fold_history
+    always @(posedge clk) begin
+      fold_idx_d[i] <= {fold_idx_s[i-1][FOLD_IDX_DW-3:0], z_s[i-1][z_width(i-1)-1]};
+    end
+    assign fold_idx_s[i] = fold_idx_d[i];
+  end
+  endgenerate
+
+  always @(posedge clk) begin
+    x_fold <= fold_x_table[{fold_idx_s[FOLD_N-1], z_s[FOLD_N-1][z_width(FOLD_N-1)-1]}];
+    y_fold <= fold_y_table[{fold_idx_s[FOLD_N-1], z_s[FOLD_N-1][z_width(FOLD_N-1)-1]}];
+  end
+
+  assign x_s[FOLD_N] = x_fold;
+  assign y_s[FOLD_N] = y_fold;
 
   generate
   for (i=0; i < PHASE_DW-1; i=i+1) begin: rotation
-      ad_dds_cordic_pipe #(
-        .P_DW (PHASE_DW),
-        .D_DW (CORDIC_DW),
-        .DELAY_DW (DELAY_DW),
-        .SHIFT(i)
-      ) pipe (
-        .clk (clk),
-        .dataa_x (x_s[i]),
-        .dataa_y (y_s[i]),
-        .dataa_z (z_s[i]),
-        .datab_z (atan_table[i]),
-        .dir (z_s[i][PHASE_DW-1]),
-        .result_x (x_s[i+1]),
-        .result_y (y_s[i+1]),
-        .result_z (z_s[i+1]),
-        .data_delay_in (data_in_d[i]),
-        .data_delay_out (data_in_d[i+1]));
+      localparam Z_I_DW = z_width(i);
+      localparam Z_O_DW = z_width(i+1);
+
+      wire [Z_O_DW-1:0] z_o;
+
+      assign z_s[i+1] = {{(PHASE_DW-1-Z_O_DW){z_o[Z_O_DW-1]}}, z_o};
+
+      if (i < FOLD_N) begin: z_only
+        ad_dds_cordic_pipe #(
+          .P_DW (Z_O_DW),
+          .D_DW (CORDIC_DW),
+          .DELAY_DW (DELAY_DW),
+          .SHIFT(i)
+        ) pipe (
+          .clk (clk),
+          .dataa_x ({CORDIC_DW{1'b0}}),
+          .dataa_y ({CORDIC_DW{1'b0}}),
+          .dataa_z (z_s[i][Z_O_DW-1:0]),
+          .datab_z (atan_table[i][Z_O_DW-1:0]),
+          .dir (z_s[i][Z_I_DW-1]),
+          .result_x (),
+          .result_y (),
+          .result_z (z_o),
+          .data_delay_in (data_in_d[i]),
+          .data_delay_out (data_in_d[i+1]));
+      end else begin: xyz
+        ad_dds_cordic_pipe #(
+          .P_DW (Z_O_DW),
+          .D_DW (CORDIC_DW),
+          .DELAY_DW (DELAY_DW),
+          .SHIFT(i)
+        ) pipe (
+          .clk (clk),
+          .dataa_x (x_s[i]),
+          .dataa_y (y_s[i]),
+          .dataa_z (z_s[i][Z_O_DW-1:0]),
+          .datab_z (atan_table[i][Z_O_DW-1:0]),
+          .dir (z_s[i][Z_I_DW-1]),
+          .result_x (x_s[i+1]),
+          .result_y (y_s[i+1]),
+          .result_z (z_o),
+          .data_delay_in (data_in_d[i]),
+          .data_delay_out (data_in_d[i+1]));
+      end
     end
   endgenerate
 
