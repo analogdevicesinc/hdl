@@ -66,16 +66,21 @@ module ad_dds #(
   input       [        PHASE_DW-1:0]  tone_2_init_offset,
   input       [        PHASE_DW-1:0]  tone_1_freq_word,
   input       [        PHASE_DW-1:0]  tone_2_freq_word,
-  output  reg [DDS_DW*CLK_RATIO-1:0]  dac_dds_data
+  output      [DDS_DW*CLK_RATIO-1:0]  dac_dds_data
 );
 
   wire [DDS_DW*CLK_RATIO-1:0] dac_dds_data_s;
 
   reg                         dac_data_sync_m = 1'd0;
 
+  (* shreg_extract = "no" *)
+  reg [DDS_DW*CLK_RATIO-1:0]  dac_dds_data_int;
+
   always @(posedge clk) begin
-    dac_dds_data <= dac_dds_data_s;
+    dac_dds_data_int <= dac_dds_data_s;
   end
+
+  assign dac_dds_data = dac_dds_data_int;
 
   genvar i;
   generate
@@ -94,6 +99,7 @@ module ad_dds #(
       reg  [PHASE_DW-1:0]  dac_dds_phase_1_m[1:CLK_RATIO];
       reg  [PHASE_DW-1:0]  dac_dds_incr_0 = 'd0;
       reg  [PHASE_DW-1:0]  dac_dds_incr_1 = 'd0;
+      (* shreg_extract = "no" *)
       reg  [CLK_RATIO :1]  sync_min_pulse_m = 'd0;
       wire                 sync_min_pulse_s;
 
