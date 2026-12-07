@@ -177,7 +177,7 @@ module jesd204_rx #(
   localparam QUARTER_NO_OF_LANES = NUM_LANES / 4;
   localparam HALF_NO_OF_LANES = NUM_LANES / 2;
 
-  reg                    buffer_release_n = 1'b1;
+  reg                    buffer_release = 1'b0;
   reg                    buffer_release_d1 = 1'b0;
 
   reg                    eof_reset = 1'b1;
@@ -247,20 +247,20 @@ module jesd204_rx #(
     .out_clk(device_clk),
     .out_event(event_unexpected_lane_state_error_device));
 
-  // Deassert the buffer_release_n signal as soon as an unexpected lane state
+  // Deassert the buffer_release signal as soon as an unexpected lane state
   // error occurred, to prevent the possibility of sending stale data from the
   // elastic buffer if the error occurred immediately after a buffer release
   // opportunity.
   always @(posedge device_clk) begin
     if ((device_reset == 1'b1) || (event_unexpected_lane_state_error_device == 1'b1)) begin
-      buffer_release_n <= 1'b1;
+      buffer_release <= 1'b0;
     end else begin
       if (buffer_release_opportunity == 1'b1) begin
-        buffer_release_n <= dev_all_buffer_ready_n;
+        buffer_release <= ~dev_all_buffer_ready_n;
       end
     end
-    buffer_release_d1 <= ~buffer_release_n;
-    eof_reset <= buffer_release_n;
+    buffer_release_d1 <= buffer_release;
+    eof_reset <= ~buffer_release;
   end
 
   // If input and output widths are symmetric keep the calculation for backwards
@@ -417,7 +417,7 @@ module jesd204_rx #(
 
           .rx_data(rx_data_s),
 
-          .buffer_release_n(buffer_release_n),
+          .buffer_release(buffer_release),
           .buffer_ready_n(buffer_ready_n[i]),
 
           .cfg_octets_per_multiframe(cfg_octets_per_multiframe),
@@ -540,7 +540,7 @@ module jesd204_rx #(
     if (LINK_MODE[1] == 1) begin : mode_64b66b
 
       wire [NUM_LANES-1:0] emb_lock;
-      wire link_buffer_release_n;
+      wire link_buffer_release;
 
       // If we have 4 or more lanes in the design, we will use the 2 lsbits of
       // all_buffer_ready_n_d for all the lanes (i.e. one bit for half of the lanes), to
@@ -553,10 +553,10 @@ module jesd204_rx #(
         .NUM_OF_BITS (1),
         .ASYNC_CLK(ASYNC_CLK)
       ) i_buffer_release_cdc (
-        .in_bits(buffer_release_n),
+        .in_bits(buffer_release),
         .out_clk(clk),
         .out_resetn(1'b1),
-        .out_bits(link_buffer_release_n));
+        .out_bits(link_buffer_release));
 
       jesd204_rx_ctrl_64b  #(
         .NUM_LANES(NUM_LANES)
@@ -570,7 +570,7 @@ module jesd204_rx #(
         .emb_lock(emb_lock),
 
         .all_emb_lock(all_emb_lock),
-        .buffer_release_n(link_buffer_release_n),
+        .buffer_release(link_buffer_release),
 
         .status_state(status_ctrl_state),
         .event_data_phase(event_data_phase),
@@ -740,7 +740,7 @@ module jesd204_rx #(
 
           .rx_data(rx_data_s),
 
-          .buffer_release_n(buffer_release_n),
+          .buffer_release(buffer_release),
           .buffer_ready_n(buffer_ready_n[i]),
           .all_buffer_ready_n(all_buffer_ready_n_d_lane),
 

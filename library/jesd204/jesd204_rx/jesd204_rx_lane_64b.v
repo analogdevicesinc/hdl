@@ -72,7 +72,7 @@ module jesd204_rx_lane_64b #(
 
   output reg                             buffer_ready_n = 'b1,
   input                                  all_buffer_ready_n,
-  input                                  buffer_release_n,
+  input                                  buffer_release,
 
   input                                  lmfc_edge,
   output                                 emb_lock,
@@ -381,7 +381,7 @@ module jesd204_rx_lane_64b #(
     .rd_data(rx_data),
 
     .ready_n(buffer_ready_n),
-    .do_release_n(buffer_release_n));
+    .do_release(buffer_release));
 
   // Measure the delay from the eoemb to the next LMFC edge.
   always @(posedge clk) begin
