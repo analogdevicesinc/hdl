@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2018-2023 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2018-2026 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -51,17 +51,18 @@ module ad_dds_cordic_pipe#(
 
   // Interface
 
-                      input                          clk,
-  (* keep = "TRUE" *) input                          dir,
-  (* keep = "TRUE" *) input             [  D_DW-1:0] dataa_x,
-  (* keep = "TRUE" *) input             [  D_DW-1:0] dataa_y,
-  (* keep = "TRUE" *) input             [  P_DW-1:0] dataa_z,
-  (* keep = "TRUE" *) input             [  P_DW-1:0] datab_z,
-  (* keep = "TRUE" *) output reg        [  D_DW-1:0] result_x,
-  (* keep = "TRUE" *) output reg        [  D_DW-1:0] result_y,
-  (* keep = "TRUE" *) output reg        [  P_DW-1:0] result_z,
-                      input             [DELAY_DW:1] data_delay_in,
-                      output            [DELAY_DW:1] data_delay_out
+  input                          clk,
+  input                          dir,
+  input             [  D_DW-1:0] dataa_x,
+  input             [  D_DW-1:0] dataa_y,
+  input             [  P_DW-1:0] dataa_z,
+  input             [  P_DW-1:0] datab_z,
+  output reg        [  D_DW-1:0] result_x,
+  output reg        [  D_DW-1:0] result_y,
+  (* dont_touch = "true" *)
+  output reg        [  P_DW-1:0] result_z,
+  input             [DELAY_DW:1] data_delay_in,
+  output            [DELAY_DW:1] data_delay_out
 );
 
   // Registers Declarations
