@@ -127,9 +127,6 @@ ad_ip_instance axi_pwm_gen axi_pwm_gen
 ad_ip_parameter axi_pwm_gen CONFIG.N_PWMS 4
 ad_ip_parameter axi_pwm_gen CONFIG.PULSE_0_WIDTH 1
 ad_ip_parameter axi_pwm_gen CONFIG.PULSE_0_PERIOD 8
-ad_ip_parameter axi_pwm_gen CONFIG.PULSE_1_WIDTH 5
-ad_ip_parameter axi_pwm_gen CONFIG.PULSE_1_PERIOD 8
-ad_ip_parameter axi_pwm_gen CONFIG.PULSE_1_OFFSET 0
 ad_ip_parameter axi_pwm_gen CONFIG.PULSE_2_PERIOD 120
 ad_ip_parameter axi_pwm_gen CONFIG.PULSE_2_WIDTH 1
 ad_ip_parameter axi_pwm_gen CONFIG.PULSE_3_PERIOD 120
@@ -181,6 +178,7 @@ ad_connect axi_clkgen/clk_0       sampling_clk_rstgen/slowest_sync_clk
 ad_connect sys_200m_clk axi_ltc2387_0/delay_clk
 
 ad_connect axi_clkgen/clk_0  axi_ltc2387_0/ref_clk
+ad_connect rx_0_cnv          axi_ltc2387_0/cnv
 ad_connect clk_gate          axi_ltc2387_0/clk_gate
 ad_connect rx_0_dco_p        axi_ltc2387_0/dco_p
 ad_connect rx_0_dco_n        axi_ltc2387_0/dco_n
@@ -192,7 +190,7 @@ ad_connect rx_0_db_p         axi_ltc2387_0/db_p
 ad_connect sys_200m_clk axi_ltc2387_1/delay_clk
 
 ad_connect axi_clkgen/clk_0  axi_ltc2387_1/ref_clk
-ad_connect clk_gate          axi_ltc2387_1/clk_gate
+ad_connect rx_1_cnv          axi_ltc2387_1/cnv
 ad_connect rx_1_dco_p        axi_ltc2387_1/dco_p
 ad_connect rx_1_dco_n        axi_ltc2387_1/dco_n
 ad_connect rx_1_da_n         axi_ltc2387_1/da_n
@@ -203,7 +201,7 @@ ad_connect rx_1_db_p         axi_ltc2387_1/db_p
 ad_connect sys_200m_clk axi_ltc2387_2/delay_clk
 
 ad_connect axi_clkgen/clk_0  axi_ltc2387_2/ref_clk
-ad_connect clk_gate          axi_ltc2387_2/clk_gate
+ad_connect rx_2_cnv          axi_ltc2387_2/cnv
 ad_connect rx_2_dco_p        axi_ltc2387_2/dco_p
 ad_connect rx_2_dco_n        axi_ltc2387_2/dco_n
 ad_connect rx_2_da_n         axi_ltc2387_2/da_n
@@ -214,7 +212,7 @@ ad_connect rx_2_db_p         axi_ltc2387_2/db_p
 ad_connect sys_200m_clk axi_ltc2387_3/delay_clk
 
 ad_connect axi_clkgen/clk_0  axi_ltc2387_3/ref_clk
-ad_connect clk_gate          axi_ltc2387_3/clk_gate
+ad_connect rx_3_cnv          axi_ltc2387_3/cnv
 ad_connect rx_3_dco_p        axi_ltc2387_3/dco_p
 ad_connect rx_3_dco_n        axi_ltc2387_3/dco_n
 ad_connect rx_3_da_n         axi_ltc2387_3/da_n
@@ -226,7 +224,6 @@ ad_connect rx_0_cnv   axi_pwm_gen/pwm_0
 ad_connect rx_1_cnv   axi_pwm_gen/pwm_0
 ad_connect rx_2_cnv   axi_pwm_gen/pwm_0
 ad_connect rx_3_cnv   axi_pwm_gen/pwm_0
-ad_connect clk_gate   axi_pwm_gen/pwm_1
 
 ad_connect axi_clkgen/clk_0   axi_pwm_gen/ext_clk
 ad_connect sys_cpu_resetn     axi_pwm_gen/s_axi_aresetn
