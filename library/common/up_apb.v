@@ -76,7 +76,6 @@ module up_apb #(
 
   // data
   assign up_wdata = up_apb_pwdata;
-  assign up_apb_prdata = up_rdata;
 
   // requests
   // one cycle request per transfer, as up_axi: the access phase lasts until
@@ -103,11 +102,31 @@ module up_apb #(
   assign up_wreq = up_apb_req_s & up_apb_pwrite;
   assign up_rreq = up_apb_req_s & ~up_apb_pwrite;
 
-  // regmap is ready if it is not in reset
-  // assign up_apb_pready = up_apb_presetn;
+  // response: the ack of the pcore, or a timeout as in up_axi, so an access
+  // to an address no register block decodes completes too (with 0xdeaddead
+  // read data) instead of holding pready low and the master forever
 
-  // option with response
+  reg   [ 4:0]                      up_apb_count = 5'd0;
 
-  assign up_apb_pready = (up_apb_pwrite ? up_wack : up_rack) & up_apb_presetn;
+  wire                              up_apb_ack_s;
+  wire                              up_apb_timeout_s;
+
+  assign up_apb_ack_s = up_apb_pwrite ? up_wack : up_rack;
+  assign up_apb_timeout_s = (up_apb_count == 5'h1f) ? 1'b1 : 1'b0;
+
+  always @(posedge up_apb_clk) begin
+    if (up_apb_presetn == 1'b0) begin
+      up_apb_count <= 5'd0;
+    end else if (up_apb_pready == 1'b1) begin
+      up_apb_count <= 5'd0;
+    end else if (up_apb_count[4] == 1'b1) begin
+      up_apb_count <= up_apb_count + 1'b1;
+    end else if (up_apb_req_s == 1'b1) begin
+      up_apb_count <= 5'h10;
+    end
+  end
+
+  assign up_apb_pready = (up_apb_ack_s | up_apb_timeout_s) & up_apb_presetn;
+  assign up_apb_prdata = (up_apb_timeout_s == 1'b1) ? {2{16'hdead}} : up_rdata;
 
 endmodule
