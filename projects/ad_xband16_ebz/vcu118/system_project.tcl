@@ -106,13 +106,19 @@ adi_project ad_xband16_ebz_vcu118 0 [list \
 adi_project_files ad_xband16_ebz_vcu118 [list \
   "system_constr.xdc"\
   "timing_constr.xdc"\
-  "placement_constr.xdc"\
   "../common/hsci_phy_top.sv"\
   "$ad_hdl_dir/library/common/ad_3w_spi.v" \
   "$ad_hdl_dir/library/common/ad_rst.v"\
   "$ad_hdl_dir/library/common/ad_iobuf.v" \
   "$ad_hdl_dir/library/xilinx/common/ad_rst_constr.xdc"\
   "$ad_hdl_dir/projects/common/vcu118/vcu118_system_constr.xdc" ]
+
+set max_lane_rate [expr {max([get_env_param RX_LANE_RATE 26.4], [get_env_param TX_LANE_RATE 26.4])}]
+if {$max_lane_rate > 24.75} {
+  adi_project_files ad_xband16_ebz_vcu118 [list \
+    "placement_constr.xdc" \
+  ]
+}
 
 set HW_REV [get_env_param HW_REV OLD_REV]
 
