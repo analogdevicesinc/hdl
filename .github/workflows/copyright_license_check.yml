@@ -1,0 +1,47 @@
+name: Copyright and license check
+
+on:
+  # Manual scan of the whole repository (or one directory): reports only,
+  # never fails the run
+  workflow_dispatch:
+    inputs:
+      scan-path:
+        description: 'Directory to scan (default: whole repository)'
+        required: false
+        default: '.'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'library/**'
+      - 'projects/**'
+      - 'scripts/**'
+      - 'Makefile'
+      - '.copyright-config.yml'
+      - '.github/licenses/**'
+
+permissions:
+  contents: read
+  pull-requests: write   # post the results as a PR comment
+
+jobs:
+  copyright_license_check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v6.0.0
+        with:
+          fetch-depth: 0
+
+      # Per-type license rules are defined in .copyright-config.yml
+      - name: Check copyright and license headers
+        uses: analogdevicesinc/shared-actions/copyright-license-check@main
+        with:
+          file-extensions: 'v,sv,vhd,tcl,ttcl,pl,xdc,sdc,mk,Makefile'
+          license-pattern: ''
+          copyright-holder: 'Analog Devices'
+          ignore-trivial-changes: 'true'
+          pr-comment: true
+          full-scan: ${{ github.event_name == 'workflow_dispatch' }}
+          fail-on-missing: ${{ github.event_name != 'workflow_dispatch' }}
+          scan-path: ${{ inputs.scan-path || '.' }}
