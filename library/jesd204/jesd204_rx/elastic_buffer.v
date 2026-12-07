@@ -64,7 +64,7 @@ module elastic_buffer #(
   output [OWIDTH-1:0] rd_data,
 
   (* direct_reset = "yes" *) input ready_n,
-  input do_release_n
+  input do_release
 );
 
   localparam ADDR_WIDTH = SIZE > 128 ? 7 :
@@ -106,7 +106,7 @@ module elastic_buffer #(
       end
     end
 
-    assign mem_rd_en = ~do_release_n & unpacker_ready;
+    assign mem_rd_en = do_release & unpacker_ready;
 
     always @(posedge device_clk) begin
       if (mem_rd_en) begin
@@ -116,7 +116,7 @@ module elastic_buffer #(
     end
 
     always @(posedge device_clk) begin
-      if (do_release_n) begin
+      if (do_release == 1'b0) begin
         rd_addr <= 'b0;
       end else if (mem_rd_en) begin
         rd_addr <= rd_addr + 1;
@@ -130,7 +130,7 @@ module elastic_buffer #(
       .O_REG(0)
     ) i_ad_upack (
       .clk(device_clk),
-      .reset(do_release_n),
+      .reset(~do_release),
       .idata(mem_rd_data),
       .ivalid(mem_rd_valid),
       .iready(unpacker_ready),
@@ -167,7 +167,7 @@ module elastic_buffer #(
     end
 
     always @(posedge device_clk) begin
-      if (do_release_n == 1'b1) begin
+      if (do_release == 1'b0) begin
         rd_addr <= 'h00;
       end else begin
         rd_addr <= rd_addr + 1'b1;
