@@ -615,6 +615,10 @@ Example of building the SLAVE design for multi-board sync:
 
 A more comprehensive build guide can be found in the :ref:`build_hdl` user guide.
 
+The values depends on the use case, for example, for lower lane rates (< 24.75
+Gbps), ``RX_KS_PER_CHANNEL`` and ``TX_KS_PER_CHANNEL`` can be set to 16 KS and
+still pass timing.
+
 Software considerations
 -------------------------------------------------------------------------------
 
