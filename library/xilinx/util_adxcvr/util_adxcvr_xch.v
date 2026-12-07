@@ -442,6 +442,99 @@ module util_adxcvr_xch #(
     .out_bits ({up_rx_bufstatus,
                 up_tx_bufstatus}));
 
+  // RX DFE adaptation hold (GTHE4, 8B/10B)
+  //
+  // Virtual DRP register at channel address 0x800. The transceivers use a
+  // 10 bit DRPADDR, so DRP address bit 11 is free: accesses to this address
+  // are decoded here and never reach the GT.
+  //
+  //   [0]    RW  auto: hold the loops selected in [15:8] while the lane receives
+  //              only K28.5 (CGS) for at least 1024 words in a row; released
+  //              on the first other character (ILAS / data)
+  //   [1]    RW  force: hold the loops selected in [15:8] unconditionally
+  //   [4]    RO  hold active
+  //   [5]    RO  K28.5 (CGS) pattern detected
+  //   [15:8] RW  loop mask: 8 UT, 9 VP, 10 KH, 11 AGC, 12 LF, 13 OS,
+  //              14 TAP2..TAP15, 15 CFOK
+  //
+  // The reset value 0 keeps the original behaviour (no hold).
+
+  localparam [11:0] DFE_HOLD_CTRL_ADDR = 12'h800;
+
+  reg     [15:0]  up_dfe_hold_ctrl = 16'd0;
+  reg             up_vreg_ready = 1'b0;
+  reg     [ 9:0]  rx_cgs_cnt = 10'd0;
+  reg             rx_cgs_det = 1'b0;
+  reg     [ 7:0]  rx_dfe_hold = 8'd0;
+
+  wire    [15:0]  up_gt_rdata_s;
+  wire            up_gt_ready_s;
+  wire            up_gt_enb_s;
+  wire            up_vreg_sel_s;
+  wire    [ 1:0]  up_dfe_hold_status_s;
+  wire    [ 9:0]  rx_dfe_hold_ctrl_s;
+  wire            rx_k28_5_s;
+  wire            rx_hold_s;
+
+  assign up_vreg_sel_s = (up_addr_int == DFE_HOLD_CTRL_ADDR) ? 1'b1 : 1'b0;
+  assign up_gt_enb_s = up_enb_int & ~up_vreg_sel_s;
+  assign up_rdata_s = (up_vreg_ready == 1'b1) ?
+    {up_dfe_hold_ctrl[15:8], 2'd0, up_dfe_hold_status_s, 2'd0, up_dfe_hold_ctrl[1:0]} :
+    up_gt_rdata_s;
+  assign up_ready_s = up_gt_ready_s | up_vreg_ready;
+
+  always @(negedge up_rstn or posedge up_clk) begin
+    if (up_rstn == 1'b0) begin
+      up_dfe_hold_ctrl <= 16'd0;
+      up_vreg_ready <= 1'b0;
+    end else begin
+      up_vreg_ready <= up_enb_int & up_vreg_sel_s;
+      if ((up_enb_int == 1'b1) && (up_vreg_sel_s == 1'b1) && (up_wr_int == 1'b1)) begin
+        up_dfe_hold_ctrl <= up_wdata_int;
+      end
+    end
+  end
+
+  sync_bits #(
+    .NUM_OF_BITS(10)
+  ) i_sync_bits_dfe_hold_in (
+    .in_bits ({up_dfe_hold_ctrl[15:8], up_dfe_hold_ctrl[1:0]}),
+    .out_resetn (1'b1),
+    .out_clk (rx_clk),
+    .out_bits (rx_dfe_hold_ctrl_s));
+
+  // all characters K28.5, no disparity or not-in-table errors
+  assign rx_k28_5_s = (LINK_MODE == 1) &&
+                      (rx_charisk == {DATA_PATH_WIDTH{1'b1}}) &&
+                      (rx_data == {DATA_PATH_WIDTH{8'hbc}}) &&
+                      (rx_disperr == {DATA_PATH_WIDTH{1'b0}}) &&
+                      (rx_notintable == {DATA_PATH_WIDTH{1'b0}});
+
+  always @(posedge rx_clk) begin
+    if (rx_k28_5_s == 1'b0) begin
+      rx_cgs_cnt <= 10'd0;
+      rx_cgs_det <= 1'b0;
+    end else if (rx_cgs_cnt == 10'h3ff) begin
+      rx_cgs_det <= 1'b1;
+    end else begin
+      rx_cgs_cnt <= rx_cgs_cnt + 1'b1;
+    end
+  end
+
+  assign rx_hold_s = rx_dfe_hold_ctrl_s[1] | (rx_dfe_hold_ctrl_s[0] & rx_cgs_det);
+
+  always @(posedge rx_clk) begin
+    rx_dfe_hold <= {8{rx_hold_s}} & rx_dfe_hold_ctrl_s[9:2];
+  end
+
+  sync_bits #(
+    .NUM_OF_BITS(2)
+  ) i_sync_bits_dfe_hold_out (
+    .in_bits ({rx_cgs_det, rx_hold_s}),
+    .out_resetn (up_rstn),
+    .out_clk (up_clk),
+    .out_bits (up_dfe_hold_status_s));
+
   // 204C specific logic
   localparam ALIGN_COMMA_ENABLE  = LINK_MODE[1] ? 10'b0000000000 : 10'b1111111111;
   localparam ALIGN_MCOMMA_DET = LINK_MODE[1] ? "FALSE" : "TRUE";
@@ -805,9 +898,9 @@ module util_adxcvr_xch #(
     .DRPADDR (up_addr_int[8:0]),
     .DRPCLK (up_clk),
     .DRPDI (up_wdata_int),
-    .DRPDO (up_rdata_s),
-    .DRPEN (up_enb_int),
-    .DRPRDY (up_ready_s),
+    .DRPDO (up_gt_rdata_s),
+    .DRPEN (up_gt_enb_s),
+    .DRPRDY (up_gt_ready_s),
     .DRPWE (up_wr_int),
     .EYESCANDATAERROR (),
     .EYESCANMODE (1'h0),
@@ -1454,9 +1547,9 @@ module util_adxcvr_xch #(
     .DRPADDR (up_addr_int[8:0]),
     .DRPCLK (up_clk),
     .DRPDI (up_wdata_int),
-    .DRPDO (up_rdata_s),
-    .DRPEN (up_enb_int),
-    .DRPRDY (up_ready_s),
+    .DRPDO (up_gt_rdata_s),
+    .DRPEN (up_gt_enb_s),
+    .DRPRDY (up_gt_ready_s),
     .DRPWE (up_wr_int),
     .EVODDPHICALDONE (1'h0),
     .EVODDPHICALSTART (1'h0),
@@ -2347,9 +2440,9 @@ module util_adxcvr_xch #(
     .DRPADDR (up_addr_int[9:0]),
     .DRPCLK (up_clk),
     .DRPDI (up_wdata_int),
-    .DRPDO (up_rdata_s),
-    .DRPEN (up_enb_int),
-    .DRPRDY (up_ready_s),
+    .DRPDO (up_gt_rdata_s),
+    .DRPEN (up_gt_enb_s),
+    .DRPRDY (up_gt_ready_s),
     .DRPRST (1'd0),
     .DRPWE (up_wr_int),
     .EYESCANDATAERROR (),
@@ -2439,49 +2532,49 @@ module util_adxcvr_xch #(
     .RXDATAEXTENDRSVD (),
     .RXDATAVALID (),
     .RXDFEAGCCTRL (2'b01),
-    .RXDFEAGCHOLD (1'd0),
+    .RXDFEAGCHOLD (rx_dfe_hold[3]),
     .RXDFEAGCOVRDEN (1'd0),
     .RXDFECFOKFCNUM (4'b1101),
     .RXDFECFOKFEN (1'd0),
     .RXDFECFOKFPULSE (1'd0),
-    .RXDFECFOKHOLD (1'd0),
+    .RXDFECFOKHOLD (rx_dfe_hold[7]),
     .RXDFECFOKOVREN (1'd0),
-    .RXDFEKHHOLD (1'd0),
+    .RXDFEKHHOLD (rx_dfe_hold[2]),
     .RXDFEKHOVRDEN (1'd0),
-    .RXDFELFHOLD (1'd0),
+    .RXDFELFHOLD (rx_dfe_hold[4]),
     .RXDFELFOVRDEN (1'd0),
     .RXDFELPMRESET (1'd0),
-    .RXDFETAP10HOLD (1'd0),
+    .RXDFETAP10HOLD (rx_dfe_hold[6]),
     .RXDFETAP10OVRDEN (1'd0),
-    .RXDFETAP11HOLD (1'd0),
+    .RXDFETAP11HOLD (rx_dfe_hold[6]),
     .RXDFETAP11OVRDEN (1'd0),
-    .RXDFETAP12HOLD (1'd0),
+    .RXDFETAP12HOLD (rx_dfe_hold[6]),
     .RXDFETAP12OVRDEN (1'd0),
-    .RXDFETAP13HOLD (1'd0),
+    .RXDFETAP13HOLD (rx_dfe_hold[6]),
     .RXDFETAP13OVRDEN (1'd0),
-    .RXDFETAP14HOLD (1'd0),
+    .RXDFETAP14HOLD (rx_dfe_hold[6]),
     .RXDFETAP14OVRDEN (1'd0),
-    .RXDFETAP15HOLD (1'd0),
+    .RXDFETAP15HOLD (rx_dfe_hold[6]),
     .RXDFETAP15OVRDEN (1'd0),
-    .RXDFETAP2HOLD (1'd0),
+    .RXDFETAP2HOLD (rx_dfe_hold[6]),
     .RXDFETAP2OVRDEN (1'd0),
-    .RXDFETAP3HOLD (1'd0),
+    .RXDFETAP3HOLD (rx_dfe_hold[6]),
     .RXDFETAP3OVRDEN (1'd0),
-    .RXDFETAP4HOLD (1'd0),
+    .RXDFETAP4HOLD (rx_dfe_hold[6]),
     .RXDFETAP4OVRDEN (1'd0),
-    .RXDFETAP5HOLD (1'd0),
+    .RXDFETAP5HOLD (rx_dfe_hold[6]),
     .RXDFETAP5OVRDEN (1'd0),
-    .RXDFETAP6HOLD (1'd0),
+    .RXDFETAP6HOLD (rx_dfe_hold[6]),
     .RXDFETAP6OVRDEN (1'd0),
-    .RXDFETAP7HOLD (1'd0),
+    .RXDFETAP7HOLD (rx_dfe_hold[6]),
     .RXDFETAP7OVRDEN (1'd0),
-    .RXDFETAP8HOLD (1'd0),
+    .RXDFETAP8HOLD (rx_dfe_hold[6]),
     .RXDFETAP8OVRDEN (1'd0),
-    .RXDFETAP9HOLD (1'd0),
+    .RXDFETAP9HOLD (rx_dfe_hold[6]),
     .RXDFETAP9OVRDEN (1'd0),
-    .RXDFEUTHOLD (1'd0),
+    .RXDFEUTHOLD (rx_dfe_hold[0]),
     .RXDFEUTOVRDEN (1'd0),
-    .RXDFEVPHOLD (1'd0),
+    .RXDFEVPHOLD (rx_dfe_hold[1]),
     .RXDFEVPOVRDEN (1'd0),
     .RXDFEXYDEN (1'd1),
     .RXDLYBYPASS (1'd1),
@@ -2513,7 +2606,7 @@ module util_adxcvr_xch #(
     .RXMONITORSEL (2'd0),
     .RXOOBRESET (1'd0),
     .RXOSCALRESET (1'd0),
-    .RXOSHOLD (1'd0),
+    .RXOSHOLD (rx_dfe_hold[5]),
     .RXOSINTDONE (),
     .RXOSINTSTARTED (),
     .RXOSINTSTROBEDONE (),
@@ -3208,7 +3301,7 @@ module util_adxcvr_xch #(
       .DRPADDR (up_addr_int[9:0]),
       .DRPCLK (up_clk),
       .DRPDI (up_wdata_int),
-      .DRPEN (up_enb_int),
+      .DRPEN (up_gt_enb_s),
       .DRPRST (1'd0),
       .DRPWE (up_wr_int),
       .EYESCANRESET (up_es_reset),
@@ -3433,8 +3526,8 @@ module util_adxcvr_xch #(
       .CPLLREFCLKLOST (),
       .DMONITOROUT (),
       .DMONITOROUTCLK (),
-      .DRPDO (up_rdata_s),
-      .DRPRDY (up_ready_s),
+      .DRPDO (up_gt_rdata_s),
+      .DRPRDY (up_gt_ready_s),
       .EYESCANDATAERROR (),
       .GTPOWERGOOD (),
       .GTREFCLKMONITOR (),

@@ -71,3 +71,12 @@ set_false_path \
   -to [get_cells -quiet -hier *cdc_sync_stage1_reg* \
     -filter {NAME =~ *i_sync_bits_bufstatus_out* && IS_SEQUENTIAL}]
     
+# sync bits i_sync_bits_dfe_hold_in
+set_false_path \
+  -to [get_cells -quiet -hier *cdc_sync_stage1_reg* \
+    -filter {NAME =~ *i_sync_bits_dfe_hold_in* && IS_SEQUENTIAL}]
+
+# sync bits i_sync_bits_dfe_hold_out
+set_false_path \
+  -to [get_cells -quiet -hier *cdc_sync_stage1_reg* \
+    -filter {NAME =~ *i_sync_bits_dfe_hold_out* && IS_SEQUENTIAL}]
