@@ -50,14 +50,16 @@ module axi_ltc2387 #(
   parameter ADC_INIT_DELAY = 22,
   parameter ADC_RES = 18, // 18-bit or 16-bit resolution
   parameter OUT_RES = 32, // 32-bit for ADC_RES=18 or 16-bit for ADC_RES=16
-  parameter TWOLANES = 1
+  parameter TWOLANES = 1,
+  parameter CNV_TO_CLK_GATE_OFFSET = 8 // ref_clk cycles from CNV to the first CLK pulse
 ) (
   input                    delay_clk,
 
   // adc interface
 
   input                    ref_clk,
-  input                    clk_gate,
+  input                    cnv,
+  output                   clk_gate,
   input                    dco_p,
   input                    dco_n,
   input                    da_p,
@@ -161,9 +163,11 @@ module axi_ltc2387 #(
     .DELAY_REFCLK_FREQUENCY (DELAY_REFCLK_FREQUENCY),
     .ADC_RES (ADC_RES),
     .IODELAY_CTRL (IODELAY_CTRL),
-    .TWOLANES (TWOLANES)
+    .TWOLANES (TWOLANES),
+    .CNV_TO_CLK_GATE_OFFSET (CNV_TO_CLK_GATE_OFFSET)
   ) i_if (
     .clk (ref_clk),
+    .cnv (cnv),
     .clk_gate (clk_gate),
     .da_p (da_p),
     .da_n (da_n),
