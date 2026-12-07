@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2014-2023 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2014-2026 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -81,7 +81,9 @@ module ad_dds_1 #(
 
     end else begin
 
-      ad_dds_sine i_dds_sine (
+      ad_dds_sine #(
+        .DELAY_DATA_WIDTH(1)
+      ) i_dds_sine (
         .clk (clk),
         .angle (angle),
         .sine (sine_s),
