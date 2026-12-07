@@ -35,7 +35,6 @@
 # env params
 
 set TWOLANES $ad_project_params(TWOLANES);  # two-lane mode (1) or one-lane mode (0); default two-lane
-set CLK_GATE_WIDTH [expr {($TWOLANES == 0) ? 9 : 5}]
 
 # ltc2387 i/o
 
@@ -61,15 +60,11 @@ ad_ip_parameter axi_ltc2387 CONFIG.ADC_INIT_DELAY 27
 # axi pwm gen
 
 ad_ip_instance axi_pwm_gen axi_pwm_gen
-ad_ip_parameter axi_pwm_gen CONFIG.N_PWMS 2
+ad_ip_parameter axi_pwm_gen CONFIG.N_PWMS 1
 # pwm0 - cnv
 ad_ip_parameter axi_pwm_gen CONFIG.PULSE_0_WIDTH 1
 # period 8 when 120MHz clock (120MHz/8=15MSPS)
 ad_ip_parameter axi_pwm_gen CONFIG.PULSE_0_PERIOD 8
-# pwm1 - clk_gate
-ad_ip_parameter axi_pwm_gen CONFIG.PULSE_1_WIDTH $CLK_GATE_WIDTH
-ad_ip_parameter axi_pwm_gen CONFIG.PULSE_1_PERIOD 8
-ad_ip_parameter axi_pwm_gen CONFIG.PULSE_1_OFFSET 0
 
 # dma
 
@@ -91,6 +86,7 @@ ad_connect ref_clk sampling_clk
 ad_connect sys_200m_clk axi_ltc2387/delay_clk
 
 ad_connect ref_clk    axi_ltc2387/ref_clk
+ad_connect cnv        axi_ltc2387/cnv
 ad_connect clk_gate   axi_ltc2387/clk_gate
 ad_connect dco_p      axi_ltc2387/dco_p
 ad_connect dco_n      axi_ltc2387/dco_n
@@ -108,7 +104,6 @@ ad_connect axi_ltc2387/adc_data   axi_ltc2387_dma/fifo_wr_din
 ad_connect axi_ltc2387/adc_dovf   axi_ltc2387_dma/fifo_wr_overflow
 
 ad_connect cnv               axi_pwm_gen/pwm_0
-ad_connect clk_gate          axi_pwm_gen/pwm_1
 ad_connect ref_clk           axi_pwm_gen/ext_clk
 ad_connect sys_cpu_resetn    axi_pwm_gen/s_axi_aresetn
 ad_connect sys_cpu_clk       axi_pwm_gen/s_axi_aclk
