@@ -41,8 +41,10 @@ module util_do_ram #(
   parameter SRC_DATA_WIDTH = 512,
   parameter DST_DATA_WIDTH = 128,
   parameter LENGTH_WIDTH = 16,
+  // Enable/disable pipeline stage between memory and output FIFO
   parameter RD_DATA_REGISTERED = 0,
   parameter RD_FIFO_ADDRESS_WIDTH = 2,
+  // Enable/disable FIFO output pipeline stage
   parameter WR_DATA_REGISTERED = 0
 ) (
   input                                    wr_request_enable,
