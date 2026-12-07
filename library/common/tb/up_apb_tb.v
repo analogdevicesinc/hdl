@@ -38,7 +38,9 @@
 // up_apb: every APB transfer gives exactly one up_wreq or up_rreq pulse with
 // the right address and data, as up_axi does, for a pcore that acks one or
 // more cycles after the request, directly and behind util_apb_pipe_stage,
-// with back-to-back transfers and idle gaps.
+// with back-to-back transfers and idle gaps; an access to an address the
+// pcore does not decode (no ack) completes with the timeout, 0xdeaddead read
+// data, and does not disturb the next transfers.
 
 module up_apb_tb;
   parameter VCD_FILE = "up_apb_tb.vcd";
@@ -57,20 +59,23 @@ module up_apb_tb;
   up_apb_tb_chain #(.USE_PIPE (1), .ACK_LATENCY (3), .SEED (4)) i_pipe_ack3 (
     .clk (clk), .reset (reset), .fail (chain_fail[3]), .done (chain_done[3]));
 
+  // the chain fail flags are sticky; a chain that is not done at the end of
+  // the simulation is stuck (a transfer without pready), a failure too
   always @(posedge clk) begin
-    failed <= failed | (|chain_fail);
+    failed <= (|chain_fail) | ~(&chain_done);
   end
 
   initial begin
     wait (&chain_done);
-    if (failed == 1'b0)
-      $display("up_apb_tb: all transfers gave one request each");
+    if ((|chain_fail) == 1'b0)
+      $display("up_apb_tb: all transfers gave one request each, timeouts ok");
   end
 
 endmodule
 
 // APB master, optional util_apb_pipe_stage, up_apb and a pcore model with a
-// registered ack (ACK_LATENCY cycles after the request, read data with it).
+// registered ack (ACK_LATENCY cycles after the request, read data with it),
+// no ack for the top quarter of the address space (not decoded).
 
 module up_apb_tb_chain #(
   parameter USE_PIPE = 0,
@@ -183,6 +188,11 @@ module up_apb_tb_chain #(
     rdata_of = {16'hca5e, 2'b00, addr};
   endfunction
 
+  function decoded;
+    input [AW-3:0] addr;
+    decoded = (addr[AW-3:AW-4] == 2'b11) ? 1'b0 : 1'b1;
+  endfunction
+
   integer         wreq_count = 0;
   integer         rreq_count = 0;
   reg   [AW-3:0]  last_waddr = 'd0;
@@ -199,10 +209,11 @@ module up_apb_tb_chain #(
       wack_d <= 'd0;
       rack_d <= 'd0;
     end else begin
-      wack_d <= {wack_d, up_wreq};
-      rack_d <= {rack_d, up_rreq};
+      wack_d <= {wack_d, up_wreq & decoded(up_waddr)};
+      rack_d <= {rack_d, up_rreq & decoded(up_raddr)};
     end
-    rdata_d[0] <= (up_rreq == 1'b1) ? rdata_of(up_raddr) : 32'd0;
+    rdata_d[0] <= ((up_rreq == 1'b1) && (decoded(up_raddr) == 1'b1)) ?
+      rdata_of(up_raddr) : 32'd0;
     for (n = 1; n < ACK_LATENCY; n = n + 1) begin
       rdata_d[n] <= rdata_d[n-1];
     end
@@ -222,6 +233,8 @@ module up_apb_tb_chain #(
 
   // master
 
+  integer         access_cycles = 0;
+
   task apb_transfer;
     input             write;
     input   [AW-1:0]  addr;
@@ -237,8 +250,12 @@ module up_apb_tb_chain #(
     @(posedge clk);
     // access phase until pready
     m_penable <= 1'b1;
+    access_cycles = 1;
     @(posedge clk);
-    while (m_pready !== 1'b1) @(posedge clk);
+    while (m_pready !== 1'b1) begin
+      access_cycles = access_cycles + 1;
+      @(posedge clk);
+    end
     rdata = m_prdata;
     m_psel <= 1'b0;
     m_penable <= 1'b0;
@@ -250,7 +267,7 @@ module up_apb_tb_chain #(
     input [255:0] what;
   begin
     if (ok !== 1'b1) begin
-      $display("up_apb_tb: pipe %0d ack %0d: %0s failed at %0t", USE_PIPE, ACK_LATENCY, what, $time);
+      $display("up_apb_tb: pipe %0d ack %0d: %0s failed at %0t (access %0d cycles)", USE_PIPE, ACK_LATENCY, what, $time, access_cycles);
       fail <= 1'b1;
     end
   end
@@ -261,6 +278,7 @@ module up_apb_tb_chain #(
   integer         seed;
   integer         wreq_expected;
   integer         rreq_expected;
+  integer         timeouts;
   reg   [AW-1:0]  addr;
   reg   [31:0]    wdata;
   reg   [31:0]    rdata;
@@ -269,6 +287,7 @@ module up_apb_tb_chain #(
     seed = SEED;
     wreq_expected = 0;
     rreq_expected = 0;
+    timeouts = 0;
     @(negedge reset);
     repeat (4) @(posedge clk);
     for (i = 0; i < NUM_TRANSFERS; i = i + 1) begin
@@ -277,6 +296,10 @@ module up_apb_tb_chain #(
 
       apb_transfer(1'b1, addr, wdata, rdata);
       wreq_expected = wreq_expected + 1;
+      if (decoded(addr[AW-1:2]) == 1'b0) begin
+        timeouts = timeouts + 1;
+        check(access_cycles == 17 + 2*USE_PIPE, "write timeout after 17 cycles");
+      end
       @(negedge clk);
       check(wreq_count == wreq_expected, "one up_wreq per write");
       check(rreq_count == rreq_expected, "no up_rreq on a write");
@@ -290,7 +313,13 @@ module up_apb_tb_chain #(
 
       apb_transfer(1'b0, addr, 32'd0, rdata);
       rreq_expected = rreq_expected + 1;
-      check(rdata == rdata_of(addr[AW-1:2]), "read data");
+      if (decoded(addr[AW-1:2]) == 1'b1) begin
+        check(rdata == rdata_of(addr[AW-1:2]), "read data");
+      end else begin
+        timeouts = timeouts + 1;
+        check(rdata == 32'hdeaddead, "read data on timeout");
+        check(access_cycles == 17 + 2*USE_PIPE, "read timeout after 17 cycles");
+      end
       @(negedge clk);
       check(rreq_count == rreq_expected, "one up_rreq per read");
       check(wreq_count == wreq_expected, "no up_wreq on a read");
@@ -302,8 +331,9 @@ module up_apb_tb_chain #(
     repeat (8) @(posedge clk);
     check(wreq_count == wreq_expected, "no late up_wreq");
     check(rreq_count == rreq_expected, "no late up_rreq");
-    $display("up_apb_tb: pipe %0d ack %0d: %0d writes, %0d reads, %0d up_wreq, %0d up_rreq",
-      USE_PIPE, ACK_LATENCY, wreq_expected, rreq_expected, wreq_count, rreq_count);
+    check(timeouts > 0, "some accesses timed out");
+    $display("up_apb_tb: pipe %0d ack %0d: %0d writes, %0d reads, %0d up_wreq, %0d up_rreq, %0d timeouts",
+      USE_PIPE, ACK_LATENCY, wreq_expected, rreq_expected, wreq_count, rreq_count, timeouts);
     done <= 1'b1;
   end
 
