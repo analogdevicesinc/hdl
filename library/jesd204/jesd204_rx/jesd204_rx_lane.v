@@ -78,7 +78,7 @@ module jesd204_rx_lane #(
   output     [TPL_DATA_PATH_WIDTH*8-1:0] rx_data,
 
   output                                 buffer_ready_n,
-  input                                  buffer_release_n,
+  input                                  buffer_release,
 
   input      [9:0]                       cfg_octets_per_multiframe,
   input      [7:0]                       cfg_octets_per_frame,
@@ -328,7 +328,7 @@ module jesd204_rx_lane #(
     .rd_data(rx_data),
 
     .ready_n(buffer_ready_ungated_n),
-    .do_release_n(buffer_release_n));
+    .do_release(buffer_release));
 
   jesd204_ilas_monitor #(
     .DATA_PATH_WIDTH(DATA_PATH_WIDTH)
