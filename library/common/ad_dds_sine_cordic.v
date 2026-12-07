@@ -161,6 +161,7 @@ module ad_dds_sine_cordic #(
   (* dont_touch = "true" *)
   reg  [ PHASE_DW-2:0] z0  = 'd0;
   reg  [           1:0] quadrant_d = 'd0;
+  (* shreg_extract = "no" *)
   reg  [FOLD_IDX_DW-2:0] fold_idx_d [1:FOLD_N-1];
   (* rom_style = "distributed", romstyle = "logic" *)
   reg  [CORDIC_DW-1:0] x_fold;
