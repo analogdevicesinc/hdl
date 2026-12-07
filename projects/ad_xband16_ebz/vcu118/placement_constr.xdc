@@ -124,7 +124,7 @@ set_property FORCE_MAX_FANOUT 6 [get_nets -of [get_pins -hierarchical -filter {N
 set_property FORCE_MAX_FANOUT 8 [get_nets -of [get_pins -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx_axi/inst/i_up_common/core_cfg_octets_per_multiframe_reg[*]*/Q}]]
 set_property FORCE_MAX_FANOUT 80 [get_nets -of [get_pins -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx_axi/inst/i_up_common/core_cfg_disable_scrambler_reg*/Q}]]
 set_property FORCE_MAX_FANOUT 16 [get_nets -of [get_pins -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx_axi/inst/i_up_common/core_cfg_header_mode_reg[*]*/Q}]]
-set_property FORCE_MAX_FANOUT 10 [get_nets -of [get_pins -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/buffer_release_n_reg*/Q}]]
+set_property FORCE_MAX_FANOUT 10 [get_nets -of [get_pins -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/buffer_release_reg*/Q}]]
 set_property FORCE_MAX_FANOUT 250 [get_nets -of [get_pins -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/mode_*.gen_lane[*].i_lane/i_elastic_buffer/mem_rd_data[*]_i*/O}]]
 set_property FORCE_MAX_FANOUT 32 [get_nets -of [get_pins -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/i_sync_lmfc/out_event_reg[*]*/Q}]]
 set_property FORCE_MAX_FANOUT 1 [get_nets -of [get_pins -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/mode_64b66b.gen_lane[*].i_lane/i_rx_header/sync_word_reg[*]*/Q}]]
