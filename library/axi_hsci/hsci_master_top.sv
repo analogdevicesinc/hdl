@@ -103,6 +103,7 @@ module hsci_master_top #(
   wire                              hsci_clear_errors;
   logic                             hsci_rstn_async;
   logic                             hsci_rst_sync;
+  logic                             hsci_rstn_sync;
 
   assign I.hsci_reset_seq_done = hsci_rst_seq_done;
   assign I.hsci_phy_pll_locked = hsci_pll_locked;
@@ -119,7 +120,7 @@ module hsci_master_top #(
   ad_rst i_hsci_rstn_reg (
     .rst_async(~hsci_rstn_async),
     .clk(hsci_pclk),
-    .rstn(),
+    .rstn(hsci_rstn_sync),
     .rst(hsci_rst_sync));
 
   pulse_sync sync_run (
@@ -134,7 +135,7 @@ module hsci_master_top #(
   hsci_mcore hsci_mcore (
     //globals
     .hsci_pclk              (hsci_pclk),
-    .hsci_rstn              (hsci_rstn_async),
+    .hsci_rstn              (hsci_rstn_sync),
     // register inputs
     .hsci_master_run        (run_s),
     .hsci_cmd_sel           (O.hsci_cmd_sel.data),
