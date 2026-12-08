@@ -96,7 +96,10 @@ create_bd_port -dir O tdd_sync_cntr
 # adrv9001
 
 ad_ip_instance axi_adrv9001 axi_adrv9001
-ad_ip_parameter axi_adrv9001 CONFIG.CMOS_LVDS_N  $ad_project_params(CMOS_LVDS_N)
+ad_ip_parameter axi_adrv9001 CONFIG.RX1_CMOS_LVDS_N $ad_project_params(CMOS_LVDS_N)
+ad_ip_parameter axi_adrv9001 CONFIG.RX2_CMOS_LVDS_N $ad_project_params(CMOS_LVDS_N)
+ad_ip_parameter axi_adrv9001 CONFIG.TX1_CMOS_LVDS_N $ad_project_params(CMOS_LVDS_N)
+ad_ip_parameter axi_adrv9001 CONFIG.TX2_CMOS_LVDS_N $ad_project_params(CMOS_LVDS_N)
 
 # dma for rx1
 

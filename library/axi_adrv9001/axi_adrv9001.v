@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2020-2025 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2020-2026 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -37,7 +37,10 @@
 
 module axi_adrv9001 #(
   parameter ID = 0,
-  parameter CMOS_LVDS_N = 0,
+  parameter RX1_CMOS_LVDS_N = 0,
+  parameter RX2_CMOS_LVDS_N = 0,
+  parameter TX1_CMOS_LVDS_N = 0,
+  parameter TX2_CMOS_LVDS_N = 0,
   parameter TDD_DISABLE = 0,
   parameter DDS_DISABLE = 0,
   parameter INDEPENDENT_1R1T_SUPPORT = 1,
@@ -213,7 +216,8 @@ module axi_adrv9001 #(
   localparam DRP_WIDTH = FPGA_TECHNOLOGY == ULTRASCALE      ? 9 :
                          FPGA_TECHNOLOGY == ULTRASCALE_PLUS ? 9 : 5;
 
-  localparam NUM_LANES = CMOS_LVDS_N ? 5 : 3;
+  localparam RX1_NUM_LANES = RX1_CMOS_LVDS_N ? 5 : 3;
+  localparam RX2_NUM_LANES = RX2_CMOS_LVDS_N ? 5 : 3;
 
   // internal signals
   wire            up_wreq_s;
@@ -279,12 +283,12 @@ module axi_adrv9001 #(
   wire            up_rstn;
   wire            up_clk;
 
-  wire    [NUM_LANES-1:0]           up_rx1_dld;
-  wire    [DRP_WIDTH*NUM_LANES-1:0] up_rx1_dwdata;
-  wire    [DRP_WIDTH*NUM_LANES-1:0] up_rx1_drdata;
-  wire    [NUM_LANES-1:0]           up_rx2_dld;
-  wire    [DRP_WIDTH*NUM_LANES-1:0] up_rx2_dwdata;
-  wire    [DRP_WIDTH*NUM_LANES-1:0] up_rx2_drdata;
+  wire    [RX1_NUM_LANES-1:0]           up_rx1_dld;
+  wire    [DRP_WIDTH*RX1_NUM_LANES-1:0] up_rx1_dwdata;
+  wire    [DRP_WIDTH*RX1_NUM_LANES-1:0] up_rx1_drdata;
+  wire    [RX2_NUM_LANES-1:0]           up_rx2_dld;
+  wire    [DRP_WIDTH*RX2_NUM_LANES-1:0] up_rx2_dwdata;
+  wire    [DRP_WIDTH*RX2_NUM_LANES-1:0] up_rx2_drdata;
   wire                              delay_rx1_rst;
   wire                              delay_rx2_rst;
   wire                              delay_rx1_locked;
@@ -331,10 +335,14 @@ module axi_adrv9001 #(
     .transfer_sync (transfer_sync));
 
   axi_adrv9001_if #(
-    .CMOS_LVDS_N (CMOS_LVDS_N),
+    .RX1_CMOS_LVDS_N (RX1_CMOS_LVDS_N),
+    .RX2_CMOS_LVDS_N (RX2_CMOS_LVDS_N),
+    .TX1_CMOS_LVDS_N (TX1_CMOS_LVDS_N),
+    .TX2_CMOS_LVDS_N (TX2_CMOS_LVDS_N),
     .FPGA_TECHNOLOGY (FPGA_TECHNOLOGY),
     .EN_RX_MCS_TO_STRB_M (EN_RX_MCS_TO_STRB_M),
-    .NUM_LANES (NUM_LANES),
+    .RX1_NUM_LANES (RX1_NUM_LANES),
+    .RX2_NUM_LANES (RX2_NUM_LANES),
     .DRP_WIDTH (DRP_WIDTH),
     .RX_USE_BUFG (RX_USE_BUFG),
     .TX_USE_BUFG (TX_USE_BUFG),
@@ -481,8 +489,12 @@ module axi_adrv9001 #(
   // common processor control
   axi_adrv9001_core #(
     .ID (ID),
-    .NUM_LANES (NUM_LANES),
-    .CMOS_LVDS_N (CMOS_LVDS_N),
+    .RX1_NUM_LANES (RX1_NUM_LANES),
+    .RX2_NUM_LANES (RX2_NUM_LANES),
+    .RX1_CMOS_LVDS_N (RX1_CMOS_LVDS_N),
+    .RX2_CMOS_LVDS_N (RX2_CMOS_LVDS_N),
+    .TX1_CMOS_LVDS_N (TX1_CMOS_LVDS_N),
+    .TX2_CMOS_LVDS_N (TX2_CMOS_LVDS_N),
     .USE_RX1_CLK_FOR_TX ({30'd0,USE_RX_CLK_FOR_TX2[0], USE_RX_CLK_FOR_TX1[0]}),
     .USE_RX2_CLK_FOR_TX ({30'd0,USE_RX_CLK_FOR_TX2[1], USE_RX_CLK_FOR_TX1[1]}),
     .USE_RX_CLK_FOR_TX1 (USE_RX_CLK_FOR_TX1),

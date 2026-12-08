@@ -36,7 +36,10 @@
 
 add_instance axi_adrv9001 axi_adrv9001
 set_instance_parameter_value axi_adrv9001 {ID} {0}
-set_instance_parameter_value axi_adrv9001 {CMOS_LVDS_N} {1}
+set_instance_parameter_value axi_adrv9001 {RX1_CMOS_LVDS_N} {1}
+set_instance_parameter_value axi_adrv9001 {RX2_CMOS_LVDS_N} {1}
+set_instance_parameter_value axi_adrv9001 {TX1_CMOS_LVDS_N} {1}
+set_instance_parameter_value axi_adrv9001 {TX2_CMOS_LVDS_N} {1}
 add_interface adrv9001_if conduit end
 set_interface_property adrv9001_if EXPORT_OF axi_adrv9001.device_if
 add_interface adrv9001_tdd_if conduit end

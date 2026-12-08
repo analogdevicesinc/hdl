@@ -103,7 +103,10 @@ set USE_RX_CLK_FOR_TX2 $ad_project_params(USE_RX_CLK_FOR_TX2)
 # adrv1
 
 ad_ip_instance axi_adrv9001 axi_adrv9001_1
-ad_ip_parameter axi_adrv9001_1 CONFIG.CMOS_LVDS_N $ad_project_params(CMOS_LVDS_N)
+ad_ip_parameter axi_adrv9001_1 CONFIG.RX1_CMOS_LVDS_N $ad_project_params(CMOS_LVDS_N)
+ad_ip_parameter axi_adrv9001_1 CONFIG.RX2_CMOS_LVDS_N $ad_project_params(CMOS_LVDS_N)
+ad_ip_parameter axi_adrv9001_1 CONFIG.TX1_CMOS_LVDS_N $ad_project_params(CMOS_LVDS_N)
+ad_ip_parameter axi_adrv9001_1 CONFIG.TX2_CMOS_LVDS_N $ad_project_params(CMOS_LVDS_N)
 ad_ip_parameter axi_adrv9001_1 CONFIG.IODELAY_ENABLE 0
 ad_ip_parameter axi_adrv9001_1 CONFIG.EXT_SYNC 1
 ad_ip_parameter axi_adrv9001_1 CONFIG.USE_RX_CLK_FOR_TX1 $USE_RX_CLK_FOR_TX1
@@ -322,7 +325,10 @@ ad_connect  GND                             axi_adrv9001_1/mcs_in
 # adrv2
 
 ad_ip_instance axi_adrv9001 axi_adrv9001_2
-ad_ip_parameter axi_adrv9001_2 CONFIG.CMOS_LVDS_N $ad_project_params(CMOS_LVDS_N)
+ad_ip_parameter axi_adrv9001_2 CONFIG.RX1_CMOS_LVDS_N $ad_project_params(CMOS_LVDS_N)
+ad_ip_parameter axi_adrv9001_2 CONFIG.RX2_CMOS_LVDS_N $ad_project_params(CMOS_LVDS_N)
+ad_ip_parameter axi_adrv9001_2 CONFIG.TX1_CMOS_LVDS_N $ad_project_params(CMOS_LVDS_N)
+ad_ip_parameter axi_adrv9001_2 CONFIG.TX2_CMOS_LVDS_N $ad_project_params(CMOS_LVDS_N)
 ad_ip_parameter axi_adrv9001_2 CONFIG.IODELAY_ENABLE 0
 ad_ip_parameter axi_adrv9001_2 CONFIG.EXT_SYNC 1
 ad_ip_parameter axi_adrv9001_2 CONFIG.USE_RX_CLK_FOR_TX1 $USE_RX_CLK_FOR_TX1

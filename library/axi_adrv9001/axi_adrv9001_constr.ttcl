@@ -37,7 +37,6 @@
 <: setFileName [ttcl_add $ComponentName "_constr"] :>
 <: setFileExtension ".xdc" :>
 <: setFileProcessingOrder late :>
-<: set cmos_lvds_n [getBooleanValue "CMOS_LVDS_N"] :>
 <: set mcs_to_rx_strobe [getBooleanValue "EN_RX_MCS_TO_STRB_M"] :>
 <: set common_2r2t_support [getBooleanValue "COMMON_2R2T_SUPPORT"] :>
 <: set disable_rx1_ssi [getBooleanValue "DISABLE_RX1_SSI"] :>
@@ -106,6 +105,67 @@ set tx2_clk [get_clocks -of_objects [get_ports -quiet {tx2_dclk_in_p_dclk_in}]]
   <: } :>
 <: } :>
 
+<: if {!$common_2r2t_support} { :>
+
+  # COMMON_2R2T_SUPPORT=0 forces RX/TX R1 mode. The RX1/TX1 cores still
+  # instantiate the common-mode B-side channels, but those channels are disabled
+  # and may be driven from independent SSI clocks in this mode.
+  set_false_path \
+    -to [get_cells -quiet -hier -filter { \
+      NAME =~ *i_core/i_rx1/core_enabled.i_rx_channel_2/*adc_*_in*_reg* && \
+      IS_SEQUENTIAL}]
+
+  set_false_path \
+    -to [get_cells -quiet -hier -filter { \
+      NAME =~ *i_core/i_rx1/core_enabled.i_rx_channel_3/*adc_*_in*_reg* && \
+      IS_SEQUENTIAL}]
+
+  # The loopback data path is also common-mode logic. In forced R1 mode it may
+  # connect unrelated TX and RX SSI clocks, so do not time it.
+  set_false_path \
+    -from [get_cells -quiet -hier -filter { \
+      NAME =~ *i_core/i_tx1/core_enabled.i_tx_channel_*/*dac_data_iq_out_reg* && \
+      IS_SEQUENTIAL}] \
+    -to [get_cells -quiet -hier -filter { \
+      NAME =~ *i_core/i_rx1/core_enabled.i_rx_channel_*/*dac_*_in*_reg* && \
+      IS_SEQUENTIAL}]
+
+  # The loopback valid is derived from dac_valid_int and the synchronized rate
+  # sync (dac_data_valid_* = dac_valid_int & ~dac_rate_sync_in_s), so those
+  # sources feeding the RX loopback input registers are not timed either.
+  set_false_path \
+    -from [get_cells -quiet -hier -filter { \
+      (NAME =~ *i_core/i_tx1/core_enabled*dac_valid_int_reg* || \
+       NAME =~ *i_core/i_tx1/core_enabled*i_rate_sync_in/cdc_sync_stage2_reg*) && \
+      IS_SEQUENTIAL}] \
+    -to [get_cells -quiet -hier -filter { \
+      NAME =~ *i_core/i_rx1/core_enabled.i_rx_channel_*/*dac_*_in*_reg* && \
+      IS_SEQUENTIAL}]
+
+  # Each TDD controller is clocked from its local SSI clock. With common 2R2T
+  # disabled these clocks are independent, so the cross-controller and RX-TX TDD
+  # interactions are not timed.
+  set_false_path \
+    -from [get_cells -quiet -hier -filter { \
+      NAME =~ *i_core/i_tdd_1/* && IS_SEQUENTIAL}] \
+    -to [get_cells -quiet -hier -filter { \
+      NAME =~ *i_core/i_tdd_2/* && IS_SEQUENTIAL}]
+
+  set_false_path \
+    -from [get_cells -quiet -hier -filter { \
+      NAME =~ *i_core/i_tdd_2/* && IS_SEQUENTIAL}] \
+    -to [get_cells -quiet -hier -filter { \
+      NAME =~ *i_core/i_tdd_1/* && IS_SEQUENTIAL}]
+
+  set_false_path \
+    -from [get_cells -quiet -hier -filter { \
+      NAME =~ *i_core/i_tdd_1/* && IS_SEQUENTIAL}] \
+    -to [get_cells -quiet -hier -filter { \
+      NAME =~ *i_core/i_tx1/core_enabled*dac_valid_int_reg* && \
+      IS_SEQUENTIAL}]
+
+<: } :>
+
 set_property ASYNC_REG TRUE \
   [get_cells -hier {*cdc_sync_stage1_reg*}] \
   [get_cells -hier {*cdc_sync_stage2_reg*}]
@@ -146,18 +206,12 @@ set_false_path \
   -from [get_pins -hierarchical * -filter {NAME=~*i_sync/transfer_busy*/C}] \
   -to [get_pins -hierarchical * -filter {NAME=~*i_core/dac_*_transfer_sync_d*/D}]
 
-# workaround
+# sync bits i_rx1_ctrl_sync
 set_false_path \
-  -from [get_pins -hierarchical * -filter {NAME=~*_common/up_*c_r1_mode_reg/C}] \
-  -to [get_pins -hierarchical * -filter {NAME=~*i_core/*_r1_mode_d_reg*/D}]
+  -to [get_cells -quiet -hier *cdc_sync_stage1_reg* \
+    -filter {NAME =~ *i_rx1_ctrl_sync* && IS_SEQUENTIAL}]
 
-# part of workaround - to be fixed
-## sync bits i_rx1_ctrl_sync
-#set_false_path \
-#  -to [get_cells -quiet -hier *cdc_sync_stage1_reg* \
-#    -filter {NAME =~ *i_rx1_ctrl_sync* && IS_SEQUENTIAL}]
-#
-## sync bits i_tx1_ctrl_sync
-#set_false_path \
-#  -to [get_cells -quiet -hier *cdc_sync_stage1_reg* \
-#    -filter {NAME =~ *i_tx1_ctrl_sync* && IS_SEQUENTIAL}]
+# sync bits i_tx1_ctrl_sync
+set_false_path \
+  -to [get_cells -quiet -hier *cdc_sync_stage1_reg* \
+    -filter {NAME =~ *i_tx1_ctrl_sync* && IS_SEQUENTIAL}]
