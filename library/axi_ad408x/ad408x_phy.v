@@ -216,11 +216,9 @@ module ad408x_phy #(
 
   generate
   if (NUM_DEPTHS == 0) begin : g_cfg_error
-    $error("ad408x_phy: no converter bit depth enabled, set at least one of ENABLE_20BIT, ENABLE_16BIT, ENABLE_14BIT");
     ad408x_phy_ERROR_no_bit_depth_enabled i_cfg_error ();
   end
   if ((ADC_DATA_WIDTH < MIN_DATA_WIDTH) || ((ADC_DATA_WIDTH & (ADC_DATA_WIDTH - 1)) != 0)) begin : g_width_error
-    $error("ad408x_phy: ADC_DATA_WIDTH must be a power of two and at least 32 with the 20 bit depth or the 14 bit depth on two lanes, else at least 16");
     ad408x_phy_ERROR_adc_data_width_not_a_power_of_two_or_below_minimum i_cfg_error ();
   end
   endgenerate

@@ -85,7 +85,6 @@ module ad_sample_edge_select #(
 
   generate
   if ((EDGE != "FALL") && (EDGE != "RISE")) begin : g_cfg_error
-    $error("ad_sample_edge_select: EDGE must be FALL or RISE");
     ad_sample_edge_select_ERROR_bad_edge i_cfg_error ();
   end
   endgenerate

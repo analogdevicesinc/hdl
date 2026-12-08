@@ -232,11 +232,9 @@ module ad_sample_compact #(
 
   generate
   if (IN_SLOTS > OUT_SLOTS) begin : g_cfg_error
-    $error("ad_sample_compact: IN_SLOTS must not exceed OUT_SLOTS");
     ad_sample_compact_ERROR_in_slots_exceed_out_slots i_cfg_error ();
   end
   if (ROT_IMPL > 2 || PIPE_STAGES < -1) begin : g_par_error
-    $error("ad_sample_compact: ROT_IMPL must be 0 to 2, PIPE_STAGES at least -1");
     ad_sample_compact_ERROR_bad_parameter i_par_error ();
   end
   endgenerate
