@@ -318,13 +318,13 @@ module jesd204_rx_lane_64b #(
                                  ALL_BUFFER_READY_DELAY;
 
   // Control when data is written to the elastic buffer
-  // Start writing to the buffer when current lane is multiblock locked, but if
-  // other lanes are not writing in the next half multiblock period stop
+  // Start writing to the buffer when current lane is extended multiblock locked, but if
+  // other lanes are not writing in the next half extended multiblock period stop
   // writing.
   // This limits the supported lane skew to half of the multiframe
 
   assign buffer_not_ready_next = sh_count == buffer_abort_beat && all_buffer_ready_n;
-  assign buffer_ready_next = eomb;
+  assign buffer_ready_next = eoemb;
 
   always @(posedge clk) begin
     buffer_not_ready_r <= {buffer_not_ready_r[1], buffer_not_ready_next};
@@ -333,10 +333,10 @@ module jesd204_rx_lane_64b #(
 
   // Register emb_lock signal for improving timing on this long combinational path.
   // Upon locking onto the input data stream, this would cause buffer_ready_n to
-  // become 0 one multiblock later.
+  // become 0 one extended multiblock later.
   // Upon losing the lock, buffer_ready_n would become 1 one clock cycle later.
-  // buffer_ready_next (i.e. eomb) should not assert in that clock cycle, since a
-  // valid end of multiblock has not been detected.
+  // buffer_ready_next (i.e. eoemb) should not assert in that clock cycle, since a
+  // valid end of extended multiblock has not been detected.
   always @(posedge clk) begin
     emb_lock_r <= emb_lock;
   end
