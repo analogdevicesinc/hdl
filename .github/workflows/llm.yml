@@ -1,0 +1,175 @@
+##############################################################################
+## Copyright (C) 2026 Analog Devices, Inc. All rights reserved.
+#
+## Manually dispatched LLM review of a PR, branch, tag or SHA.
+##############################################################################
+
+name: LLM Agent
+run-name: LLM run ${{ inputs.ref }}
+
+# workflow_dispatch only: GitHub requires write access to trigger it, and the
+# agent executes PR content on a self-hosted runner. Do not add pull_request or
+# pull_request_target triggers.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "The branch, tag, PR number, or SHA to checkout"
+        required: true
+        type: string
+      prompt:
+        description: "Prompt to use, overwrites the default"
+        required: false
+        type: string
+        default: ""
+      prompt-extra:
+        description: "Extra prompt to concatenate"
+        required: false
+        type: string
+        default: ""
+      model:
+        description: "Model size"
+        type: choice
+        options:
+        - medium
+        - small
+        - large
+
+jobs:
+  llm:
+    runs-on: ${{ vars.RUNNER != '' && fromJSON(vars.RUNNER) || 'ubuntu-latest' }}
+    permissions:
+      contents: read
+      checks: read
+      pull-requests: read
+
+    outputs:
+      pr: ${{ steps.llm.outputs.pr }}
+      comment: ${{ steps.llm.outputs.comment }}
+
+    steps:
+      - name: Prepare prompt
+        env:
+          PROMPT: ${{ inputs.prompt }}
+          PROMPT_EXTRA: ${{ inputs.prompt-extra }}
+        run: |
+          prompt_file=$(mktemp --suffix=.md)
+          echo "prompt_file=$prompt_file" >> "$GITHUB_ENV"
+
+          printf '%s\n' "$PROMPT" > "$prompt_file"
+
+          # The shared action substitutes $NAME / ${NAME} from the environment
+          # (unset ones become empty), so avoid literal '$' in this text.
+          grep -q '[^[:space:]]' "$prompt_file" || \
+          cat <<'EOF' > "$prompt_file"
+          # Review an ADI HDL change series.
+
+          Base your review on the repository conventions: ./docs/ (user guide,
+          including docs/user_guide/hdl_coding_guidelines.rst, library and
+          project docs), the existing library IPs and projects, and
+          .github/scripts/check_guideline.py. Never state things you are unsure of.
+
+          You **must** run the guideline checker on every file added or modified
+          by the series, from the repository root and before building anything
+          (it requires a tree without Vivado generated files):
+          `python3 .github/scripts/check_guideline.py -p <files>`
+          Do not pass `-e`, it edits files in place. Report every finding, and
+          see .github/scripts/README.md for what each rule means.
+
+          You **must** check the license header of every added or modified file
+          (rule D13 of the coding guidelines):
+          - each file has an ADI license header, and the copyright year covers
+            the current year in the format the checker expects
+          - the license matches the file's origin and neighbours: the dual
+            GPL2 / ADIBSD header, or the full ADIBSD or ADIJESD204 text with its
+            `Short identifier:` line; SPDX identifiers are not allowed
+          - JESD204 IP keeps the ADIJESD204 license; new files copied from an
+            existing IP keep that IP's license
+          - third-party files keep their original header and are listed in
+            `copyright_skip_list` in check_guideline.py
+
+          Vivado and its license are already set up in your shell. You may:
+          - build touched library IPs: `make -C library/<ip>`
+          - run existing testbenches for touched IPs
+          Do **not** run full project builds (`make` in projects/<proj>/<carrier>),
+          they take hours and occupy shared CI runners. Creating the block design
+          only is acceptable when needed to validate a system_bd.tcl change.
+
+          Focus on: clock domain crossings and reset handling, parameter
+          propagation (Makefile, system_project.tcl, system_bd.tcl, Verilog),
+          ad_* Tcl usage, address map / interrupt / GPIO allocation, up_axi
+          register maps and IP version bumps, and missing documentation or
+          Makefile dependency updates.
+
+          Do **not** review commits starting with "[TMP]" or "[CI]", they are
+          not part of the series but temporarily change CI/CD behaviour.
+
+          For device-specific logic, check the datasheets. Pre-converted (with
+          docling) versions are available in a git tree:
+          ```
+          # Search
+          git -C "$docling_dir" ls-tree -r --name-only @ | grep -i ad9081
+          # View
+          git -C "$docling_dir" --no-pager show @:<path>.md
+          ```
+          Do not fetch from the analog.com domain directly, due to bot
+          protection guards in place.
+          EOF
+
+          printf '%s\n' "$PROMPT_EXTRA" >> "$prompt_file"
+
+      - name: Setup docling
+        run: |
+          docling_dir="$(mktemp -dt docling.XXX)"
+          echo "docling_dir=$docling_dir" >> "$GITHUB_ENV"
+          git clone --filter=blob:none --no-checkout --branch docling \
+              https://github.com/analogdevicesinc/doctools.git "$docling_dir"
+
+      - name: Prepare tools
+        env:
+          SOURCE_AMD_XILINX: ${{ vars.SOURCE_AMD_XILINX }}
+          XILINXD_LICENSE_FILE: ${{ secrets.XILINXD_LICENSE_FILE }}
+        run: |
+          py_venv="$(mktemp -d)"
+          echo "py_venv=$py_venv" >> "$GITHUB_ENV"
+
+          python3 -m venv "$py_venv"
+          source "$py_venv/bin/activate"
+          python3 -m ensurepip --upgrade
+          pip install adi-doctools camelot-py
+
+          sh_source="$(mktemp --suffix=.sh)"
+          echo "sh_source=$sh_source" >> "$GITHUB_ENV"
+          {
+            printf 'source %q >/dev/null\n' "$SOURCE_AMD_XILINX"
+            printf 'export XILINXD_LICENSE_FILE=%q\n' "$XILINXD_LICENSE_FILE"
+          } > "$sh_source"
+
+      - uses: analogdevicesinc/shared-actions/llm@main
+        id: llm
+        with:
+          ref: ${{ inputs.ref }}
+          model: ${{ inputs.model }}
+          prompt-file: ${{ env.prompt_file }}
+          api-key: ${{ secrets.PORTKEY_API_KEY }}
+          py-venv: ${{ env.py_venv }}
+          sh-source: ${{ env.sh_source }}
+
+      - name: Clean-up
+        if: always()
+        run: |
+          rm -f "$prompt_file" "$sh_source"
+          rm -rf "$docling_dir" "$py_venv"
+
+  pr-comment:
+    runs-on: ubuntu-slim
+    needs: llm
+    if: needs.llm.outputs.pr != ''
+    permissions:
+      pull-requests: write
+
+    steps:
+      - uses: analogdevicesinc/doctools/gh-pr-comment@action
+        with:
+          pr: ${{ needs.llm.outputs.pr }}
+          body: ${{ needs.llm.outputs.comment }}
