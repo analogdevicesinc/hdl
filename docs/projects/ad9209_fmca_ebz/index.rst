@@ -136,14 +136,15 @@ CPU/Memory interconnects addresses
 The addresses are dependent on the architecture of the FPGA, having an offset
 added to the base address from HDL (see more at :ref:`architecture cpu-intercon-addr`).
 
-====================  ============
+====================  ===========
 Instance              Versal
-====================  ============
-rx_mxfe_tpl_core      0xA4A1_00000
-axi_mxfe_rx_jesd      0xA4A9_00000
-axi_mxfe_rx_dma       0xBC42_00000
-mxfe_rx_data_offload  0xBC45_00000
-====================  ============
+====================  ===========
+axi_mxfe_rx_xcvr      0xA4A6_0000
+rx_mxfe_tpl_core      0xA4A1_0000
+axi_mxfe_rx_jesd      0xA4A9_0000
+axi_mxfe_rx_dma       0xBC42_0000
+mxfe_rx_data_offload  0xBC45_0000
+====================  ===========
 
 SPI connections
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
