@@ -1233,96 +1233,44 @@ module axi_adxcvr #(
 
   // internal signals
 
+  wire            up_rstn;
+  wire            up_clk;
+
   wire    [ 7:0]  up_cm_sel;
   wire            up_cm_enb;
   wire    [11:0]  up_cm_addr;
   wire            up_cm_wr;
   wire    [15:0]  up_cm_wdata;
-  wire    [15:0]  up_cm_rdata_0_s;
-  wire            up_cm_ready_0_s;
-  wire    [15:0]  up_cm_rdata_4_s;
-  wire            up_cm_ready_4_s;
-  wire    [15:0]  up_cm_rdata_8_s;
-  wire            up_cm_ready_8_s;
-  wire    [15:0]  up_cm_rdata_12_s;
-  wire            up_cm_ready_12_s;
-  wire    [15:0]  up_cm_rdata_16_s;
-  wire            up_cm_ready_16_s;
-  wire    [15:0]  up_cm_rdata_20_s;
-  wire            up_cm_ready_20_s;
-  wire    [15:0]  up_cm_rdata_24_s;
-  wire            up_cm_ready_24_s;
-  wire    [15:0]  up_cm_rdata_28_s;
-  wire            up_cm_ready_28_s;
+  wire            up_cm_enb_quad [0:7];
+  wire    [15:0]  up_cm_rdata_quad [0:7];
+  wire            up_cm_ready_quad [0:7];
+  wire    [15:0]  up_cm_rdata_chain [0:8];
+  wire            up_cm_ready_chain [0:8];
+
   wire    [ 7:0]  up_es_sel;
   wire            up_es_enb;
   wire    [11:0]  up_es_addr;
   wire            up_es_wr;
   wire    [15:0]  up_es_wdata;
-  wire    [15:0]  up_es_rdata_0_s;
-  wire            up_es_ready_0_s;
-  wire    [15:0]  up_es_rdata_1_s;
-  wire            up_es_ready_1_s;
-  wire    [15:0]  up_es_rdata_2_s;
-  wire            up_es_ready_2_s;
-  wire    [15:0]  up_es_rdata_3_s;
-  wire            up_es_ready_3_s;
-  wire    [15:0]  up_es_rdata_4_s;
-  wire            up_es_ready_4_s;
-  wire    [15:0]  up_es_rdata_5_s;
-  wire            up_es_ready_5_s;
-  wire    [15:0]  up_es_rdata_6_s;
-  wire            up_es_ready_6_s;
-  wire    [15:0]  up_es_rdata_7_s;
-  wire            up_es_ready_7_s;
-  wire    [15:0]  up_es_rdata_8_s;
-  wire            up_es_ready_8_s;
-  wire    [15:0]  up_es_rdata_9_s;
-  wire            up_es_ready_9_s;
-  wire    [15:0]  up_es_rdata_10_s;
-  wire            up_es_ready_10_s;
-  wire    [15:0]  up_es_rdata_11_s;
-  wire            up_es_ready_11_s;
-  wire    [15:0]  up_es_rdata_12_s;
-  wire            up_es_ready_12_s;
-  wire    [15:0]  up_es_rdata_13_s;
-  wire            up_es_ready_13_s;
-  wire    [15:0]  up_es_rdata_14_s;
-  wire            up_es_ready_14_s;
-  wire    [15:0]  up_es_rdata_15_s;
-  wire            up_es_ready_15_s;
-  wire    [15:0]  up_es_rdata_16_s;
-  wire            up_es_ready_16_s;
-  wire    [15:0]  up_es_rdata_17_s;
-  wire            up_es_ready_17_s;
-  wire    [15:0]  up_es_rdata_18_s;
-  wire            up_es_ready_18_s;
-  wire    [15:0]  up_es_rdata_19_s;
-  wire            up_es_ready_19_s;
-  wire    [15:0]  up_es_rdata_20_s;
-  wire            up_es_ready_20_s;
-  wire    [15:0]  up_es_rdata_21_s;
-  wire            up_es_ready_21_s;
-  wire    [15:0]  up_es_rdata_22_s;
-  wire            up_es_ready_22_s;
-  wire    [15:0]  up_es_rdata_23_s;
-  wire            up_es_ready_23_s;
-  wire    [15:0]  up_es_rdata_24_s;
-  wire            up_es_ready_24_s;
-  wire    [15:0]  up_es_rdata_25_s;
-  wire            up_es_ready_25_s;
-  wire    [15:0]  up_es_rdata_26_s;
-  wire            up_es_ready_26_s;
-  wire    [15:0]  up_es_rdata_27_s;
-  wire            up_es_ready_27_s;
-  wire    [15:0]  up_es_rdata_28_s;
-  wire            up_es_ready_28_s;
-  wire    [15:0]  up_es_rdata_29_s;
-  wire            up_es_ready_29_s;
-  wire    [15:0]  up_es_rdata_30_s;
-  wire            up_es_ready_30_s;
-  wire    [15:0]  up_es_rdata_31_s;
-  wire            up_es_ready_31_s;
+  wire    [31:0]  up_es_reset;
+  wire            up_es_enb_lane [0:31];
+  wire    [15:0]  up_es_rdata_lane [0:31];
+  wire            up_es_ready_lane [0:31];
+  wire    [15:0]  up_es_rdata_chain [0:32];
+  wire            up_es_ready_chain [0:32];
+  wire            up_es_req;
+  wire            up_es_ack;
+  wire    [ 4:0]  up_es_pscale;
+  wire    [ 1:0]  up_es_vrange;
+  wire    [ 7:0]  up_es_vstep;
+  wire    [ 7:0]  up_es_vmax;
+  wire    [ 7:0]  up_es_vmin;
+  wire    [11:0]  up_es_hmax;
+  wire    [11:0]  up_es_hmin;
+  wire    [11:0]  up_es_hstep;
+  wire    [31:0]  up_es_saddr;
+  wire            up_es_status;
+
   wire            up_ch_rst;
   wire            up_ch_user_ready;
   wire            up_ch_lpm_dfe_n;
@@ -1336,249 +1284,28 @@ module axi_adxcvr #(
   wire    [ 3:0]  up_ch_prbssel;
   wire            up_ch_prbscntreset;
   wire            up_ch_bufstatus_rst;
-  wire            up_ch_pll_locked_0_s;
-  wire            up_ch_rst_done_0_s;
-  wire            up_ch_prbserr_0_s;
-  wire            up_ch_prbslocked_0_s;
-  wire    [ 1:0]  up_ch_bufstatus_0_s;
-  wire            up_ch_pll_locked_1_s;
-  wire            up_ch_rst_done_1_s;
-  wire            up_ch_prbserr_1_s;
-  wire            up_ch_prbslocked_1_s;
-  wire    [ 1:0]  up_ch_bufstatus_1_s;
-  wire            up_ch_pll_locked_2_s;
-  wire            up_ch_rst_done_2_s;
-  wire            up_ch_prbserr_2_s;
-  wire            up_ch_prbslocked_2_s;
-  wire    [ 1:0]  up_ch_bufstatus_2_s;
-  wire            up_ch_pll_locked_3_s;
-  wire            up_ch_rst_done_3_s;
-  wire            up_ch_prbserr_3_s;
-  wire            up_ch_prbslocked_3_s;
-  wire    [ 1:0]  up_ch_bufstatus_3_s;
-  wire            up_ch_pll_locked_4_s;
-  wire            up_ch_rst_done_4_s;
-  wire            up_ch_prbserr_4_s;
-  wire            up_ch_prbslocked_4_s;
-  wire    [ 1:0]  up_ch_bufstatus_4_s;
-  wire            up_ch_pll_locked_5_s;
-  wire            up_ch_rst_done_5_s;
-  wire            up_ch_prbserr_5_s;
-  wire            up_ch_prbslocked_5_s;
-  wire    [ 1:0]  up_ch_bufstatus_5_s;
-  wire            up_ch_pll_locked_6_s;
-  wire            up_ch_rst_done_6_s;
-  wire            up_ch_prbserr_6_s;
-  wire            up_ch_prbslocked_6_s;
-  wire    [ 1:0]  up_ch_bufstatus_6_s;
-  wire            up_ch_pll_locked_7_s;
-  wire            up_ch_rst_done_7_s;
-  wire            up_ch_prbserr_7_s;
-  wire            up_ch_prbslocked_7_s;
-  wire    [ 1:0]  up_ch_bufstatus_7_s;
-  wire            up_ch_pll_locked_8_s;
-  wire            up_ch_rst_done_8_s;
-  wire            up_ch_prbserr_8_s;
-  wire            up_ch_prbslocked_8_s;
-  wire    [ 1:0]  up_ch_bufstatus_8_s;
-  wire            up_ch_pll_locked_9_s;
-  wire            up_ch_rst_done_9_s;
-  wire            up_ch_prbserr_9_s;
-  wire            up_ch_prbslocked_9_s;
-  wire    [ 1:0]  up_ch_bufstatus_9_s;
-  wire            up_ch_pll_locked_10_s;
-  wire            up_ch_rst_done_10_s;
-  wire            up_ch_prbserr_10_s;
-  wire            up_ch_prbslocked_10_s;
-  wire    [ 1:0]  up_ch_bufstatus_10_s;
-  wire            up_ch_pll_locked_11_s;
-  wire            up_ch_rst_done_11_s;
-  wire            up_ch_prbserr_11_s;
-  wire            up_ch_prbslocked_11_s;
-  wire    [ 1:0]  up_ch_bufstatus_11_s;
-  wire            up_ch_pll_locked_12_s;
-  wire            up_ch_rst_done_12_s;
-  wire            up_ch_prbserr_12_s;
-  wire            up_ch_prbslocked_12_s;
-  wire    [ 1:0]  up_ch_bufstatus_12_s;
-  wire            up_ch_pll_locked_13_s;
-  wire            up_ch_rst_done_13_s;
-  wire            up_ch_prbserr_13_s;
-  wire            up_ch_prbslocked_13_s;
-  wire    [ 1:0]  up_ch_bufstatus_13_s;
-  wire            up_ch_pll_locked_14_s;
-  wire            up_ch_rst_done_14_s;
-  wire            up_ch_prbserr_14_s;
-  wire            up_ch_prbslocked_14_s;
-  wire    [ 1:0]  up_ch_bufstatus_14_s;
-  wire            up_ch_pll_locked_15_s;
-  wire            up_ch_rst_done_15_s;
-  wire            up_ch_prbserr_15_s;
-  wire            up_ch_prbslocked_15_s;
-  wire    [ 1:0]  up_ch_bufstatus_15_s;
-  wire            up_ch_pll_locked_16_s;
-  wire            up_ch_rst_done_16_s;
-  wire            up_ch_prbserr_16_s;
-  wire            up_ch_prbslocked_16_s;
-  wire    [ 1:0]  up_ch_bufstatus_16_s;
-  wire            up_ch_pll_locked_17_s;
-  wire            up_ch_rst_done_17_s;
-  wire            up_ch_prbserr_17_s;
-  wire            up_ch_prbslocked_17_s;
-  wire    [ 1:0]  up_ch_bufstatus_17_s;
-  wire            up_ch_pll_locked_18_s;
-  wire            up_ch_rst_done_18_s;
-  wire            up_ch_prbserr_18_s;
-  wire            up_ch_prbslocked_18_s;
-  wire    [ 1:0]  up_ch_bufstatus_18_s;
-  wire            up_ch_pll_locked_19_s;
-  wire            up_ch_rst_done_19_s;
-  wire            up_ch_prbserr_19_s;
-  wire            up_ch_prbslocked_19_s;
-  wire    [ 1:0]  up_ch_bufstatus_19_s;
-  wire            up_ch_pll_locked_20_s;
-  wire            up_ch_rst_done_20_s;
-  wire            up_ch_prbserr_20_s;
-  wire            up_ch_prbslocked_20_s;
-  wire    [ 1:0]  up_ch_bufstatus_20_s;
-  wire            up_ch_pll_locked_21_s;
-  wire            up_ch_rst_done_21_s;
-  wire            up_ch_prbserr_21_s;
-  wire            up_ch_prbslocked_21_s;
-  wire    [ 1:0]  up_ch_bufstatus_21_s;
-  wire            up_ch_pll_locked_22_s;
-  wire            up_ch_rst_done_22_s;
-  wire            up_ch_prbserr_22_s;
-  wire            up_ch_prbslocked_22_s;
-  wire    [ 1:0]  up_ch_bufstatus_22_s;
-  wire            up_ch_pll_locked_23_s;
-  wire            up_ch_rst_done_23_s;
-  wire            up_ch_prbserr_23_s;
-  wire            up_ch_prbslocked_23_s;
-  wire    [ 1:0]  up_ch_bufstatus_23_s;
-  wire            up_ch_pll_locked_24_s;
-  wire            up_ch_rst_done_24_s;
-  wire            up_ch_prbserr_24_s;
-  wire            up_ch_prbslocked_24_s;
-  wire    [ 1:0]  up_ch_bufstatus_24_s;
-  wire            up_ch_pll_locked_25_s;
-  wire            up_ch_rst_done_25_s;
-  wire            up_ch_prbserr_25_s;
-  wire            up_ch_prbslocked_25_s;
-  wire    [ 1:0]  up_ch_bufstatus_25_s;
-  wire            up_ch_pll_locked_26_s;
-  wire            up_ch_rst_done_26_s;
-  wire            up_ch_prbserr_26_s;
-  wire            up_ch_prbslocked_26_s;
-  wire    [ 1:0]  up_ch_bufstatus_26_s;
-  wire            up_ch_pll_locked_27_s;
-  wire            up_ch_rst_done_27_s;
-  wire            up_ch_prbserr_27_s;
-  wire            up_ch_prbslocked_27_s;
-  wire    [ 1:0]  up_ch_bufstatus_27_s;
-  wire            up_ch_pll_locked_28_s;
-  wire            up_ch_rst_done_28_s;
-  wire            up_ch_prbserr_28_s;
-  wire            up_ch_prbslocked_28_s;
-  wire    [ 1:0]  up_ch_bufstatus_28_s;
-  wire            up_ch_pll_locked_29_s;
-  wire            up_ch_rst_done_29_s;
-  wire            up_ch_prbserr_29_s;
-  wire            up_ch_prbslocked_29_s;
-  wire    [ 1:0]  up_ch_bufstatus_29_s;
-  wire            up_ch_pll_locked_30_s;
-  wire            up_ch_rst_done_30_s;
-  wire            up_ch_prbserr_30_s;
-  wire            up_ch_prbslocked_30_s;
-  wire    [ 1:0]  up_ch_bufstatus_30_s;
-  wire            up_ch_pll_locked_31_s;
-  wire            up_ch_rst_done_31_s;
-  wire            up_ch_prbserr_31_s;
-  wire            up_ch_prbslocked_31_s;
-  wire    [ 1:0]  up_ch_bufstatus_31_s;
+  wire            up_ch_pll_locked_lane [0:31];
+  wire            up_ch_rst_done_lane [0:31];
+  wire            up_ch_prbserr_lane [0:31];
+  wire            up_ch_prbslocked_lane [0:31];
+  wire    [ 1:0]  up_ch_bufstatus_lane [0:31];
+  wire            up_ch_pll_locked_chain [0:32];
+  wire            up_ch_rst_done_chain [0:32];
+  wire            up_ch_prbserr_chain [0:32];
+  wire            up_ch_prbslocked_chain [0:32];
+  wire    [ 1:0]  up_ch_bufstatus_chain [0:32];
+
   wire    [ 7:0]  up_ch_sel;
   wire            up_ch_enb;
   wire    [11:0]  up_ch_addr;
   wire            up_ch_wr;
   wire    [15:0]  up_ch_wdata;
-  wire    [15:0]  up_ch_rdata_0_s;
-  wire            up_ch_ready_0_s;
-  wire    [15:0]  up_ch_rdata_1_s;
-  wire            up_ch_ready_1_s;
-  wire    [15:0]  up_ch_rdata_2_s;
-  wire            up_ch_ready_2_s;
-  wire    [15:0]  up_ch_rdata_3_s;
-  wire            up_ch_ready_3_s;
-  wire    [15:0]  up_ch_rdata_4_s;
-  wire            up_ch_ready_4_s;
-  wire    [15:0]  up_ch_rdata_5_s;
-  wire            up_ch_ready_5_s;
-  wire    [15:0]  up_ch_rdata_6_s;
-  wire            up_ch_ready_6_s;
-  wire    [15:0]  up_ch_rdata_7_s;
-  wire            up_ch_ready_7_s;
-  wire    [15:0]  up_ch_rdata_8_s;
-  wire            up_ch_ready_8_s;
-  wire    [15:0]  up_ch_rdata_9_s;
-  wire            up_ch_ready_9_s;
-  wire    [15:0]  up_ch_rdata_10_s;
-  wire            up_ch_ready_10_s;
-  wire    [15:0]  up_ch_rdata_11_s;
-  wire            up_ch_ready_11_s;
-  wire    [15:0]  up_ch_rdata_12_s;
-  wire            up_ch_ready_12_s;
-  wire    [15:0]  up_ch_rdata_13_s;
-  wire            up_ch_ready_13_s;
-  wire    [15:0]  up_ch_rdata_14_s;
-  wire            up_ch_ready_14_s;
-  wire    [15:0]  up_ch_rdata_15_s;
-  wire            up_ch_ready_15_s;
-  wire    [15:0]  up_ch_rdata_16_s;
-  wire            up_ch_ready_16_s;
-  wire    [15:0]  up_ch_rdata_17_s;
-  wire            up_ch_ready_17_s;
-  wire    [15:0]  up_ch_rdata_18_s;
-  wire            up_ch_ready_18_s;
-  wire    [15:0]  up_ch_rdata_19_s;
-  wire            up_ch_ready_19_s;
-  wire    [15:0]  up_ch_rdata_20_s;
-  wire            up_ch_ready_20_s;
-  wire    [15:0]  up_ch_rdata_21_s;
-  wire            up_ch_ready_21_s;
-  wire    [15:0]  up_ch_rdata_22_s;
-  wire            up_ch_ready_22_s;
-  wire    [15:0]  up_ch_rdata_23_s;
-  wire            up_ch_ready_23_s;
-  wire    [15:0]  up_ch_rdata_24_s;
-  wire            up_ch_ready_24_s;
-  wire    [15:0]  up_ch_rdata_25_s;
-  wire            up_ch_ready_25_s;
-  wire    [15:0]  up_ch_rdata_26_s;
-  wire            up_ch_ready_26_s;
-  wire    [15:0]  up_ch_rdata_27_s;
-  wire            up_ch_ready_27_s;
-  wire    [15:0]  up_ch_rdata_28_s;
-  wire            up_ch_ready_28_s;
-  wire    [15:0]  up_ch_rdata_29_s;
-  wire            up_ch_ready_29_s;
-  wire    [15:0]  up_ch_rdata_30_s;
-  wire            up_ch_ready_30_s;
-  wire    [15:0]  up_ch_rdata_31_s;
-  wire            up_ch_ready_31_s;
-  wire            up_es_req;
-  wire            up_es_ack;
-  wire    [ 4:0]  up_es_pscale;
-  wire    [ 1:0]  up_es_vrange;
-  wire    [ 7:0]  up_es_vstep;
-  wire    [ 7:0]  up_es_vmax;
-  wire    [ 7:0]  up_es_vmin;
-  wire    [11:0]  up_es_hmax;
-  wire    [11:0]  up_es_hmin;
-  wire    [11:0]  up_es_hstep;
-  wire    [31:0]  up_es_saddr;
-  wire            up_es_status;
-  wire            up_rstn;
-  wire            up_clk;
+  wire            up_ch_enb_lane [0:31];
+  wire    [15:0]  up_ch_rdata_lane [0:31];
+  wire            up_ch_ready_lane [0:31];
+  wire    [15:0]  up_ch_rdata_chain [0:32];
+  wire            up_ch_ready_chain [0:32];
+
   wire            up_wreq;
   wire    [ 9:0]  up_waddr;
   wire    [31:0]  up_wdata;
@@ -1587,85 +1314,56 @@ module axi_adxcvr #(
   wire    [ 9:0]  up_raddr;
   wire    [31:0]  up_rdata;
   wire            up_rack;
-  wire    [31:0]  up_es_reset;
-
-  assign  up_es_reset_0 = up_es_reset[0];
-  assign  up_es_reset_1 = up_es_reset[1];
-  assign  up_es_reset_2 = up_es_reset[2];
-  assign  up_es_reset_3 = up_es_reset[3];
-  assign  up_es_reset_4 = up_es_reset[4];
-  assign  up_es_reset_5 = up_es_reset[5];
-  assign  up_es_reset_6 = up_es_reset[6];
-  assign  up_es_reset_7 = up_es_reset[7];
-  assign  up_es_reset_8 = up_es_reset[8];
-  assign  up_es_reset_9 = up_es_reset[9];
-  assign  up_es_reset_10 = up_es_reset[10];
-  assign  up_es_reset_11 = up_es_reset[11];
-  assign  up_es_reset_12 = up_es_reset[12];
-  assign  up_es_reset_13 = up_es_reset[13];
-  assign  up_es_reset_14 = up_es_reset[14];
-  assign  up_es_reset_15 = up_es_reset[15];
-  assign  up_es_reset_16 = up_es_reset[16];
-  assign  up_es_reset_17 = up_es_reset[17];
-  assign  up_es_reset_18 = up_es_reset[18];
-  assign  up_es_reset_19 = up_es_reset[19];
-  assign  up_es_reset_20 = up_es_reset[20];
-  assign  up_es_reset_21 = up_es_reset[21];
-  assign  up_es_reset_22 = up_es_reset[22];
-  assign  up_es_reset_23 = up_es_reset[23];
-  assign  up_es_reset_24 = up_es_reset[24];
-  assign  up_es_reset_25 = up_es_reset[25];
-  assign  up_es_reset_26 = up_es_reset[26];
-  assign  up_es_reset_27 = up_es_reset[27];
-  assign  up_es_reset_28 = up_es_reset[28];
-  assign  up_es_reset_29 = up_es_reset[29];
-  assign  up_es_reset_30 = up_es_reset[30];
-  assign  up_es_reset_31 = up_es_reset[31];
-
-  // channel broadcast
 
   assign up_rstn = s_axi_aresetn;
   assign up_clk = s_axi_aclk;
 
+  assign up_es_reset_0 = up_es_reset[0];
+  assign up_es_reset_1 = up_es_reset[1];
+  assign up_es_reset_2 = up_es_reset[2];
+  assign up_es_reset_3 = up_es_reset[3];
+  assign up_es_reset_4 = up_es_reset[4];
+  assign up_es_reset_5 = up_es_reset[5];
+  assign up_es_reset_6 = up_es_reset[6];
+  assign up_es_reset_7 = up_es_reset[7];
+  assign up_es_reset_8 = up_es_reset[8];
+  assign up_es_reset_9 = up_es_reset[9];
+  assign up_es_reset_10 = up_es_reset[10];
+  assign up_es_reset_11 = up_es_reset[11];
+  assign up_es_reset_12 = up_es_reset[12];
+  assign up_es_reset_13 = up_es_reset[13];
+  assign up_es_reset_14 = up_es_reset[14];
+  assign up_es_reset_15 = up_es_reset[15];
+  assign up_es_reset_16 = up_es_reset[16];
+  assign up_es_reset_17 = up_es_reset[17];
+  assign up_es_reset_18 = up_es_reset[18];
+  assign up_es_reset_19 = up_es_reset[19];
+  assign up_es_reset_20 = up_es_reset[20];
+  assign up_es_reset_21 = up_es_reset[21];
+  assign up_es_reset_22 = up_es_reset[22];
+  assign up_es_reset_23 = up_es_reset[23];
+  assign up_es_reset_24 = up_es_reset[24];
+  assign up_es_reset_25 = up_es_reset[25];
+  assign up_es_reset_26 = up_es_reset[26];
+  assign up_es_reset_27 = up_es_reset[27];
+  assign up_es_reset_28 = up_es_reset[28];
+  assign up_es_reset_29 = up_es_reset[29];
+  assign up_es_reset_30 = up_es_reset[30];
+  assign up_es_reset_31 = up_es_reset[31];
+
+  assign up_cm_enb_0 = up_cm_enb_quad[0];
   assign up_cm_addr_0 = up_cm_addr;
   assign up_cm_wr_0 = up_cm_wr;
   assign up_cm_wdata_0 = up_cm_wdata;
+  assign up_cm_rdata_quad[0] = up_cm_rdata_0;
+  assign up_cm_ready_quad[0] = up_cm_ready_0;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (0),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_cm_0 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_cm_sel),
-    .up_enb (up_cm_enb),
-    .up_enb_out (up_cm_enb_0),
-    .up_rdata_in (16'd0),
-    .up_ready_in (1'd0),
-    .up_rdata (up_cm_rdata_0),
-    .up_ready (up_cm_ready_0),
-    .up_rdata_out (up_cm_rdata_0_s),
-    .up_ready_out (up_cm_ready_0_s));
-
+  assign up_es_enb_0 = up_es_enb_lane[0];
   assign up_es_addr_0 = up_es_addr;
   assign up_es_wr_0 = up_es_wr;
   assign up_es_wdata_0 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (0),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_0 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_0),
-    .up_rdata_in (16'd0),
-    .up_ready_in (1'd0),
-    .up_rdata (up_es_rdata_0),
-    .up_ready (up_es_ready_0),
-    .up_rdata_out (up_es_rdata_0_s),
-    .up_ready_out (up_es_ready_0_s));
+  assign up_es_rdata_lane[0] = up_es_rdata_0;
+  assign up_es_ready_lane[0] = up_es_ready_0;
 
   assign up_ch_rst_0 = up_ch_rst;
   assign up_ch_user_ready_0 = up_ch_user_ready;
@@ -1680,68 +1378,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_0 = up_ch_prbssel;
   assign up_ch_prbscntreset_0 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_0 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[0] = up_ch_pll_locked_0;
+  assign up_ch_rst_done_lane[0] = up_ch_rst_done_0;
+  assign up_ch_prbserr_lane[0] = up_ch_prbserr_0;
+  assign up_ch_prbslocked_lane[0] = up_ch_prbslocked_0;
+  assign up_ch_bufstatus_lane[0] = up_ch_bufstatus_0;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (0),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_0 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (1'd1),
-    .up_rst_done_in (1'd1),
-    .up_prbserr_in (1'd0),
-    .up_prbslocked_in (1'd1),
-    .up_bufstatus_in (2'd00),
-    .up_pll_locked (up_ch_pll_locked_0),
-    .up_rst_done (up_ch_rst_done_0),
-    .up_prbserr (up_ch_prbserr_0),
-    .up_prbslocked (up_ch_prbslocked_0),
-    .up_bufstatus (up_ch_bufstatus_0),
-    .up_pll_locked_out (up_ch_pll_locked_0_s),
-    .up_rst_done_out (up_ch_rst_done_0_s),
-    .up_prbserr_out (up_ch_prbserr_0_s),
-    .up_prbslocked_out (up_ch_prbslocked_0_s),
-    .up_bufstatus_out (up_ch_bufstatus_0_s));
-
+  assign up_ch_enb_0 = up_ch_enb_lane[0];
   assign up_ch_addr_0 = up_ch_addr;
   assign up_ch_wr_0 = up_ch_wr;
   assign up_ch_wdata_0 = up_ch_wdata;
+  assign up_ch_rdata_lane[0] = up_ch_rdata_0;
+  assign up_ch_ready_lane[0] = up_ch_ready_0;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (0),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_0 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_0),
-    .up_rdata_in (16'd0),
-    .up_ready_in (1'd0),
-    .up_rdata (up_ch_rdata_0),
-    .up_ready (up_ch_ready_0),
-    .up_rdata_out (up_ch_rdata_0_s),
-    .up_ready_out (up_ch_ready_0_s));
-
+  assign up_es_enb_1 = up_es_enb_lane[1];
   assign up_es_addr_1 = up_es_addr;
   assign up_es_wr_1 = up_es_wr;
   assign up_es_wdata_1 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (1),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_1 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_1),
-    .up_rdata_in (up_es_rdata_0_s),
-    .up_ready_in (up_es_ready_0_s),
-    .up_rdata (up_es_rdata_1),
-    .up_ready (up_es_ready_1),
-    .up_rdata_out (up_es_rdata_1_s),
-    .up_ready_out (up_es_ready_1_s));
+  assign up_es_rdata_lane[1] = up_es_rdata_1;
+  assign up_es_ready_lane[1] = up_es_ready_1;
 
   assign up_ch_rst_1 = up_ch_rst;
   assign up_ch_user_ready_1 = up_ch_user_ready;
@@ -1756,68 +1411,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_1 = up_ch_prbssel;
   assign up_ch_prbscntreset_1 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_1 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[1] = up_ch_pll_locked_1;
+  assign up_ch_rst_done_lane[1] = up_ch_rst_done_1;
+  assign up_ch_prbserr_lane[1] = up_ch_prbserr_1;
+  assign up_ch_prbslocked_lane[1] = up_ch_prbslocked_1;
+  assign up_ch_bufstatus_lane[1] = up_ch_bufstatus_1;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (1),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_1 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_0_s),
-    .up_rst_done_in (up_ch_rst_done_0_s),
-    .up_prbserr_in (up_ch_prbserr_0_s),
-    .up_prbslocked_in (up_ch_prbslocked_0_s),
-    .up_bufstatus_in (up_ch_bufstatus_0_s),
-    .up_pll_locked (up_ch_pll_locked_1),
-    .up_rst_done (up_ch_rst_done_1),
-    .up_prbserr (up_ch_prbserr_1),
-    .up_prbslocked (up_ch_prbslocked_1),
-    .up_bufstatus (up_ch_bufstatus_1),
-    .up_pll_locked_out (up_ch_pll_locked_1_s),
-    .up_rst_done_out (up_ch_rst_done_1_s),
-    .up_prbserr_out (up_ch_prbserr_1_s),
-    .up_prbslocked_out (up_ch_prbslocked_1_s),
-    .up_bufstatus_out (up_ch_bufstatus_1_s));
-
+  assign up_ch_enb_1 = up_ch_enb_lane[1];
   assign up_ch_addr_1 = up_ch_addr;
   assign up_ch_wr_1 = up_ch_wr;
   assign up_ch_wdata_1 = up_ch_wdata;
+  assign up_ch_rdata_lane[1] = up_ch_rdata_1;
+  assign up_ch_ready_lane[1] = up_ch_ready_1;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (1),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_1 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_1),
-    .up_rdata_in (up_ch_rdata_0_s),
-    .up_ready_in (up_ch_ready_0_s),
-    .up_rdata (up_ch_rdata_1),
-    .up_ready (up_ch_ready_1),
-    .up_rdata_out (up_ch_rdata_1_s),
-    .up_ready_out (up_ch_ready_1_s));
-
+  assign up_es_enb_2 = up_es_enb_lane[2];
   assign up_es_addr_2 = up_es_addr;
   assign up_es_wr_2 = up_es_wr;
   assign up_es_wdata_2 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (2),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_2 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_2),
-    .up_rdata_in (up_es_rdata_1_s),
-    .up_ready_in (up_es_ready_1_s),
-    .up_rdata (up_es_rdata_2),
-    .up_ready (up_es_ready_2),
-    .up_rdata_out (up_es_rdata_2_s),
-    .up_ready_out (up_es_ready_2_s));
+  assign up_es_rdata_lane[2] = up_es_rdata_2;
+  assign up_es_ready_lane[2] = up_es_ready_2;
 
   assign up_ch_rst_2 = up_ch_rst;
   assign up_ch_user_ready_2 = up_ch_user_ready;
@@ -1832,68 +1444,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_2 = up_ch_prbssel;
   assign up_ch_prbscntreset_2 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_2 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[2] = up_ch_pll_locked_2;
+  assign up_ch_rst_done_lane[2] = up_ch_rst_done_2;
+  assign up_ch_prbserr_lane[2] = up_ch_prbserr_2;
+  assign up_ch_prbslocked_lane[2] = up_ch_prbslocked_2;
+  assign up_ch_bufstatus_lane[2] = up_ch_bufstatus_2;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (2),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_2 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_1_s),
-    .up_rst_done_in (up_ch_rst_done_1_s),
-    .up_prbserr_in (up_ch_prbserr_1_s),
-    .up_prbslocked_in (up_ch_prbslocked_1_s),
-    .up_bufstatus_in (up_ch_bufstatus_1_s),
-    .up_pll_locked (up_ch_pll_locked_2),
-    .up_rst_done (up_ch_rst_done_2),
-    .up_prbserr (up_ch_prbserr_2),
-    .up_prbslocked (up_ch_prbslocked_2),
-    .up_bufstatus (up_ch_bufstatus_2),
-    .up_pll_locked_out (up_ch_pll_locked_2_s),
-    .up_rst_done_out (up_ch_rst_done_2_s),
-    .up_prbserr_out (up_ch_prbserr_2_s),
-    .up_prbslocked_out (up_ch_prbslocked_2_s),
-    .up_bufstatus_out (up_ch_bufstatus_2_s));
-
+  assign up_ch_enb_2 = up_ch_enb_lane[2];
   assign up_ch_addr_2 = up_ch_addr;
   assign up_ch_wr_2 = up_ch_wr;
   assign up_ch_wdata_2 = up_ch_wdata;
+  assign up_ch_rdata_lane[2] = up_ch_rdata_2;
+  assign up_ch_ready_lane[2] = up_ch_ready_2;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (2),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_2 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_2),
-    .up_rdata_in (up_ch_rdata_1_s),
-    .up_ready_in (up_ch_ready_1_s),
-    .up_rdata (up_ch_rdata_2),
-    .up_ready (up_ch_ready_2),
-    .up_rdata_out (up_ch_rdata_2_s),
-    .up_ready_out (up_ch_ready_2_s));
-
+  assign up_es_enb_3 = up_es_enb_lane[3];
   assign up_es_addr_3 = up_es_addr;
   assign up_es_wr_3 = up_es_wr;
   assign up_es_wdata_3 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (3),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_3 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_3),
-    .up_rdata_in (up_es_rdata_2_s),
-    .up_ready_in (up_es_ready_2_s),
-    .up_rdata (up_es_rdata_3),
-    .up_ready (up_es_ready_3),
-    .up_rdata_out (up_es_rdata_3_s),
-    .up_ready_out (up_es_ready_3_s));
+  assign up_es_rdata_lane[3] = up_es_rdata_3;
+  assign up_es_ready_lane[3] = up_es_ready_3;
 
   assign up_ch_rst_3 = up_ch_rst;
   assign up_ch_user_ready_3 = up_ch_user_ready;
@@ -1908,88 +1477,32 @@ module axi_adxcvr #(
   assign up_ch_prbssel_3 = up_ch_prbssel;
   assign up_ch_prbscntreset_3 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_3 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[3] = up_ch_pll_locked_3;
+  assign up_ch_rst_done_lane[3] = up_ch_rst_done_3;
+  assign up_ch_prbserr_lane[3] = up_ch_prbserr_3;
+  assign up_ch_prbslocked_lane[3] = up_ch_prbslocked_3;
+  assign up_ch_bufstatus_lane[3] = up_ch_bufstatus_3;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (3),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_3 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_2_s),
-    .up_rst_done_in (up_ch_rst_done_2_s),
-    .up_prbserr_in (up_ch_prbserr_2_s),
-    .up_prbslocked_in (up_ch_prbslocked_2_s),
-    .up_bufstatus_in (up_ch_bufstatus_2_s),
-    .up_pll_locked (up_ch_pll_locked_3),
-    .up_rst_done (up_ch_rst_done_3),
-    .up_prbserr (up_ch_prbserr_3),
-    .up_prbslocked (up_ch_prbslocked_3),
-    .up_bufstatus (up_ch_bufstatus_3),
-    .up_pll_locked_out (up_ch_pll_locked_3_s),
-    .up_rst_done_out (up_ch_rst_done_3_s),
-    .up_prbserr_out (up_ch_prbserr_3_s),
-    .up_prbslocked_out (up_ch_prbslocked_3_s),
-    .up_bufstatus_out (up_ch_bufstatus_3_s));
-
+  assign up_ch_enb_3 = up_ch_enb_lane[3];
   assign up_ch_addr_3 = up_ch_addr;
   assign up_ch_wr_3 = up_ch_wr;
   assign up_ch_wdata_3 = up_ch_wdata;
+  assign up_ch_rdata_lane[3] = up_ch_rdata_3;
+  assign up_ch_ready_lane[3] = up_ch_ready_3;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (3),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_3 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_3),
-    .up_rdata_in (up_ch_rdata_2_s),
-    .up_ready_in (up_ch_ready_2_s),
-    .up_rdata (up_ch_rdata_3),
-    .up_ready (up_ch_ready_3),
-    .up_rdata_out (up_ch_rdata_3_s),
-    .up_ready_out (up_ch_ready_3_s));
-
+  assign up_cm_enb_4 = up_cm_enb_quad[1];
   assign up_cm_addr_4 = up_cm_addr;
   assign up_cm_wr_4 = up_cm_wr;
   assign up_cm_wdata_4 = up_cm_wdata;
+  assign up_cm_rdata_quad[1] = up_cm_rdata_4;
+  assign up_cm_ready_quad[1] = up_cm_ready_4;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (4),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_cm_4 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_cm_sel),
-    .up_enb (up_cm_enb),
-    .up_enb_out (up_cm_enb_4),
-    .up_rdata_in (up_cm_rdata_0_s),
-    .up_ready_in (up_cm_ready_0_s),
-    .up_rdata (up_cm_rdata_4),
-    .up_ready (up_cm_ready_4),
-    .up_rdata_out (up_cm_rdata_4_s),
-    .up_ready_out (up_cm_ready_4_s));
-
+  assign up_es_enb_4 = up_es_enb_lane[4];
   assign up_es_addr_4 = up_es_addr;
   assign up_es_wr_4 = up_es_wr;
   assign up_es_wdata_4 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (4),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_4 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_4),
-    .up_rdata_in (up_es_rdata_3_s),
-    .up_ready_in (up_es_ready_3_s),
-    .up_rdata (up_es_rdata_4),
-    .up_ready (up_es_ready_4),
-    .up_rdata_out (up_es_rdata_4_s),
-    .up_ready_out (up_es_ready_4_s));
+  assign up_es_rdata_lane[4] = up_es_rdata_4;
+  assign up_es_ready_lane[4] = up_es_ready_4;
 
   assign up_ch_rst_4 = up_ch_rst;
   assign up_ch_user_ready_4 = up_ch_user_ready;
@@ -2004,68 +1517,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_4 = up_ch_prbssel;
   assign up_ch_prbscntreset_4 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_4 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[4] = up_ch_pll_locked_4;
+  assign up_ch_rst_done_lane[4] = up_ch_rst_done_4;
+  assign up_ch_prbserr_lane[4] = up_ch_prbserr_4;
+  assign up_ch_prbslocked_lane[4] = up_ch_prbslocked_4;
+  assign up_ch_bufstatus_lane[4] = up_ch_bufstatus_4;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (4),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_4 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_3_s),
-    .up_rst_done_in (up_ch_rst_done_3_s),
-    .up_prbserr_in (up_ch_prbserr_3_s),
-    .up_prbslocked_in (up_ch_prbslocked_3_s),
-    .up_bufstatus_in (up_ch_bufstatus_3_s),
-    .up_pll_locked (up_ch_pll_locked_4),
-    .up_rst_done (up_ch_rst_done_4),
-    .up_prbserr (up_ch_prbserr_4),
-    .up_prbslocked (up_ch_prbslocked_4),
-    .up_bufstatus (up_ch_bufstatus_4),
-    .up_pll_locked_out (up_ch_pll_locked_4_s),
-    .up_rst_done_out (up_ch_rst_done_4_s),
-    .up_prbserr_out (up_ch_prbserr_4_s),
-    .up_prbslocked_out (up_ch_prbslocked_4_s),
-    .up_bufstatus_out (up_ch_bufstatus_4_s));
-
+  assign up_ch_enb_4 = up_ch_enb_lane[4];
   assign up_ch_addr_4 = up_ch_addr;
   assign up_ch_wr_4 = up_ch_wr;
   assign up_ch_wdata_4 = up_ch_wdata;
+  assign up_ch_rdata_lane[4] = up_ch_rdata_4;
+  assign up_ch_ready_lane[4] = up_ch_ready_4;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (4),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_4 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_4),
-    .up_rdata_in (up_ch_rdata_3_s),
-    .up_ready_in (up_ch_ready_3_s),
-    .up_rdata (up_ch_rdata_4),
-    .up_ready (up_ch_ready_4),
-    .up_rdata_out (up_ch_rdata_4_s),
-    .up_ready_out (up_ch_ready_4_s));
-
+  assign up_es_enb_5 = up_es_enb_lane[5];
   assign up_es_addr_5 = up_es_addr;
   assign up_es_wr_5 = up_es_wr;
   assign up_es_wdata_5 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (5),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_5 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_5),
-    .up_rdata_in (up_es_rdata_4_s),
-    .up_ready_in (up_es_ready_4_s),
-    .up_rdata (up_es_rdata_5),
-    .up_ready (up_es_ready_5),
-    .up_rdata_out (up_es_rdata_5_s),
-    .up_ready_out (up_es_ready_5_s));
+  assign up_es_rdata_lane[5] = up_es_rdata_5;
+  assign up_es_ready_lane[5] = up_es_ready_5;
 
   assign up_ch_rst_5 = up_ch_rst;
   assign up_ch_user_ready_5 = up_ch_user_ready;
@@ -2080,68 +1550,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_5 = up_ch_prbssel;
   assign up_ch_prbscntreset_5 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_5 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[5] = up_ch_pll_locked_5;
+  assign up_ch_rst_done_lane[5] = up_ch_rst_done_5;
+  assign up_ch_prbserr_lane[5] = up_ch_prbserr_5;
+  assign up_ch_prbslocked_lane[5] = up_ch_prbslocked_5;
+  assign up_ch_bufstatus_lane[5] = up_ch_bufstatus_5;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (5),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_5 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_4_s),
-    .up_rst_done_in (up_ch_rst_done_4_s),
-    .up_prbserr_in (up_ch_prbserr_4_s),
-    .up_prbslocked_in (up_ch_prbslocked_4_s),
-    .up_bufstatus_in (up_ch_bufstatus_4_s),
-    .up_pll_locked (up_ch_pll_locked_5),
-    .up_rst_done (up_ch_rst_done_5),
-    .up_prbserr (up_ch_prbserr_5),
-    .up_prbslocked (up_ch_prbslocked_5),
-    .up_bufstatus (up_ch_bufstatus_5),
-    .up_pll_locked_out (up_ch_pll_locked_5_s),
-    .up_rst_done_out (up_ch_rst_done_5_s),
-    .up_prbserr_out (up_ch_prbserr_5_s),
-    .up_prbslocked_out (up_ch_prbslocked_5_s),
-    .up_bufstatus_out (up_ch_bufstatus_5_s));
-
+  assign up_ch_enb_5 = up_ch_enb_lane[5];
   assign up_ch_addr_5 = up_ch_addr;
   assign up_ch_wr_5 = up_ch_wr;
   assign up_ch_wdata_5 = up_ch_wdata;
+  assign up_ch_rdata_lane[5] = up_ch_rdata_5;
+  assign up_ch_ready_lane[5] = up_ch_ready_5;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (5),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_5 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_5),
-    .up_rdata_in (up_ch_rdata_4_s),
-    .up_ready_in (up_ch_ready_4_s),
-    .up_rdata (up_ch_rdata_5),
-    .up_ready (up_ch_ready_5),
-    .up_rdata_out (up_ch_rdata_5_s),
-    .up_ready_out (up_ch_ready_5_s));
-
+  assign up_es_enb_6 = up_es_enb_lane[6];
   assign up_es_addr_6 = up_es_addr;
   assign up_es_wr_6 = up_es_wr;
   assign up_es_wdata_6 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (6),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_6 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_6),
-    .up_rdata_in (up_es_rdata_5_s),
-    .up_ready_in (up_es_ready_5_s),
-    .up_rdata (up_es_rdata_6),
-    .up_ready (up_es_ready_6),
-    .up_rdata_out (up_es_rdata_6_s),
-    .up_ready_out (up_es_ready_6_s));
+  assign up_es_rdata_lane[6] = up_es_rdata_6;
+  assign up_es_ready_lane[6] = up_es_ready_6;
 
   assign up_ch_rst_6 = up_ch_rst;
   assign up_ch_user_ready_6 = up_ch_user_ready;
@@ -2156,68 +1583,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_6 = up_ch_prbssel;
   assign up_ch_prbscntreset_6 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_6 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[6] = up_ch_pll_locked_6;
+  assign up_ch_rst_done_lane[6] = up_ch_rst_done_6;
+  assign up_ch_prbserr_lane[6] = up_ch_prbserr_6;
+  assign up_ch_prbslocked_lane[6] = up_ch_prbslocked_6;
+  assign up_ch_bufstatus_lane[6] = up_ch_bufstatus_6;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (6),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_6 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_5_s),
-    .up_rst_done_in (up_ch_rst_done_5_s),
-    .up_prbserr_in (up_ch_prbserr_5_s),
-    .up_prbslocked_in (up_ch_prbslocked_5_s),
-    .up_bufstatus_in (up_ch_bufstatus_5_s),
-    .up_pll_locked (up_ch_pll_locked_6),
-    .up_rst_done (up_ch_rst_done_6),
-    .up_prbserr (up_ch_prbserr_6),
-    .up_prbslocked (up_ch_prbslocked_6),
-    .up_bufstatus (up_ch_bufstatus_6),
-    .up_pll_locked_out (up_ch_pll_locked_6_s),
-    .up_rst_done_out (up_ch_rst_done_6_s),
-    .up_prbserr_out (up_ch_prbserr_6_s),
-    .up_prbslocked_out (up_ch_prbslocked_6_s),
-    .up_bufstatus_out (up_ch_bufstatus_6_s));
-
+  assign up_ch_enb_6 = up_ch_enb_lane[6];
   assign up_ch_addr_6 = up_ch_addr;
   assign up_ch_wr_6 = up_ch_wr;
   assign up_ch_wdata_6 = up_ch_wdata;
+  assign up_ch_rdata_lane[6] = up_ch_rdata_6;
+  assign up_ch_ready_lane[6] = up_ch_ready_6;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (6),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_6 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_6),
-    .up_rdata_in (up_ch_rdata_5_s),
-    .up_ready_in (up_ch_ready_5_s),
-    .up_rdata (up_ch_rdata_6),
-    .up_ready (up_ch_ready_6),
-    .up_rdata_out (up_ch_rdata_6_s),
-    .up_ready_out (up_ch_ready_6_s));
-
+  assign up_es_enb_7 = up_es_enb_lane[7];
   assign up_es_addr_7 = up_es_addr;
   assign up_es_wr_7 = up_es_wr;
   assign up_es_wdata_7 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (7),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_7 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_7),
-    .up_rdata_in (up_es_rdata_6_s),
-    .up_ready_in (up_es_ready_6_s),
-    .up_rdata (up_es_rdata_7),
-    .up_ready (up_es_ready_7),
-    .up_rdata_out (up_es_rdata_7_s),
-    .up_ready_out (up_es_ready_7_s));
+  assign up_es_rdata_lane[7] = up_es_rdata_7;
+  assign up_es_ready_lane[7] = up_es_ready_7;
 
   assign up_ch_rst_7 = up_ch_rst;
   assign up_ch_user_ready_7 = up_ch_user_ready;
@@ -2232,88 +1616,32 @@ module axi_adxcvr #(
   assign up_ch_prbssel_7 = up_ch_prbssel;
   assign up_ch_prbscntreset_7 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_7 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[7] = up_ch_pll_locked_7;
+  assign up_ch_rst_done_lane[7] = up_ch_rst_done_7;
+  assign up_ch_prbserr_lane[7] = up_ch_prbserr_7;
+  assign up_ch_prbslocked_lane[7] = up_ch_prbslocked_7;
+  assign up_ch_bufstatus_lane[7] = up_ch_bufstatus_7;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (7),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_7 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_6_s),
-    .up_rst_done_in (up_ch_rst_done_6_s),
-    .up_prbserr_in (up_ch_prbserr_6_s),
-    .up_prbslocked_in (up_ch_prbslocked_6_s),
-    .up_bufstatus_in (up_ch_bufstatus_6_s),
-    .up_pll_locked (up_ch_pll_locked_7),
-    .up_rst_done (up_ch_rst_done_7),
-    .up_prbserr (up_ch_prbserr_7),
-    .up_prbslocked (up_ch_prbslocked_7),
-    .up_bufstatus (up_ch_bufstatus_7),
-    .up_pll_locked_out (up_ch_pll_locked_7_s),
-    .up_rst_done_out (up_ch_rst_done_7_s),
-    .up_prbserr_out (up_ch_prbserr_7_s),
-    .up_prbslocked_out (up_ch_prbslocked_7_s),
-    .up_bufstatus_out (up_ch_bufstatus_7_s));
-
+  assign up_ch_enb_7 = up_ch_enb_lane[7];
   assign up_ch_addr_7 = up_ch_addr;
   assign up_ch_wr_7 = up_ch_wr;
   assign up_ch_wdata_7 = up_ch_wdata;
+  assign up_ch_rdata_lane[7] = up_ch_rdata_7;
+  assign up_ch_ready_lane[7] = up_ch_ready_7;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (7),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_7 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_7),
-    .up_rdata_in (up_ch_rdata_6_s),
-    .up_ready_in (up_ch_ready_6_s),
-    .up_rdata (up_ch_rdata_7),
-    .up_ready (up_ch_ready_7),
-    .up_rdata_out (up_ch_rdata_7_s),
-    .up_ready_out (up_ch_ready_7_s));
-
+  assign up_cm_enb_8 = up_cm_enb_quad[2];
   assign up_cm_addr_8 = up_cm_addr;
   assign up_cm_wr_8 = up_cm_wr;
   assign up_cm_wdata_8 = up_cm_wdata;
+  assign up_cm_rdata_quad[2] = up_cm_rdata_8;
+  assign up_cm_ready_quad[2] = up_cm_ready_8;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (8),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_cm_8 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_cm_sel),
-    .up_enb (up_cm_enb),
-    .up_enb_out (up_cm_enb_8),
-    .up_rdata_in (up_cm_rdata_4_s),
-    .up_ready_in (up_cm_ready_4_s),
-    .up_rdata (up_cm_rdata_8),
-    .up_ready (up_cm_ready_8),
-    .up_rdata_out (up_cm_rdata_8_s),
-    .up_ready_out (up_cm_ready_8_s));
-
+  assign up_es_enb_8 = up_es_enb_lane[8];
   assign up_es_addr_8 = up_es_addr;
   assign up_es_wr_8 = up_es_wr;
   assign up_es_wdata_8 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (8),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_8 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_8),
-    .up_rdata_in (up_es_rdata_7_s),
-    .up_ready_in (up_es_ready_7_s),
-    .up_rdata (up_es_rdata_8),
-    .up_ready (up_es_ready_8),
-    .up_rdata_out (up_es_rdata_8_s),
-    .up_ready_out (up_es_ready_8_s));
+  assign up_es_rdata_lane[8] = up_es_rdata_8;
+  assign up_es_ready_lane[8] = up_es_ready_8;
 
   assign up_ch_rst_8 = up_ch_rst;
   assign up_ch_user_ready_8 = up_ch_user_ready;
@@ -2328,68 +1656,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_8 = up_ch_prbssel;
   assign up_ch_prbscntreset_8 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_8 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[8] = up_ch_pll_locked_8;
+  assign up_ch_rst_done_lane[8] = up_ch_rst_done_8;
+  assign up_ch_prbserr_lane[8] = up_ch_prbserr_8;
+  assign up_ch_prbslocked_lane[8] = up_ch_prbslocked_8;
+  assign up_ch_bufstatus_lane[8] = up_ch_bufstatus_8;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (8),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_8 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_7_s),
-    .up_rst_done_in (up_ch_rst_done_7_s),
-    .up_prbserr_in (up_ch_prbserr_7_s),
-    .up_prbslocked_in (up_ch_prbslocked_7_s),
-    .up_bufstatus_in (up_ch_bufstatus_7_s),
-    .up_pll_locked (up_ch_pll_locked_8),
-    .up_rst_done (up_ch_rst_done_8),
-    .up_prbserr (up_ch_prbserr_8),
-    .up_prbslocked (up_ch_prbslocked_8),
-    .up_bufstatus (up_ch_bufstatus_8),
-    .up_pll_locked_out (up_ch_pll_locked_8_s),
-    .up_rst_done_out (up_ch_rst_done_8_s),
-    .up_prbserr_out (up_ch_prbserr_8_s),
-    .up_prbslocked_out (up_ch_prbslocked_8_s),
-    .up_bufstatus_out (up_ch_bufstatus_8_s));
-
+  assign up_ch_enb_8 = up_ch_enb_lane[8];
   assign up_ch_addr_8 = up_ch_addr;
   assign up_ch_wr_8 = up_ch_wr;
   assign up_ch_wdata_8 = up_ch_wdata;
+  assign up_ch_rdata_lane[8] = up_ch_rdata_8;
+  assign up_ch_ready_lane[8] = up_ch_ready_8;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (8),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_8 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_8),
-    .up_rdata_in (up_ch_rdata_7_s),
-    .up_ready_in (up_ch_ready_7_s),
-    .up_rdata (up_ch_rdata_8),
-    .up_ready (up_ch_ready_8),
-    .up_rdata_out (up_ch_rdata_8_s),
-    .up_ready_out (up_ch_ready_8_s));
-
+  assign up_es_enb_9 = up_es_enb_lane[9];
   assign up_es_addr_9 = up_es_addr;
   assign up_es_wr_9 = up_es_wr;
   assign up_es_wdata_9 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (9),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_9 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_9),
-    .up_rdata_in (up_es_rdata_8_s),
-    .up_ready_in (up_es_ready_8_s),
-    .up_rdata (up_es_rdata_9),
-    .up_ready (up_es_ready_9),
-    .up_rdata_out (up_es_rdata_9_s),
-    .up_ready_out (up_es_ready_9_s));
+  assign up_es_rdata_lane[9] = up_es_rdata_9;
+  assign up_es_ready_lane[9] = up_es_ready_9;
 
   assign up_ch_rst_9 = up_ch_rst;
   assign up_ch_user_ready_9 = up_ch_user_ready;
@@ -2404,68 +1689,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_9 = up_ch_prbssel;
   assign up_ch_prbscntreset_9 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_9 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[9] = up_ch_pll_locked_9;
+  assign up_ch_rst_done_lane[9] = up_ch_rst_done_9;
+  assign up_ch_prbserr_lane[9] = up_ch_prbserr_9;
+  assign up_ch_prbslocked_lane[9] = up_ch_prbslocked_9;
+  assign up_ch_bufstatus_lane[9] = up_ch_bufstatus_9;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (9),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_9 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_8_s),
-    .up_rst_done_in (up_ch_rst_done_8_s),
-    .up_prbserr_in (up_ch_prbserr_8_s),
-    .up_prbslocked_in (up_ch_prbslocked_8_s),
-    .up_bufstatus_in (up_ch_bufstatus_8_s),
-    .up_pll_locked (up_ch_pll_locked_9),
-    .up_rst_done (up_ch_rst_done_9),
-    .up_prbserr (up_ch_prbserr_9),
-    .up_prbslocked (up_ch_prbslocked_9),
-    .up_bufstatus (up_ch_bufstatus_9),
-    .up_pll_locked_out (up_ch_pll_locked_9_s),
-    .up_rst_done_out (up_ch_rst_done_9_s),
-    .up_prbserr_out (up_ch_prbserr_9_s),
-    .up_prbslocked_out (up_ch_prbslocked_9_s),
-    .up_bufstatus_out (up_ch_bufstatus_9_s));
-
+  assign up_ch_enb_9 = up_ch_enb_lane[9];
   assign up_ch_addr_9 = up_ch_addr;
   assign up_ch_wr_9 = up_ch_wr;
   assign up_ch_wdata_9 = up_ch_wdata;
+  assign up_ch_rdata_lane[9] = up_ch_rdata_9;
+  assign up_ch_ready_lane[9] = up_ch_ready_9;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (9),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_9 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_9),
-    .up_rdata_in (up_ch_rdata_8_s),
-    .up_ready_in (up_ch_ready_8_s),
-    .up_rdata (up_ch_rdata_9),
-    .up_ready (up_ch_ready_9),
-    .up_rdata_out (up_ch_rdata_9_s),
-    .up_ready_out (up_ch_ready_9_s));
-
+  assign up_es_enb_10 = up_es_enb_lane[10];
   assign up_es_addr_10 = up_es_addr;
   assign up_es_wr_10 = up_es_wr;
   assign up_es_wdata_10 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (10),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_10 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_10),
-    .up_rdata_in (up_es_rdata_9_s),
-    .up_ready_in (up_es_ready_9_s),
-    .up_rdata (up_es_rdata_10),
-    .up_ready (up_es_ready_10),
-    .up_rdata_out (up_es_rdata_10_s),
-    .up_ready_out (up_es_ready_10_s));
+  assign up_es_rdata_lane[10] = up_es_rdata_10;
+  assign up_es_ready_lane[10] = up_es_ready_10;
 
   assign up_ch_rst_10 = up_ch_rst;
   assign up_ch_user_ready_10 = up_ch_user_ready;
@@ -2480,68 +1722,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_10 = up_ch_prbssel;
   assign up_ch_prbscntreset_10 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_10 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[10] = up_ch_pll_locked_10;
+  assign up_ch_rst_done_lane[10] = up_ch_rst_done_10;
+  assign up_ch_prbserr_lane[10] = up_ch_prbserr_10;
+  assign up_ch_prbslocked_lane[10] = up_ch_prbslocked_10;
+  assign up_ch_bufstatus_lane[10] = up_ch_bufstatus_10;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (10),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_10 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_9_s),
-    .up_rst_done_in (up_ch_rst_done_9_s),
-    .up_prbserr_in (up_ch_prbserr_9_s),
-    .up_prbslocked_in (up_ch_prbslocked_9_s),
-    .up_bufstatus_in (up_ch_bufstatus_9_s),
-    .up_pll_locked (up_ch_pll_locked_10),
-    .up_rst_done (up_ch_rst_done_10),
-    .up_prbserr (up_ch_prbserr_10),
-    .up_prbslocked (up_ch_prbslocked_10),
-    .up_bufstatus (up_ch_bufstatus_10),
-    .up_pll_locked_out (up_ch_pll_locked_10_s),
-    .up_rst_done_out (up_ch_rst_done_10_s),
-    .up_prbserr_out (up_ch_prbserr_10_s),
-    .up_prbslocked_out (up_ch_prbslocked_10_s),
-    .up_bufstatus_out (up_ch_bufstatus_10_s));
-
+  assign up_ch_enb_10 = up_ch_enb_lane[10];
   assign up_ch_addr_10 = up_ch_addr;
   assign up_ch_wr_10 = up_ch_wr;
   assign up_ch_wdata_10 = up_ch_wdata;
+  assign up_ch_rdata_lane[10] = up_ch_rdata_10;
+  assign up_ch_ready_lane[10] = up_ch_ready_10;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (10),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_10 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_10),
-    .up_rdata_in (up_ch_rdata_9_s),
-    .up_ready_in (up_ch_ready_9_s),
-    .up_rdata (up_ch_rdata_10),
-    .up_ready (up_ch_ready_10),
-    .up_rdata_out (up_ch_rdata_10_s),
-    .up_ready_out (up_ch_ready_10_s));
-
+  assign up_es_enb_11 = up_es_enb_lane[11];
   assign up_es_addr_11 = up_es_addr;
   assign up_es_wr_11 = up_es_wr;
   assign up_es_wdata_11 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (11),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_11 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_11),
-    .up_rdata_in (up_es_rdata_10_s),
-    .up_ready_in (up_es_ready_10_s),
-    .up_rdata (up_es_rdata_11),
-    .up_ready (up_es_ready_11),
-    .up_rdata_out (up_es_rdata_11_s),
-    .up_ready_out (up_es_ready_11_s));
+  assign up_es_rdata_lane[11] = up_es_rdata_11;
+  assign up_es_ready_lane[11] = up_es_ready_11;
 
   assign up_ch_rst_11 = up_ch_rst;
   assign up_ch_user_ready_11 = up_ch_user_ready;
@@ -2556,88 +1755,32 @@ module axi_adxcvr #(
   assign up_ch_prbssel_11 = up_ch_prbssel;
   assign up_ch_prbscntreset_11 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_11 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[11] = up_ch_pll_locked_11;
+  assign up_ch_rst_done_lane[11] = up_ch_rst_done_11;
+  assign up_ch_prbserr_lane[11] = up_ch_prbserr_11;
+  assign up_ch_prbslocked_lane[11] = up_ch_prbslocked_11;
+  assign up_ch_bufstatus_lane[11] = up_ch_bufstatus_11;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (11),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_11 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_10_s),
-    .up_rst_done_in (up_ch_rst_done_10_s),
-    .up_prbserr_in (up_ch_prbserr_10_s),
-    .up_prbslocked_in (up_ch_prbslocked_10_s),
-    .up_bufstatus_in (up_ch_bufstatus_10_s),
-    .up_pll_locked (up_ch_pll_locked_11),
-    .up_rst_done (up_ch_rst_done_11),
-    .up_prbserr (up_ch_prbserr_11),
-    .up_prbslocked (up_ch_prbslocked_11),
-    .up_bufstatus (up_ch_bufstatus_11),
-    .up_pll_locked_out (up_ch_pll_locked_11_s),
-    .up_rst_done_out (up_ch_rst_done_11_s),
-    .up_prbserr_out (up_ch_prbserr_11_s),
-    .up_prbslocked_out (up_ch_prbslocked_11_s),
-    .up_bufstatus_out (up_ch_bufstatus_11_s));
-
+  assign up_ch_enb_11 = up_ch_enb_lane[11];
   assign up_ch_addr_11 = up_ch_addr;
   assign up_ch_wr_11 = up_ch_wr;
   assign up_ch_wdata_11 = up_ch_wdata;
+  assign up_ch_rdata_lane[11] = up_ch_rdata_11;
+  assign up_ch_ready_lane[11] = up_ch_ready_11;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (11),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_11 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_11),
-    .up_rdata_in (up_ch_rdata_10_s),
-    .up_ready_in (up_ch_ready_10_s),
-    .up_rdata (up_ch_rdata_11),
-    .up_ready (up_ch_ready_11),
-    .up_rdata_out (up_ch_rdata_11_s),
-    .up_ready_out (up_ch_ready_11_s));
-
+  assign up_cm_enb_12 = up_cm_enb_quad[3];
   assign up_cm_addr_12 = up_cm_addr;
   assign up_cm_wr_12 = up_cm_wr;
   assign up_cm_wdata_12 = up_cm_wdata;
+  assign up_cm_rdata_quad[3] = up_cm_rdata_12;
+  assign up_cm_ready_quad[3] = up_cm_ready_12;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (12),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_cm_12 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_cm_sel),
-    .up_enb (up_cm_enb),
-    .up_enb_out (up_cm_enb_12),
-    .up_rdata_in (up_cm_rdata_8_s),
-    .up_ready_in (up_cm_ready_8_s),
-    .up_rdata (up_cm_rdata_12),
-    .up_ready (up_cm_ready_12),
-    .up_rdata_out (up_cm_rdata_12_s),
-    .up_ready_out (up_cm_ready_12_s));
-
+  assign up_es_enb_12 = up_es_enb_lane[12];
   assign up_es_addr_12 = up_es_addr;
   assign up_es_wr_12 = up_es_wr;
   assign up_es_wdata_12 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (12),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_12 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_12),
-    .up_rdata_in (up_es_rdata_11_s),
-    .up_ready_in (up_es_ready_11_s),
-    .up_rdata (up_es_rdata_12),
-    .up_ready (up_es_ready_12),
-    .up_rdata_out (up_es_rdata_12_s),
-    .up_ready_out (up_es_ready_12_s));
+  assign up_es_rdata_lane[12] = up_es_rdata_12;
+  assign up_es_ready_lane[12] = up_es_ready_12;
 
   assign up_ch_rst_12 = up_ch_rst;
   assign up_ch_user_ready_12 = up_ch_user_ready;
@@ -2652,68 +1795,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_12 = up_ch_prbssel;
   assign up_ch_prbscntreset_12 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_12 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[12] = up_ch_pll_locked_12;
+  assign up_ch_rst_done_lane[12] = up_ch_rst_done_12;
+  assign up_ch_prbserr_lane[12] = up_ch_prbserr_12;
+  assign up_ch_prbslocked_lane[12] = up_ch_prbslocked_12;
+  assign up_ch_bufstatus_lane[12] = up_ch_bufstatus_12;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (12),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_12 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_11_s),
-    .up_rst_done_in (up_ch_rst_done_11_s),
-    .up_prbserr_in (up_ch_prbserr_11_s),
-    .up_prbslocked_in (up_ch_prbslocked_11_s),
-    .up_bufstatus_in (up_ch_bufstatus_11_s),
-    .up_pll_locked (up_ch_pll_locked_12),
-    .up_rst_done (up_ch_rst_done_12),
-    .up_prbserr (up_ch_prbserr_12),
-    .up_prbslocked (up_ch_prbslocked_12),
-    .up_bufstatus (up_ch_bufstatus_12),
-    .up_pll_locked_out (up_ch_pll_locked_12_s),
-    .up_rst_done_out (up_ch_rst_done_12_s),
-    .up_prbserr_out (up_ch_prbserr_12_s),
-    .up_prbslocked_out (up_ch_prbslocked_12_s),
-    .up_bufstatus_out (up_ch_bufstatus_12_s));
-
+  assign up_ch_enb_12 = up_ch_enb_lane[12];
   assign up_ch_addr_12 = up_ch_addr;
   assign up_ch_wr_12 = up_ch_wr;
   assign up_ch_wdata_12 = up_ch_wdata;
+  assign up_ch_rdata_lane[12] = up_ch_rdata_12;
+  assign up_ch_ready_lane[12] = up_ch_ready_12;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (12),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_12 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_12),
-    .up_rdata_in (up_ch_rdata_11_s),
-    .up_ready_in (up_ch_ready_11_s),
-    .up_rdata (up_ch_rdata_12),
-    .up_ready (up_ch_ready_12),
-    .up_rdata_out (up_ch_rdata_12_s),
-    .up_ready_out (up_ch_ready_12_s));
-
+  assign up_es_enb_13 = up_es_enb_lane[13];
   assign up_es_addr_13 = up_es_addr;
   assign up_es_wr_13 = up_es_wr;
   assign up_es_wdata_13 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (13),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_13 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_13),
-    .up_rdata_in (up_es_rdata_12_s),
-    .up_ready_in (up_es_ready_12_s),
-    .up_rdata (up_es_rdata_13),
-    .up_ready (up_es_ready_13),
-    .up_rdata_out (up_es_rdata_13_s),
-    .up_ready_out (up_es_ready_13_s));
+  assign up_es_rdata_lane[13] = up_es_rdata_13;
+  assign up_es_ready_lane[13] = up_es_ready_13;
 
   assign up_ch_rst_13 = up_ch_rst;
   assign up_ch_user_ready_13 = up_ch_user_ready;
@@ -2728,68 +1828,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_13 = up_ch_prbssel;
   assign up_ch_prbscntreset_13 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_13 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[13] = up_ch_pll_locked_13;
+  assign up_ch_rst_done_lane[13] = up_ch_rst_done_13;
+  assign up_ch_prbserr_lane[13] = up_ch_prbserr_13;
+  assign up_ch_prbslocked_lane[13] = up_ch_prbslocked_13;
+  assign up_ch_bufstatus_lane[13] = up_ch_bufstatus_13;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (13),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_13 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_12_s),
-    .up_rst_done_in (up_ch_rst_done_12_s),
-    .up_prbserr_in (up_ch_prbserr_12_s),
-    .up_prbslocked_in (up_ch_prbslocked_12_s),
-    .up_bufstatus_in (up_ch_bufstatus_12_s),
-    .up_pll_locked (up_ch_pll_locked_13),
-    .up_rst_done (up_ch_rst_done_13),
-    .up_prbserr (up_ch_prbserr_13),
-    .up_prbslocked (up_ch_prbslocked_13),
-    .up_bufstatus (up_ch_bufstatus_13),
-    .up_pll_locked_out (up_ch_pll_locked_13_s),
-    .up_rst_done_out (up_ch_rst_done_13_s),
-    .up_prbserr_out (up_ch_prbserr_13_s),
-    .up_prbslocked_out (up_ch_prbslocked_13_s),
-    .up_bufstatus_out (up_ch_bufstatus_13_s));
-
+  assign up_ch_enb_13 = up_ch_enb_lane[13];
   assign up_ch_addr_13 = up_ch_addr;
   assign up_ch_wr_13 = up_ch_wr;
   assign up_ch_wdata_13 = up_ch_wdata;
+  assign up_ch_rdata_lane[13] = up_ch_rdata_13;
+  assign up_ch_ready_lane[13] = up_ch_ready_13;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (13),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_13 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_13),
-    .up_rdata_in (up_ch_rdata_12_s),
-    .up_ready_in (up_ch_ready_12_s),
-    .up_rdata (up_ch_rdata_13),
-    .up_ready (up_ch_ready_13),
-    .up_rdata_out (up_ch_rdata_13_s),
-    .up_ready_out (up_ch_ready_13_s));
-
+  assign up_es_enb_14 = up_es_enb_lane[14];
   assign up_es_addr_14 = up_es_addr;
   assign up_es_wr_14 = up_es_wr;
   assign up_es_wdata_14 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (14),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_14 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_14),
-    .up_rdata_in (up_es_rdata_13_s),
-    .up_ready_in (up_es_ready_13_s),
-    .up_rdata (up_es_rdata_14),
-    .up_ready (up_es_ready_14),
-    .up_rdata_out (up_es_rdata_14_s),
-    .up_ready_out (up_es_ready_14_s));
+  assign up_es_rdata_lane[14] = up_es_rdata_14;
+  assign up_es_ready_lane[14] = up_es_ready_14;
 
   assign up_ch_rst_14 = up_ch_rst;
   assign up_ch_user_ready_14 = up_ch_user_ready;
@@ -2804,68 +1861,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_14 = up_ch_prbssel;
   assign up_ch_prbscntreset_14 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_14 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[14] = up_ch_pll_locked_14;
+  assign up_ch_rst_done_lane[14] = up_ch_rst_done_14;
+  assign up_ch_prbserr_lane[14] = up_ch_prbserr_14;
+  assign up_ch_prbslocked_lane[14] = up_ch_prbslocked_14;
+  assign up_ch_bufstatus_lane[14] = up_ch_bufstatus_14;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (14),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_14 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_13_s),
-    .up_rst_done_in (up_ch_rst_done_13_s),
-    .up_prbserr_in (up_ch_prbserr_13_s),
-    .up_prbslocked_in (up_ch_prbslocked_13_s),
-    .up_bufstatus_in (up_ch_bufstatus_13_s),
-    .up_pll_locked (up_ch_pll_locked_14),
-    .up_rst_done (up_ch_rst_done_14),
-    .up_prbserr (up_ch_prbserr_14),
-    .up_prbslocked (up_ch_prbslocked_14),
-    .up_bufstatus (up_ch_bufstatus_14),
-    .up_pll_locked_out (up_ch_pll_locked_14_s),
-    .up_rst_done_out (up_ch_rst_done_14_s),
-    .up_prbserr_out (up_ch_prbserr_14_s),
-    .up_prbslocked_out (up_ch_prbslocked_14_s),
-    .up_bufstatus_out (up_ch_bufstatus_14_s));
-
+  assign up_ch_enb_14 = up_ch_enb_lane[14];
   assign up_ch_addr_14 = up_ch_addr;
   assign up_ch_wr_14 = up_ch_wr;
   assign up_ch_wdata_14 = up_ch_wdata;
+  assign up_ch_rdata_lane[14] = up_ch_rdata_14;
+  assign up_ch_ready_lane[14] = up_ch_ready_14;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (14),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_14 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_14),
-    .up_rdata_in (up_ch_rdata_13_s),
-    .up_ready_in (up_ch_ready_13_s),
-    .up_rdata (up_ch_rdata_14),
-    .up_ready (up_ch_ready_14),
-    .up_rdata_out (up_ch_rdata_14_s),
-    .up_ready_out (up_ch_ready_14_s));
-
+  assign up_es_enb_15 = up_es_enb_lane[15];
   assign up_es_addr_15 = up_es_addr;
   assign up_es_wr_15 = up_es_wr;
   assign up_es_wdata_15 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (15),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_15 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_15),
-    .up_rdata_in (up_es_rdata_14_s),
-    .up_ready_in (up_es_ready_14_s),
-    .up_rdata (up_es_rdata_15),
-    .up_ready (up_es_ready_15),
-    .up_rdata_out (up_es_rdata_15_s),
-    .up_ready_out (up_es_ready_15_s));
+  assign up_es_rdata_lane[15] = up_es_rdata_15;
+  assign up_es_ready_lane[15] = up_es_ready_15;
 
   assign up_ch_rst_15 = up_ch_rst;
   assign up_ch_user_ready_15 = up_ch_user_ready;
@@ -2880,88 +1894,32 @@ module axi_adxcvr #(
   assign up_ch_prbssel_15 = up_ch_prbssel;
   assign up_ch_prbscntreset_15 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_15 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[15] = up_ch_pll_locked_15;
+  assign up_ch_rst_done_lane[15] = up_ch_rst_done_15;
+  assign up_ch_prbserr_lane[15] = up_ch_prbserr_15;
+  assign up_ch_prbslocked_lane[15] = up_ch_prbslocked_15;
+  assign up_ch_bufstatus_lane[15] = up_ch_bufstatus_15;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (15),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_15 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_14_s),
-    .up_rst_done_in (up_ch_rst_done_14_s),
-    .up_prbserr_in (up_ch_prbserr_14_s),
-    .up_prbslocked_in (up_ch_prbslocked_14_s),
-    .up_bufstatus_in (up_ch_bufstatus_14_s),
-    .up_pll_locked (up_ch_pll_locked_15),
-    .up_rst_done (up_ch_rst_done_15),
-    .up_prbserr (up_ch_prbserr_15),
-    .up_prbslocked (up_ch_prbslocked_15),
-    .up_bufstatus (up_ch_bufstatus_15),
-    .up_pll_locked_out (up_ch_pll_locked_15_s),
-    .up_rst_done_out (up_ch_rst_done_15_s),
-    .up_prbserr_out (up_ch_prbserr_15_s),
-    .up_prbslocked_out (up_ch_prbslocked_15_s),
-    .up_bufstatus_out (up_ch_bufstatus_15_s));
-
+  assign up_ch_enb_15 = up_ch_enb_lane[15];
   assign up_ch_addr_15 = up_ch_addr;
   assign up_ch_wr_15 = up_ch_wr;
   assign up_ch_wdata_15 = up_ch_wdata;
+  assign up_ch_rdata_lane[15] = up_ch_rdata_15;
+  assign up_ch_ready_lane[15] = up_ch_ready_15;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (15),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_15 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_15),
-    .up_rdata_in (up_ch_rdata_14_s),
-    .up_ready_in (up_ch_ready_14_s),
-    .up_rdata (up_ch_rdata_15),
-    .up_ready (up_ch_ready_15),
-    .up_rdata_out (up_ch_rdata_15_s),
-    .up_ready_out (up_ch_ready_15_s));
-
+  assign up_cm_enb_16 = up_cm_enb_quad[4];
   assign up_cm_addr_16 = up_cm_addr;
   assign up_cm_wr_16 = up_cm_wr;
   assign up_cm_wdata_16 = up_cm_wdata;
+  assign up_cm_rdata_quad[4] = up_cm_rdata_16;
+  assign up_cm_ready_quad[4] = up_cm_ready_16;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (16),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_cm_16 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_cm_sel),
-    .up_enb (up_cm_enb),
-    .up_enb_out (up_cm_enb_16),
-    .up_rdata_in (up_cm_rdata_12_s),
-    .up_ready_in (up_cm_ready_12_s),
-    .up_rdata (up_cm_rdata_16),
-    .up_ready (up_cm_ready_16),
-    .up_rdata_out (up_cm_rdata_16_s),
-    .up_ready_out (up_cm_ready_16_s));
-
+  assign up_es_enb_16 = up_es_enb_lane[16];
   assign up_es_addr_16 = up_es_addr;
   assign up_es_wr_16 = up_es_wr;
   assign up_es_wdata_16 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (16),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_16 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_16),
-    .up_rdata_in (up_es_rdata_15_s),
-    .up_ready_in (up_es_ready_15_s),
-    .up_rdata (up_es_rdata_16),
-    .up_ready (up_es_ready_16),
-    .up_rdata_out (up_es_rdata_16_s),
-    .up_ready_out (up_es_ready_16_s));
+  assign up_es_rdata_lane[16] = up_es_rdata_16;
+  assign up_es_ready_lane[16] = up_es_ready_16;
 
   assign up_ch_rst_16 = up_ch_rst;
   assign up_ch_user_ready_16 = up_ch_user_ready;
@@ -2976,68 +1934,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_16 = up_ch_prbssel;
   assign up_ch_prbscntreset_16 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_16 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[16] = up_ch_pll_locked_16;
+  assign up_ch_rst_done_lane[16] = up_ch_rst_done_16;
+  assign up_ch_prbserr_lane[16] = up_ch_prbserr_16;
+  assign up_ch_prbslocked_lane[16] = up_ch_prbslocked_16;
+  assign up_ch_bufstatus_lane[16] = up_ch_bufstatus_16;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (16),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_16 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_15_s),
-    .up_rst_done_in (up_ch_rst_done_15_s),
-    .up_prbserr_in (up_ch_prbserr_15_s),
-    .up_prbslocked_in (up_ch_prbslocked_15_s),
-    .up_bufstatus_in (up_ch_bufstatus_15_s),
-    .up_pll_locked (up_ch_pll_locked_16),
-    .up_rst_done (up_ch_rst_done_16),
-    .up_prbserr (up_ch_prbserr_16),
-    .up_prbslocked (up_ch_prbslocked_16),
-    .up_bufstatus (up_ch_bufstatus_16),
-    .up_pll_locked_out (up_ch_pll_locked_16_s),
-    .up_rst_done_out (up_ch_rst_done_16_s),
-    .up_prbserr_out (up_ch_prbserr_16_s),
-    .up_prbslocked_out (up_ch_prbslocked_16_s),
-    .up_bufstatus_out (up_ch_bufstatus_16_s));
-
+  assign up_ch_enb_16 = up_ch_enb_lane[16];
   assign up_ch_addr_16 = up_ch_addr;
   assign up_ch_wr_16 = up_ch_wr;
   assign up_ch_wdata_16 = up_ch_wdata;
+  assign up_ch_rdata_lane[16] = up_ch_rdata_16;
+  assign up_ch_ready_lane[16] = up_ch_ready_16;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (16),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_16 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_16),
-    .up_rdata_in (up_ch_rdata_15_s),
-    .up_ready_in (up_ch_ready_15_s),
-    .up_rdata (up_ch_rdata_16),
-    .up_ready (up_ch_ready_16),
-    .up_rdata_out (up_ch_rdata_16_s),
-    .up_ready_out (up_ch_ready_16_s));
-
+  assign up_es_enb_17 = up_es_enb_lane[17];
   assign up_es_addr_17 = up_es_addr;
   assign up_es_wr_17 = up_es_wr;
   assign up_es_wdata_17 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (17),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_17 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_17),
-    .up_rdata_in (up_es_rdata_16_s),
-    .up_ready_in (up_es_ready_16_s),
-    .up_rdata (up_es_rdata_17),
-    .up_ready (up_es_ready_17),
-    .up_rdata_out (up_es_rdata_17_s),
-    .up_ready_out (up_es_ready_17_s));
+  assign up_es_rdata_lane[17] = up_es_rdata_17;
+  assign up_es_ready_lane[17] = up_es_ready_17;
 
   assign up_ch_rst_17 = up_ch_rst;
   assign up_ch_user_ready_17 = up_ch_user_ready;
@@ -3052,68 +1967,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_17 = up_ch_prbssel;
   assign up_ch_prbscntreset_17 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_17 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[17] = up_ch_pll_locked_17;
+  assign up_ch_rst_done_lane[17] = up_ch_rst_done_17;
+  assign up_ch_prbserr_lane[17] = up_ch_prbserr_17;
+  assign up_ch_prbslocked_lane[17] = up_ch_prbslocked_17;
+  assign up_ch_bufstatus_lane[17] = up_ch_bufstatus_17;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (17),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_17 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_16_s),
-    .up_rst_done_in (up_ch_rst_done_16_s),
-    .up_prbserr_in (up_ch_prbserr_16_s),
-    .up_prbslocked_in (up_ch_prbslocked_16_s),
-    .up_bufstatus_in (up_ch_bufstatus_16_s),
-    .up_pll_locked (up_ch_pll_locked_17),
-    .up_rst_done (up_ch_rst_done_17),
-    .up_prbserr (up_ch_prbserr_17),
-    .up_prbslocked (up_ch_prbslocked_17),
-    .up_bufstatus (up_ch_bufstatus_17),
-    .up_pll_locked_out (up_ch_pll_locked_17_s),
-    .up_rst_done_out (up_ch_rst_done_17_s),
-    .up_prbserr_out (up_ch_prbserr_17_s),
-    .up_prbslocked_out (up_ch_prbslocked_17_s),
-    .up_bufstatus_out (up_ch_bufstatus_17_s));
-
+  assign up_ch_enb_17 = up_ch_enb_lane[17];
   assign up_ch_addr_17 = up_ch_addr;
   assign up_ch_wr_17 = up_ch_wr;
   assign up_ch_wdata_17 = up_ch_wdata;
+  assign up_ch_rdata_lane[17] = up_ch_rdata_17;
+  assign up_ch_ready_lane[17] = up_ch_ready_17;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (17),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_17 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_17),
-    .up_rdata_in (up_ch_rdata_16_s),
-    .up_ready_in (up_ch_ready_16_s),
-    .up_rdata (up_ch_rdata_17),
-    .up_ready (up_ch_ready_17),
-    .up_rdata_out (up_ch_rdata_17_s),
-    .up_ready_out (up_ch_ready_17_s));
-
+  assign up_es_enb_18 = up_es_enb_lane[18];
   assign up_es_addr_18 = up_es_addr;
   assign up_es_wr_18 = up_es_wr;
   assign up_es_wdata_18 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (18),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_18 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_18),
-    .up_rdata_in (up_es_rdata_17_s),
-    .up_ready_in (up_es_ready_17_s),
-    .up_rdata (up_es_rdata_18),
-    .up_ready (up_es_ready_18),
-    .up_rdata_out (up_es_rdata_18_s),
-    .up_ready_out (up_es_ready_18_s));
+  assign up_es_rdata_lane[18] = up_es_rdata_18;
+  assign up_es_ready_lane[18] = up_es_ready_18;
 
   assign up_ch_rst_18 = up_ch_rst;
   assign up_ch_user_ready_18 = up_ch_user_ready;
@@ -3128,68 +2000,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_18 = up_ch_prbssel;
   assign up_ch_prbscntreset_18 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_18 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[18] = up_ch_pll_locked_18;
+  assign up_ch_rst_done_lane[18] = up_ch_rst_done_18;
+  assign up_ch_prbserr_lane[18] = up_ch_prbserr_18;
+  assign up_ch_prbslocked_lane[18] = up_ch_prbslocked_18;
+  assign up_ch_bufstatus_lane[18] = up_ch_bufstatus_18;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (18),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_18 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_17_s),
-    .up_rst_done_in (up_ch_rst_done_17_s),
-    .up_prbserr_in (up_ch_prbserr_17_s),
-    .up_prbslocked_in (up_ch_prbslocked_17_s),
-    .up_bufstatus_in (up_ch_bufstatus_17_s),
-    .up_pll_locked (up_ch_pll_locked_18),
-    .up_rst_done (up_ch_rst_done_18),
-    .up_prbserr (up_ch_prbserr_18),
-    .up_prbslocked (up_ch_prbslocked_18),
-    .up_bufstatus (up_ch_bufstatus_18),
-    .up_pll_locked_out (up_ch_pll_locked_18_s),
-    .up_rst_done_out (up_ch_rst_done_18_s),
-    .up_prbserr_out (up_ch_prbserr_18_s),
-    .up_prbslocked_out (up_ch_prbslocked_18_s),
-    .up_bufstatus_out (up_ch_bufstatus_18_s));
-
+  assign up_ch_enb_18 = up_ch_enb_lane[18];
   assign up_ch_addr_18 = up_ch_addr;
   assign up_ch_wr_18 = up_ch_wr;
   assign up_ch_wdata_18 = up_ch_wdata;
+  assign up_ch_rdata_lane[18] = up_ch_rdata_18;
+  assign up_ch_ready_lane[18] = up_ch_ready_18;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (18),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_18 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_18),
-    .up_rdata_in (up_ch_rdata_17_s),
-    .up_ready_in (up_ch_ready_17_s),
-    .up_rdata (up_ch_rdata_18),
-    .up_ready (up_ch_ready_18),
-    .up_rdata_out (up_ch_rdata_18_s),
-    .up_ready_out (up_ch_ready_18_s));
-
+  assign up_es_enb_19 = up_es_enb_lane[19];
   assign up_es_addr_19 = up_es_addr;
   assign up_es_wr_19 = up_es_wr;
   assign up_es_wdata_19 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (19),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_19 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_19),
-    .up_rdata_in (up_es_rdata_18_s),
-    .up_ready_in (up_es_ready_18_s),
-    .up_rdata (up_es_rdata_19),
-    .up_ready (up_es_ready_19),
-    .up_rdata_out (up_es_rdata_19_s),
-    .up_ready_out (up_es_ready_19_s));
+  assign up_es_rdata_lane[19] = up_es_rdata_19;
+  assign up_es_ready_lane[19] = up_es_ready_19;
 
   assign up_ch_rst_19 = up_ch_rst;
   assign up_ch_user_ready_19 = up_ch_user_ready;
@@ -3204,88 +2033,32 @@ module axi_adxcvr #(
   assign up_ch_prbssel_19 = up_ch_prbssel;
   assign up_ch_prbscntreset_19 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_19 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[19] = up_ch_pll_locked_19;
+  assign up_ch_rst_done_lane[19] = up_ch_rst_done_19;
+  assign up_ch_prbserr_lane[19] = up_ch_prbserr_19;
+  assign up_ch_prbslocked_lane[19] = up_ch_prbslocked_19;
+  assign up_ch_bufstatus_lane[19] = up_ch_bufstatus_19;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (19),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_19 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_18_s),
-    .up_rst_done_in (up_ch_rst_done_18_s),
-    .up_prbserr_in (up_ch_prbserr_18_s),
-    .up_prbslocked_in (up_ch_prbslocked_18_s),
-    .up_bufstatus_in (up_ch_bufstatus_18_s),
-    .up_pll_locked (up_ch_pll_locked_19),
-    .up_rst_done (up_ch_rst_done_19),
-    .up_prbserr (up_ch_prbserr_19),
-    .up_prbslocked (up_ch_prbslocked_19),
-    .up_bufstatus (up_ch_bufstatus_19),
-    .up_pll_locked_out (up_ch_pll_locked_19_s),
-    .up_rst_done_out (up_ch_rst_done_19_s),
-    .up_prbserr_out (up_ch_prbserr_19_s),
-    .up_prbslocked_out (up_ch_prbslocked_19_s),
-    .up_bufstatus_out (up_ch_bufstatus_19_s));
-
+  assign up_ch_enb_19 = up_ch_enb_lane[19];
   assign up_ch_addr_19 = up_ch_addr;
   assign up_ch_wr_19 = up_ch_wr;
   assign up_ch_wdata_19 = up_ch_wdata;
+  assign up_ch_rdata_lane[19] = up_ch_rdata_19;
+  assign up_ch_ready_lane[19] = up_ch_ready_19;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (19),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_19 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_19),
-    .up_rdata_in (up_ch_rdata_18_s),
-    .up_ready_in (up_ch_ready_18_s),
-    .up_rdata (up_ch_rdata_19),
-    .up_ready (up_ch_ready_19),
-    .up_rdata_out (up_ch_rdata_19_s),
-    .up_ready_out (up_ch_ready_19_s));
-
+  assign up_cm_enb_20 = up_cm_enb_quad[5];
   assign up_cm_addr_20 = up_cm_addr;
   assign up_cm_wr_20 = up_cm_wr;
   assign up_cm_wdata_20 = up_cm_wdata;
+  assign up_cm_rdata_quad[5] = up_cm_rdata_20;
+  assign up_cm_ready_quad[5] = up_cm_ready_20;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (20),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_cm_20 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_cm_sel),
-    .up_enb (up_cm_enb),
-    .up_enb_out (up_cm_enb_20),
-    .up_rdata_in (up_cm_rdata_16_s),
-    .up_ready_in (up_cm_ready_16_s),
-    .up_rdata (up_cm_rdata_20),
-    .up_ready (up_cm_ready_20),
-    .up_rdata_out (up_cm_rdata_20_s),
-    .up_ready_out (up_cm_ready_20_s));
-
+  assign up_es_enb_20 = up_es_enb_lane[20];
   assign up_es_addr_20 = up_es_addr;
   assign up_es_wr_20 = up_es_wr;
   assign up_es_wdata_20 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (20),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_20 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_20),
-    .up_rdata_in (up_es_rdata_19_s),
-    .up_ready_in (up_es_ready_19_s),
-    .up_rdata (up_es_rdata_20),
-    .up_ready (up_es_ready_20),
-    .up_rdata_out (up_es_rdata_20_s),
-    .up_ready_out (up_es_ready_20_s));
+  assign up_es_rdata_lane[20] = up_es_rdata_20;
+  assign up_es_ready_lane[20] = up_es_ready_20;
 
   assign up_ch_rst_20 = up_ch_rst;
   assign up_ch_user_ready_20 = up_ch_user_ready;
@@ -3300,68 +2073,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_20 = up_ch_prbssel;
   assign up_ch_prbscntreset_20 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_20 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[20] = up_ch_pll_locked_20;
+  assign up_ch_rst_done_lane[20] = up_ch_rst_done_20;
+  assign up_ch_prbserr_lane[20] = up_ch_prbserr_20;
+  assign up_ch_prbslocked_lane[20] = up_ch_prbslocked_20;
+  assign up_ch_bufstatus_lane[20] = up_ch_bufstatus_20;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (20),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_20 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_19_s),
-    .up_rst_done_in (up_ch_rst_done_19_s),
-    .up_prbserr_in (up_ch_prbserr_19_s),
-    .up_prbslocked_in (up_ch_prbslocked_19_s),
-    .up_bufstatus_in (up_ch_bufstatus_19_s),
-    .up_pll_locked (up_ch_pll_locked_20),
-    .up_rst_done (up_ch_rst_done_20),
-    .up_prbserr (up_ch_prbserr_20),
-    .up_prbslocked (up_ch_prbslocked_20),
-    .up_bufstatus (up_ch_bufstatus_20),
-    .up_pll_locked_out (up_ch_pll_locked_20_s),
-    .up_rst_done_out (up_ch_rst_done_20_s),
-    .up_prbserr_out (up_ch_prbserr_20_s),
-    .up_prbslocked_out (up_ch_prbslocked_20_s),
-    .up_bufstatus_out (up_ch_bufstatus_20_s));
-
+  assign up_ch_enb_20 = up_ch_enb_lane[20];
   assign up_ch_addr_20 = up_ch_addr;
   assign up_ch_wr_20 = up_ch_wr;
   assign up_ch_wdata_20 = up_ch_wdata;
+  assign up_ch_rdata_lane[20] = up_ch_rdata_20;
+  assign up_ch_ready_lane[20] = up_ch_ready_20;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (20),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_20 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_20),
-    .up_rdata_in (up_ch_rdata_19_s),
-    .up_ready_in (up_ch_ready_19_s),
-    .up_rdata (up_ch_rdata_20),
-    .up_ready (up_ch_ready_20),
-    .up_rdata_out (up_ch_rdata_20_s),
-    .up_ready_out (up_ch_ready_20_s));
-
+  assign up_es_enb_21 = up_es_enb_lane[21];
   assign up_es_addr_21 = up_es_addr;
   assign up_es_wr_21 = up_es_wr;
   assign up_es_wdata_21 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (21),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_21 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_21),
-    .up_rdata_in (up_es_rdata_20_s),
-    .up_ready_in (up_es_ready_20_s),
-    .up_rdata (up_es_rdata_21),
-    .up_ready (up_es_ready_21),
-    .up_rdata_out (up_es_rdata_21_s),
-    .up_ready_out (up_es_ready_21_s));
+  assign up_es_rdata_lane[21] = up_es_rdata_21;
+  assign up_es_ready_lane[21] = up_es_ready_21;
 
   assign up_ch_rst_21 = up_ch_rst;
   assign up_ch_user_ready_21 = up_ch_user_ready;
@@ -3376,68 +2106,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_21 = up_ch_prbssel;
   assign up_ch_prbscntreset_21 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_21 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[21] = up_ch_pll_locked_21;
+  assign up_ch_rst_done_lane[21] = up_ch_rst_done_21;
+  assign up_ch_prbserr_lane[21] = up_ch_prbserr_21;
+  assign up_ch_prbslocked_lane[21] = up_ch_prbslocked_21;
+  assign up_ch_bufstatus_lane[21] = up_ch_bufstatus_21;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (21),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_21 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_20_s),
-    .up_rst_done_in (up_ch_rst_done_20_s),
-    .up_prbserr_in (up_ch_prbserr_20_s),
-    .up_prbslocked_in (up_ch_prbslocked_20_s),
-    .up_bufstatus_in (up_ch_bufstatus_20_s),
-    .up_pll_locked (up_ch_pll_locked_21),
-    .up_rst_done (up_ch_rst_done_21),
-    .up_prbserr (up_ch_prbserr_21),
-    .up_prbslocked (up_ch_prbslocked_21),
-    .up_bufstatus (up_ch_bufstatus_21),
-    .up_pll_locked_out (up_ch_pll_locked_21_s),
-    .up_rst_done_out (up_ch_rst_done_21_s),
-    .up_prbserr_out (up_ch_prbserr_21_s),
-    .up_prbslocked_out (up_ch_prbslocked_21_s),
-    .up_bufstatus_out (up_ch_bufstatus_21_s));
-
+  assign up_ch_enb_21 = up_ch_enb_lane[21];
   assign up_ch_addr_21 = up_ch_addr;
   assign up_ch_wr_21 = up_ch_wr;
   assign up_ch_wdata_21 = up_ch_wdata;
+  assign up_ch_rdata_lane[21] = up_ch_rdata_21;
+  assign up_ch_ready_lane[21] = up_ch_ready_21;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (21),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_21 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_21),
-    .up_rdata_in (up_ch_rdata_20_s),
-    .up_ready_in (up_ch_ready_20_s),
-    .up_rdata (up_ch_rdata_21),
-    .up_ready (up_ch_ready_21),
-    .up_rdata_out (up_ch_rdata_21_s),
-    .up_ready_out (up_ch_ready_21_s));
-
+  assign up_es_enb_22 = up_es_enb_lane[22];
   assign up_es_addr_22 = up_es_addr;
   assign up_es_wr_22 = up_es_wr;
   assign up_es_wdata_22 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (22),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_22 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_22),
-    .up_rdata_in (up_es_rdata_21_s),
-    .up_ready_in (up_es_ready_21_s),
-    .up_rdata (up_es_rdata_22),
-    .up_ready (up_es_ready_22),
-    .up_rdata_out (up_es_rdata_22_s),
-    .up_ready_out (up_es_ready_22_s));
+  assign up_es_rdata_lane[22] = up_es_rdata_22;
+  assign up_es_ready_lane[22] = up_es_ready_22;
 
   assign up_ch_rst_22 = up_ch_rst;
   assign up_ch_user_ready_22 = up_ch_user_ready;
@@ -3452,68 +2139,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_22 = up_ch_prbssel;
   assign up_ch_prbscntreset_22 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_22 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[22] = up_ch_pll_locked_22;
+  assign up_ch_rst_done_lane[22] = up_ch_rst_done_22;
+  assign up_ch_prbserr_lane[22] = up_ch_prbserr_22;
+  assign up_ch_prbslocked_lane[22] = up_ch_prbslocked_22;
+  assign up_ch_bufstatus_lane[22] = up_ch_bufstatus_22;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (22),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_22 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_21_s),
-    .up_rst_done_in (up_ch_rst_done_21_s),
-    .up_prbserr_in (up_ch_prbserr_21_s),
-    .up_prbslocked_in (up_ch_prbslocked_21_s),
-    .up_bufstatus_in (up_ch_bufstatus_21_s),
-    .up_pll_locked (up_ch_pll_locked_22),
-    .up_rst_done (up_ch_rst_done_22),
-    .up_prbserr (up_ch_prbserr_22),
-    .up_prbslocked (up_ch_prbslocked_22),
-    .up_bufstatus (up_ch_bufstatus_22),
-    .up_pll_locked_out (up_ch_pll_locked_22_s),
-    .up_rst_done_out (up_ch_rst_done_22_s),
-    .up_prbserr_out (up_ch_prbserr_22_s),
-    .up_prbslocked_out (up_ch_prbslocked_22_s),
-    .up_bufstatus_out (up_ch_bufstatus_22_s));
-
+  assign up_ch_enb_22 = up_ch_enb_lane[22];
   assign up_ch_addr_22 = up_ch_addr;
   assign up_ch_wr_22 = up_ch_wr;
   assign up_ch_wdata_22 = up_ch_wdata;
+  assign up_ch_rdata_lane[22] = up_ch_rdata_22;
+  assign up_ch_ready_lane[22] = up_ch_ready_22;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (22),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_22 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_22),
-    .up_rdata_in (up_ch_rdata_21_s),
-    .up_ready_in (up_ch_ready_21_s),
-    .up_rdata (up_ch_rdata_22),
-    .up_ready (up_ch_ready_22),
-    .up_rdata_out (up_ch_rdata_22_s),
-    .up_ready_out (up_ch_ready_22_s));
-
+  assign up_es_enb_23 = up_es_enb_lane[23];
   assign up_es_addr_23 = up_es_addr;
   assign up_es_wr_23 = up_es_wr;
   assign up_es_wdata_23 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (23),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_23 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_23),
-    .up_rdata_in (up_es_rdata_22_s),
-    .up_ready_in (up_es_ready_22_s),
-    .up_rdata (up_es_rdata_23),
-    .up_ready (up_es_ready_23),
-    .up_rdata_out (up_es_rdata_23_s),
-    .up_ready_out (up_es_ready_23_s));
+  assign up_es_rdata_lane[23] = up_es_rdata_23;
+  assign up_es_ready_lane[23] = up_es_ready_23;
 
   assign up_ch_rst_23 = up_ch_rst;
   assign up_ch_user_ready_23 = up_ch_user_ready;
@@ -3528,88 +2172,32 @@ module axi_adxcvr #(
   assign up_ch_prbssel_23 = up_ch_prbssel;
   assign up_ch_prbscntreset_23 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_23 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[23] = up_ch_pll_locked_23;
+  assign up_ch_rst_done_lane[23] = up_ch_rst_done_23;
+  assign up_ch_prbserr_lane[23] = up_ch_prbserr_23;
+  assign up_ch_prbslocked_lane[23] = up_ch_prbslocked_23;
+  assign up_ch_bufstatus_lane[23] = up_ch_bufstatus_23;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (23),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_23 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_22_s),
-    .up_rst_done_in (up_ch_rst_done_22_s),
-    .up_prbserr_in (up_ch_prbserr_22_s),
-    .up_prbslocked_in (up_ch_prbslocked_22_s),
-    .up_bufstatus_in (up_ch_bufstatus_22_s),
-    .up_pll_locked (up_ch_pll_locked_23),
-    .up_rst_done (up_ch_rst_done_23),
-    .up_prbserr (up_ch_prbserr_23),
-    .up_prbslocked (up_ch_prbslocked_23),
-    .up_bufstatus (up_ch_bufstatus_23),
-    .up_pll_locked_out (up_ch_pll_locked_23_s),
-    .up_rst_done_out (up_ch_rst_done_23_s),
-    .up_prbserr_out (up_ch_prbserr_23_s),
-    .up_prbslocked_out (up_ch_prbslocked_23_s),
-    .up_bufstatus_out (up_ch_bufstatus_23_s));
-
+  assign up_ch_enb_23 = up_ch_enb_lane[23];
   assign up_ch_addr_23 = up_ch_addr;
   assign up_ch_wr_23 = up_ch_wr;
   assign up_ch_wdata_23 = up_ch_wdata;
+  assign up_ch_rdata_lane[23] = up_ch_rdata_23;
+  assign up_ch_ready_lane[23] = up_ch_ready_23;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (23),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_23 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_23),
-    .up_rdata_in (up_ch_rdata_22_s),
-    .up_ready_in (up_ch_ready_22_s),
-    .up_rdata (up_ch_rdata_23),
-    .up_ready (up_ch_ready_23),
-    .up_rdata_out (up_ch_rdata_23_s),
-    .up_ready_out (up_ch_ready_23_s));
-
+  assign up_cm_enb_24 = up_cm_enb_quad[6];
   assign up_cm_addr_24 = up_cm_addr;
   assign up_cm_wr_24 = up_cm_wr;
   assign up_cm_wdata_24 = up_cm_wdata;
+  assign up_cm_rdata_quad[6] = up_cm_rdata_24;
+  assign up_cm_ready_quad[6] = up_cm_ready_24;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (24),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_cm_24 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_cm_sel),
-    .up_enb (up_cm_enb),
-    .up_enb_out (up_cm_enb_24),
-    .up_rdata_in (up_cm_rdata_20_s),
-    .up_ready_in (up_cm_ready_20_s),
-    .up_rdata (up_cm_rdata_24),
-    .up_ready (up_cm_ready_24),
-    .up_rdata_out (up_cm_rdata_24_s),
-    .up_ready_out (up_cm_ready_24_s));
-
+  assign up_es_enb_24 = up_es_enb_lane[24];
   assign up_es_addr_24 = up_es_addr;
   assign up_es_wr_24 = up_es_wr;
   assign up_es_wdata_24 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (24),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_24 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_24),
-    .up_rdata_in (up_es_rdata_23_s),
-    .up_ready_in (up_es_ready_23_s),
-    .up_rdata (up_es_rdata_24),
-    .up_ready (up_es_ready_24),
-    .up_rdata_out (up_es_rdata_24_s),
-    .up_ready_out (up_es_ready_24_s));
+  assign up_es_rdata_lane[24] = up_es_rdata_24;
+  assign up_es_ready_lane[24] = up_es_ready_24;
 
   assign up_ch_rst_24 = up_ch_rst;
   assign up_ch_user_ready_24 = up_ch_user_ready;
@@ -3624,68 +2212,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_24 = up_ch_prbssel;
   assign up_ch_prbscntreset_24 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_24 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[24] = up_ch_pll_locked_24;
+  assign up_ch_rst_done_lane[24] = up_ch_rst_done_24;
+  assign up_ch_prbserr_lane[24] = up_ch_prbserr_24;
+  assign up_ch_prbslocked_lane[24] = up_ch_prbslocked_24;
+  assign up_ch_bufstatus_lane[24] = up_ch_bufstatus_24;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (24),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_24 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_23_s),
-    .up_rst_done_in (up_ch_rst_done_23_s),
-    .up_prbserr_in (up_ch_prbserr_23_s),
-    .up_prbslocked_in (up_ch_prbslocked_23_s),
-    .up_bufstatus_in (up_ch_bufstatus_23_s),
-    .up_pll_locked (up_ch_pll_locked_24),
-    .up_rst_done (up_ch_rst_done_24),
-    .up_prbserr (up_ch_prbserr_24),
-    .up_prbslocked (up_ch_prbslocked_24),
-    .up_bufstatus (up_ch_bufstatus_24),
-    .up_pll_locked_out (up_ch_pll_locked_24_s),
-    .up_rst_done_out (up_ch_rst_done_24_s),
-    .up_prbserr_out (up_ch_prbserr_24_s),
-    .up_prbslocked_out (up_ch_prbslocked_24_s),
-    .up_bufstatus_out (up_ch_bufstatus_24_s));
-
+  assign up_ch_enb_24 = up_ch_enb_lane[24];
   assign up_ch_addr_24 = up_ch_addr;
   assign up_ch_wr_24 = up_ch_wr;
   assign up_ch_wdata_24 = up_ch_wdata;
+  assign up_ch_rdata_lane[24] = up_ch_rdata_24;
+  assign up_ch_ready_lane[24] = up_ch_ready_24;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (24),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_24 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_24),
-    .up_rdata_in (up_ch_rdata_23_s),
-    .up_ready_in (up_ch_ready_23_s),
-    .up_rdata (up_ch_rdata_24),
-    .up_ready (up_ch_ready_24),
-    .up_rdata_out (up_ch_rdata_24_s),
-    .up_ready_out (up_ch_ready_24_s));
-
+  assign up_es_enb_25 = up_es_enb_lane[25];
   assign up_es_addr_25 = up_es_addr;
   assign up_es_wr_25 = up_es_wr;
   assign up_es_wdata_25 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (25),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_25 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_25),
-    .up_rdata_in (up_es_rdata_24_s),
-    .up_ready_in (up_es_ready_24_s),
-    .up_rdata (up_es_rdata_25),
-    .up_ready (up_es_ready_25),
-    .up_rdata_out (up_es_rdata_25_s),
-    .up_ready_out (up_es_ready_25_s));
+  assign up_es_rdata_lane[25] = up_es_rdata_25;
+  assign up_es_ready_lane[25] = up_es_ready_25;
 
   assign up_ch_rst_25 = up_ch_rst;
   assign up_ch_user_ready_25 = up_ch_user_ready;
@@ -3700,68 +2245,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_25 = up_ch_prbssel;
   assign up_ch_prbscntreset_25 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_25 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[25] = up_ch_pll_locked_25;
+  assign up_ch_rst_done_lane[25] = up_ch_rst_done_25;
+  assign up_ch_prbserr_lane[25] = up_ch_prbserr_25;
+  assign up_ch_prbslocked_lane[25] = up_ch_prbslocked_25;
+  assign up_ch_bufstatus_lane[25] = up_ch_bufstatus_25;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (25),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_25 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_24_s),
-    .up_rst_done_in (up_ch_rst_done_24_s),
-    .up_prbserr_in (up_ch_prbserr_24_s),
-    .up_prbslocked_in (up_ch_prbslocked_24_s),
-    .up_bufstatus_in (up_ch_bufstatus_24_s),
-    .up_pll_locked (up_ch_pll_locked_25),
-    .up_rst_done (up_ch_rst_done_25),
-    .up_prbserr (up_ch_prbserr_25),
-    .up_prbslocked (up_ch_prbslocked_25),
-    .up_bufstatus (up_ch_bufstatus_25),
-    .up_pll_locked_out (up_ch_pll_locked_25_s),
-    .up_rst_done_out (up_ch_rst_done_25_s),
-    .up_prbserr_out (up_ch_prbserr_25_s),
-    .up_prbslocked_out (up_ch_prbslocked_25_s),
-    .up_bufstatus_out (up_ch_bufstatus_25_s));
-
+  assign up_ch_enb_25 = up_ch_enb_lane[25];
   assign up_ch_addr_25 = up_ch_addr;
   assign up_ch_wr_25 = up_ch_wr;
   assign up_ch_wdata_25 = up_ch_wdata;
+  assign up_ch_rdata_lane[25] = up_ch_rdata_25;
+  assign up_ch_ready_lane[25] = up_ch_ready_25;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (25),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_25 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_25),
-    .up_rdata_in (up_ch_rdata_24_s),
-    .up_ready_in (up_ch_ready_24_s),
-    .up_rdata (up_ch_rdata_25),
-    .up_ready (up_ch_ready_25),
-    .up_rdata_out (up_ch_rdata_25_s),
-    .up_ready_out (up_ch_ready_25_s));
-
+  assign up_es_enb_26 = up_es_enb_lane[26];
   assign up_es_addr_26 = up_es_addr;
   assign up_es_wr_26 = up_es_wr;
   assign up_es_wdata_26 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (26),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_26 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_26),
-    .up_rdata_in (up_es_rdata_25_s),
-    .up_ready_in (up_es_ready_25_s),
-    .up_rdata (up_es_rdata_26),
-    .up_ready (up_es_ready_26),
-    .up_rdata_out (up_es_rdata_26_s),
-    .up_ready_out (up_es_ready_26_s));
+  assign up_es_rdata_lane[26] = up_es_rdata_26;
+  assign up_es_ready_lane[26] = up_es_ready_26;
 
   assign up_ch_rst_26 = up_ch_rst;
   assign up_ch_user_ready_26 = up_ch_user_ready;
@@ -3776,68 +2278,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_26 = up_ch_prbssel;
   assign up_ch_prbscntreset_26 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_26 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[26] = up_ch_pll_locked_26;
+  assign up_ch_rst_done_lane[26] = up_ch_rst_done_26;
+  assign up_ch_prbserr_lane[26] = up_ch_prbserr_26;
+  assign up_ch_prbslocked_lane[26] = up_ch_prbslocked_26;
+  assign up_ch_bufstatus_lane[26] = up_ch_bufstatus_26;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (26),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_26 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_25_s),
-    .up_rst_done_in (up_ch_rst_done_25_s),
-    .up_prbserr_in (up_ch_prbserr_25_s),
-    .up_prbslocked_in (up_ch_prbslocked_25_s),
-    .up_bufstatus_in (up_ch_bufstatus_25_s),
-    .up_pll_locked (up_ch_pll_locked_26),
-    .up_rst_done (up_ch_rst_done_26),
-    .up_prbserr (up_ch_prbserr_26),
-    .up_prbslocked (up_ch_prbslocked_26),
-    .up_bufstatus (up_ch_bufstatus_26),
-    .up_pll_locked_out (up_ch_pll_locked_26_s),
-    .up_rst_done_out (up_ch_rst_done_26_s),
-    .up_prbserr_out (up_ch_prbserr_26_s),
-    .up_prbslocked_out (up_ch_prbslocked_26_s),
-    .up_bufstatus_out (up_ch_bufstatus_26_s));
-
+  assign up_ch_enb_26 = up_ch_enb_lane[26];
   assign up_ch_addr_26 = up_ch_addr;
   assign up_ch_wr_26 = up_ch_wr;
   assign up_ch_wdata_26 = up_ch_wdata;
+  assign up_ch_rdata_lane[26] = up_ch_rdata_26;
+  assign up_ch_ready_lane[26] = up_ch_ready_26;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (26),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_26 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_26),
-    .up_rdata_in (up_ch_rdata_25_s),
-    .up_ready_in (up_ch_ready_25_s),
-    .up_rdata (up_ch_rdata_26),
-    .up_ready (up_ch_ready_26),
-    .up_rdata_out (up_ch_rdata_26_s),
-    .up_ready_out (up_ch_ready_26_s));
-
+  assign up_es_enb_27 = up_es_enb_lane[27];
   assign up_es_addr_27 = up_es_addr;
   assign up_es_wr_27 = up_es_wr;
   assign up_es_wdata_27 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (27),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_27 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_27),
-    .up_rdata_in (up_es_rdata_26_s),
-    .up_ready_in (up_es_ready_26_s),
-    .up_rdata (up_es_rdata_27),
-    .up_ready (up_es_ready_27),
-    .up_rdata_out (up_es_rdata_27_s),
-    .up_ready_out (up_es_ready_27_s));
+  assign up_es_rdata_lane[27] = up_es_rdata_27;
+  assign up_es_ready_lane[27] = up_es_ready_27;
 
   assign up_ch_rst_27 = up_ch_rst;
   assign up_ch_user_ready_27 = up_ch_user_ready;
@@ -3852,88 +2311,32 @@ module axi_adxcvr #(
   assign up_ch_prbssel_27 = up_ch_prbssel;
   assign up_ch_prbscntreset_27 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_27 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[27] = up_ch_pll_locked_27;
+  assign up_ch_rst_done_lane[27] = up_ch_rst_done_27;
+  assign up_ch_prbserr_lane[27] = up_ch_prbserr_27;
+  assign up_ch_prbslocked_lane[27] = up_ch_prbslocked_27;
+  assign up_ch_bufstatus_lane[27] = up_ch_bufstatus_27;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (27),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_27 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_26_s),
-    .up_rst_done_in (up_ch_rst_done_26_s),
-    .up_prbserr_in (up_ch_prbserr_26_s),
-    .up_prbslocked_in (up_ch_prbslocked_26_s),
-    .up_bufstatus_in (up_ch_bufstatus_26_s),
-    .up_pll_locked (up_ch_pll_locked_27),
-    .up_rst_done (up_ch_rst_done_27),
-    .up_prbserr (up_ch_prbserr_27),
-    .up_prbslocked (up_ch_prbslocked_27),
-    .up_bufstatus (up_ch_bufstatus_27),
-    .up_pll_locked_out (up_ch_pll_locked_27_s),
-    .up_rst_done_out (up_ch_rst_done_27_s),
-    .up_prbserr_out (up_ch_prbserr_27_s),
-    .up_prbslocked_out (up_ch_prbslocked_27_s),
-    .up_bufstatus_out (up_ch_bufstatus_27_s));
-
+  assign up_ch_enb_27 = up_ch_enb_lane[27];
   assign up_ch_addr_27 = up_ch_addr;
   assign up_ch_wr_27 = up_ch_wr;
   assign up_ch_wdata_27 = up_ch_wdata;
+  assign up_ch_rdata_lane[27] = up_ch_rdata_27;
+  assign up_ch_ready_lane[27] = up_ch_ready_27;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (27),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_27 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_27),
-    .up_rdata_in (up_ch_rdata_26_s),
-    .up_ready_in (up_ch_ready_26_s),
-    .up_rdata (up_ch_rdata_27),
-    .up_ready (up_ch_ready_27),
-    .up_rdata_out (up_ch_rdata_27_s),
-    .up_ready_out (up_ch_ready_27_s));
-
+  assign up_cm_enb_28 = up_cm_enb_quad[7];
   assign up_cm_addr_28 = up_cm_addr;
   assign up_cm_wr_28 = up_cm_wr;
   assign up_cm_wdata_28 = up_cm_wdata;
+  assign up_cm_rdata_quad[7] = up_cm_rdata_28;
+  assign up_cm_ready_quad[7] = up_cm_ready_28;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (28),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_cm_28 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_cm_sel),
-    .up_enb (up_cm_enb),
-    .up_enb_out (up_cm_enb_28),
-    .up_rdata_in (up_cm_rdata_24_s),
-    .up_ready_in (up_cm_ready_24_s),
-    .up_rdata (up_cm_rdata_28),
-    .up_ready (up_cm_ready_28),
-    .up_rdata_out (up_cm_rdata_28_s),
-    .up_ready_out (up_cm_ready_28_s));
-
+  assign up_es_enb_28 = up_es_enb_lane[28];
   assign up_es_addr_28 = up_es_addr;
   assign up_es_wr_28 = up_es_wr;
   assign up_es_wdata_28 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (28),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_28 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_28),
-    .up_rdata_in (up_es_rdata_27_s),
-    .up_ready_in (up_es_ready_27_s),
-    .up_rdata (up_es_rdata_28),
-    .up_ready (up_es_ready_28),
-    .up_rdata_out (up_es_rdata_28_s),
-    .up_ready_out (up_es_ready_28_s));
+  assign up_es_rdata_lane[28] = up_es_rdata_28;
+  assign up_es_ready_lane[28] = up_es_ready_28;
 
   assign up_ch_rst_28 = up_ch_rst;
   assign up_ch_user_ready_28 = up_ch_user_ready;
@@ -3948,68 +2351,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_28 = up_ch_prbssel;
   assign up_ch_prbscntreset_28 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_28 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[28] = up_ch_pll_locked_28;
+  assign up_ch_rst_done_lane[28] = up_ch_rst_done_28;
+  assign up_ch_prbserr_lane[28] = up_ch_prbserr_28;
+  assign up_ch_prbslocked_lane[28] = up_ch_prbslocked_28;
+  assign up_ch_bufstatus_lane[28] = up_ch_bufstatus_28;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (28),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_28 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_27_s),
-    .up_rst_done_in (up_ch_rst_done_27_s),
-    .up_prbserr_in (up_ch_prbserr_27_s),
-    .up_prbslocked_in (up_ch_prbslocked_27_s),
-    .up_bufstatus_in (up_ch_bufstatus_27_s),
-    .up_pll_locked (up_ch_pll_locked_28),
-    .up_rst_done (up_ch_rst_done_28),
-    .up_prbserr (up_ch_prbserr_28),
-    .up_prbslocked (up_ch_prbslocked_28),
-    .up_bufstatus (up_ch_bufstatus_28),
-    .up_pll_locked_out (up_ch_pll_locked_28_s),
-    .up_rst_done_out (up_ch_rst_done_28_s),
-    .up_prbserr_out (up_ch_prbserr_28_s),
-    .up_prbslocked_out (up_ch_prbslocked_28_s),
-    .up_bufstatus_out (up_ch_bufstatus_28_s));
-
+  assign up_ch_enb_28 = up_ch_enb_lane[28];
   assign up_ch_addr_28 = up_ch_addr;
   assign up_ch_wr_28 = up_ch_wr;
   assign up_ch_wdata_28 = up_ch_wdata;
+  assign up_ch_rdata_lane[28] = up_ch_rdata_28;
+  assign up_ch_ready_lane[28] = up_ch_ready_28;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (28),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_28 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_28),
-    .up_rdata_in (up_ch_rdata_27_s),
-    .up_ready_in (up_ch_ready_27_s),
-    .up_rdata (up_ch_rdata_28),
-    .up_ready (up_ch_ready_28),
-    .up_rdata_out (up_ch_rdata_28_s),
-    .up_ready_out (up_ch_ready_28_s));
-
+  assign up_es_enb_29 = up_es_enb_lane[29];
   assign up_es_addr_29 = up_es_addr;
   assign up_es_wr_29 = up_es_wr;
   assign up_es_wdata_29 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (29),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_29 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_29),
-    .up_rdata_in (up_es_rdata_28_s),
-    .up_ready_in (up_es_ready_28_s),
-    .up_rdata (up_es_rdata_29),
-    .up_ready (up_es_ready_29),
-    .up_rdata_out (up_es_rdata_29_s),
-    .up_ready_out (up_es_ready_29_s));
+  assign up_es_rdata_lane[29] = up_es_rdata_29;
+  assign up_es_ready_lane[29] = up_es_ready_29;
 
   assign up_ch_rst_29 = up_ch_rst;
   assign up_ch_user_ready_29 = up_ch_user_ready;
@@ -4024,68 +2384,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_29 = up_ch_prbssel;
   assign up_ch_prbscntreset_29 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_29 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[29] = up_ch_pll_locked_29;
+  assign up_ch_rst_done_lane[29] = up_ch_rst_done_29;
+  assign up_ch_prbserr_lane[29] = up_ch_prbserr_29;
+  assign up_ch_prbslocked_lane[29] = up_ch_prbslocked_29;
+  assign up_ch_bufstatus_lane[29] = up_ch_bufstatus_29;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (29),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_29 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_28_s),
-    .up_rst_done_in (up_ch_rst_done_28_s),
-    .up_prbserr_in (up_ch_prbserr_28_s),
-    .up_prbslocked_in (up_ch_prbslocked_28_s),
-    .up_bufstatus_in (up_ch_bufstatus_28_s),
-    .up_pll_locked (up_ch_pll_locked_29),
-    .up_rst_done (up_ch_rst_done_29),
-    .up_prbserr (up_ch_prbserr_29),
-    .up_prbslocked (up_ch_prbslocked_29),
-    .up_bufstatus (up_ch_bufstatus_29),
-    .up_pll_locked_out (up_ch_pll_locked_29_s),
-    .up_rst_done_out (up_ch_rst_done_29_s),
-    .up_prbserr_out (up_ch_prbserr_29_s),
-    .up_prbslocked_out (up_ch_prbslocked_29_s),
-    .up_bufstatus_out (up_ch_bufstatus_29_s));
-
+  assign up_ch_enb_29 = up_ch_enb_lane[29];
   assign up_ch_addr_29 = up_ch_addr;
   assign up_ch_wr_29 = up_ch_wr;
   assign up_ch_wdata_29 = up_ch_wdata;
+  assign up_ch_rdata_lane[29] = up_ch_rdata_29;
+  assign up_ch_ready_lane[29] = up_ch_ready_29;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (29),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_29 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_29),
-    .up_rdata_in (up_ch_rdata_28_s),
-    .up_ready_in (up_ch_ready_28_s),
-    .up_rdata (up_ch_rdata_29),
-    .up_ready (up_ch_ready_29),
-    .up_rdata_out (up_ch_rdata_29_s),
-    .up_ready_out (up_ch_ready_29_s));
-
+  assign up_es_enb_30 = up_es_enb_lane[30];
   assign up_es_addr_30 = up_es_addr;
   assign up_es_wr_30 = up_es_wr;
   assign up_es_wdata_30 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (30),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_30 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_30),
-    .up_rdata_in (up_es_rdata_29_s),
-    .up_ready_in (up_es_ready_29_s),
-    .up_rdata (up_es_rdata_30),
-    .up_ready (up_es_ready_30),
-    .up_rdata_out (up_es_rdata_30_s),
-    .up_ready_out (up_es_ready_30_s));
+  assign up_es_rdata_lane[30] = up_es_rdata_30;
+  assign up_es_ready_lane[30] = up_es_ready_30;
 
   assign up_ch_rst_30 = up_ch_rst;
   assign up_ch_user_ready_30 = up_ch_user_ready;
@@ -4100,68 +2417,25 @@ module axi_adxcvr #(
   assign up_ch_prbssel_30 = up_ch_prbssel;
   assign up_ch_prbscntreset_30 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_30 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[30] = up_ch_pll_locked_30;
+  assign up_ch_rst_done_lane[30] = up_ch_rst_done_30;
+  assign up_ch_prbserr_lane[30] = up_ch_prbserr_30;
+  assign up_ch_prbslocked_lane[30] = up_ch_prbslocked_30;
+  assign up_ch_bufstatus_lane[30] = up_ch_bufstatus_30;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (30),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_30 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_29_s),
-    .up_rst_done_in (up_ch_rst_done_29_s),
-    .up_prbserr_in (up_ch_prbserr_29_s),
-    .up_prbslocked_in (up_ch_prbslocked_29_s),
-    .up_bufstatus_in (up_ch_bufstatus_29_s),
-    .up_pll_locked (up_ch_pll_locked_30),
-    .up_rst_done (up_ch_rst_done_30),
-    .up_prbserr (up_ch_prbserr_30),
-    .up_prbslocked (up_ch_prbslocked_30),
-    .up_bufstatus (up_ch_bufstatus_30),
-    .up_pll_locked_out (up_ch_pll_locked_30_s),
-    .up_rst_done_out (up_ch_rst_done_30_s),
-    .up_prbserr_out (up_ch_prbserr_30_s),
-    .up_prbslocked_out (up_ch_prbslocked_30_s),
-    .up_bufstatus_out (up_ch_bufstatus_30_s));
-
+  assign up_ch_enb_30 = up_ch_enb_lane[30];
   assign up_ch_addr_30 = up_ch_addr;
   assign up_ch_wr_30 = up_ch_wr;
   assign up_ch_wdata_30 = up_ch_wdata;
+  assign up_ch_rdata_lane[30] = up_ch_rdata_30;
+  assign up_ch_ready_lane[30] = up_ch_ready_30;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (30),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_30 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_30),
-    .up_rdata_in (up_ch_rdata_29_s),
-    .up_ready_in (up_ch_ready_29_s),
-    .up_rdata (up_ch_rdata_30),
-    .up_ready (up_ch_ready_30),
-    .up_rdata_out (up_ch_rdata_30_s),
-    .up_ready_out (up_ch_ready_30_s));
-
+  assign up_es_enb_31 = up_es_enb_lane[31];
   assign up_es_addr_31 = up_es_addr;
   assign up_es_wr_31 = up_es_wr;
   assign up_es_wdata_31 = up_es_wdata;
-
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (31),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_es_31 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_es_sel),
-    .up_enb (up_es_enb),
-    .up_enb_out (up_es_enb_31),
-    .up_rdata_in (up_es_rdata_30_s),
-    .up_ready_in (up_es_ready_30_s),
-    .up_rdata (up_es_rdata_31),
-    .up_ready (up_es_ready_31),
-    .up_rdata_out (up_es_rdata_31_s),
-    .up_ready_out (up_es_ready_31_s));
+  assign up_es_rdata_lane[31] = up_es_rdata_31;
+  assign up_es_ready_lane[31] = up_es_ready_31;
 
   assign up_ch_rst_31 = up_ch_rst;
   assign up_ch_user_ready_31 = up_ch_user_ready;
@@ -4176,48 +2450,128 @@ module axi_adxcvr #(
   assign up_ch_prbssel_31 = up_ch_prbssel;
   assign up_ch_prbscntreset_31 = up_ch_prbscntreset;
   assign up_ch_bufstatus_rst_31 = up_ch_bufstatus_rst;
+  assign up_ch_pll_locked_lane[31] = up_ch_pll_locked_31;
+  assign up_ch_rst_done_lane[31] = up_ch_rst_done_31;
+  assign up_ch_prbserr_lane[31] = up_ch_prbserr_31;
+  assign up_ch_prbslocked_lane[31] = up_ch_prbslocked_31;
+  assign up_ch_bufstatus_lane[31] = up_ch_bufstatus_31;
 
-  axi_adxcvr_mstatus #(
-    .XCVR_ID (31),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mstatus_ch_31 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_pll_locked_in (up_ch_pll_locked_30_s),
-    .up_rst_done_in (up_ch_rst_done_30_s),
-    .up_prbserr_in (up_ch_prbserr_30_s),
-    .up_prbslocked_in (up_ch_prbslocked_30_s),
-    .up_bufstatus_in (up_ch_bufstatus_30_s),
-    .up_pll_locked (up_ch_pll_locked_31),
-    .up_rst_done (up_ch_rst_done_31),
-    .up_prbserr (up_ch_prbserr_31),
-    .up_prbslocked (up_ch_prbslocked_31),
-    .up_bufstatus (up_ch_bufstatus_31),
-    .up_pll_locked_out (up_ch_pll_locked_31_s),
-    .up_rst_done_out (up_ch_rst_done_31_s),
-    .up_prbserr_out (up_ch_prbserr_31_s),
-    .up_prbslocked_out (up_ch_prbslocked_31_s),
-    .up_bufstatus_out (up_ch_bufstatus_31_s));
-
+  assign up_ch_enb_31 = up_ch_enb_lane[31];
   assign up_ch_addr_31 = up_ch_addr;
   assign up_ch_wr_31 = up_ch_wr;
   assign up_ch_wdata_31 = up_ch_wdata;
+  assign up_ch_rdata_lane[31] = up_ch_rdata_31;
+  assign up_ch_ready_lane[31] = up_ch_ready_31;
 
-  axi_adxcvr_mdrp #(
-    .XCVR_ID (31),
-    .NUM_OF_LANES (NUM_OF_LANES)
-  ) i_mdrp_ch_31 (
-    .up_rstn (up_rstn),
-    .up_clk (up_clk),
-    .up_sel (up_ch_sel),
-    .up_enb (up_ch_enb),
-    .up_enb_out (up_ch_enb_31),
-    .up_rdata_in (up_ch_rdata_30_s),
-    .up_ready_in (up_ch_ready_30_s),
-    .up_rdata (up_ch_rdata_31),
-    .up_ready (up_ch_ready_31),
-    .up_rdata_out (up_ch_rdata_31_s),
-    .up_ready_out (up_ch_ready_31_s));
+  assign up_cm_rdata_chain[0] = 16'd0;
+  assign up_cm_ready_chain[0] = 1'd0;
+  assign up_es_rdata_chain[0] = 16'd0;
+  assign up_es_ready_chain[0] = 1'd0;
+  assign up_ch_rdata_chain[0] = 16'd0;
+  assign up_ch_ready_chain[0] = 1'd0;
+  assign up_ch_pll_locked_chain[0] = 1'd1;
+  assign up_ch_rst_done_chain[0] = 1'd1;
+  assign up_ch_prbserr_chain[0] = 1'd0;
+  assign up_ch_prbslocked_chain[0] = 1'd1;
+  assign up_ch_bufstatus_chain[0] = 2'd0;
+
+  genvar n;
+
+  generate
+  for (n = 0; n < 8; n = n + 1) begin: g_cm
+    if (4*n < NUM_OF_LANES) begin: g_stage
+      axi_adxcvr_mdrp #(
+        .XCVR_ID (4*n),
+        .NUM_OF_LANES (NUM_OF_LANES)
+      ) i_mdrp_cm (
+        .up_rstn (up_rstn),
+        .up_clk (up_clk),
+        .up_sel (up_cm_sel),
+        .up_enb (up_cm_enb),
+        .up_enb_out (up_cm_enb_quad[n]),
+        .up_rdata_in (up_cm_rdata_chain[n]),
+        .up_ready_in (up_cm_ready_chain[n]),
+        .up_rdata (up_cm_rdata_quad[n]),
+        .up_ready (up_cm_ready_quad[n]),
+        .up_rdata_out (up_cm_rdata_chain[n+1]),
+        .up_ready_out (up_cm_ready_chain[n+1]));
+    end else begin: g_bypass
+      assign up_cm_enb_quad[n] = 1'd0;
+      assign up_cm_rdata_chain[n+1] = up_cm_rdata_chain[n];
+      assign up_cm_ready_chain[n+1] = up_cm_ready_chain[n];
+    end
+  end
+
+  for (n = 0; n < 32; n = n + 1) begin: g_ch
+    if (n < NUM_OF_LANES) begin: g_stage
+      axi_adxcvr_mdrp #(
+        .XCVR_ID (n),
+        .NUM_OF_LANES (NUM_OF_LANES)
+      ) i_mdrp_es (
+        .up_rstn (up_rstn),
+        .up_clk (up_clk),
+        .up_sel (up_es_sel),
+        .up_enb (up_es_enb),
+        .up_enb_out (up_es_enb_lane[n]),
+        .up_rdata_in (up_es_rdata_chain[n]),
+        .up_ready_in (up_es_ready_chain[n]),
+        .up_rdata (up_es_rdata_lane[n]),
+        .up_ready (up_es_ready_lane[n]),
+        .up_rdata_out (up_es_rdata_chain[n+1]),
+        .up_ready_out (up_es_ready_chain[n+1]));
+
+      axi_adxcvr_mstatus #(
+        .XCVR_ID (n),
+        .NUM_OF_LANES (NUM_OF_LANES)
+      ) i_mstatus_ch (
+        .up_rstn (up_rstn),
+        .up_clk (up_clk),
+        .up_pll_locked_in (up_ch_pll_locked_chain[n]),
+        .up_rst_done_in (up_ch_rst_done_chain[n]),
+        .up_prbserr_in (up_ch_prbserr_chain[n]),
+        .up_prbslocked_in (up_ch_prbslocked_chain[n]),
+        .up_bufstatus_in (up_ch_bufstatus_chain[n]),
+        .up_pll_locked (up_ch_pll_locked_lane[n]),
+        .up_rst_done (up_ch_rst_done_lane[n]),
+        .up_prbserr (up_ch_prbserr_lane[n]),
+        .up_prbslocked (up_ch_prbslocked_lane[n]),
+        .up_bufstatus (up_ch_bufstatus_lane[n]),
+        .up_pll_locked_out (up_ch_pll_locked_chain[n+1]),
+        .up_rst_done_out (up_ch_rst_done_chain[n+1]),
+        .up_prbserr_out (up_ch_prbserr_chain[n+1]),
+        .up_prbslocked_out (up_ch_prbslocked_chain[n+1]),
+        .up_bufstatus_out (up_ch_bufstatus_chain[n+1]));
+
+      axi_adxcvr_mdrp #(
+        .XCVR_ID (n),
+        .NUM_OF_LANES (NUM_OF_LANES)
+      ) i_mdrp_ch (
+        .up_rstn (up_rstn),
+        .up_clk (up_clk),
+        .up_sel (up_ch_sel),
+        .up_enb (up_ch_enb),
+        .up_enb_out (up_ch_enb_lane[n]),
+        .up_rdata_in (up_ch_rdata_chain[n]),
+        .up_ready_in (up_ch_ready_chain[n]),
+        .up_rdata (up_ch_rdata_lane[n]),
+        .up_ready (up_ch_ready_lane[n]),
+        .up_rdata_out (up_ch_rdata_chain[n+1]),
+        .up_ready_out (up_ch_ready_chain[n+1]));
+    end else begin: g_bypass
+      assign up_es_enb_lane[n] = 1'd0;
+      assign up_es_rdata_chain[n+1] = up_es_rdata_chain[n];
+      assign up_es_ready_chain[n+1] = up_es_ready_chain[n];
+      assign up_ch_pll_locked_chain[n+1] = up_ch_pll_locked_chain[n];
+      assign up_ch_rst_done_chain[n+1] = up_ch_rst_done_chain[n];
+      assign up_ch_prbserr_chain[n+1] = up_ch_prbserr_chain[n];
+      assign up_ch_prbslocked_chain[n+1] = up_ch_prbslocked_chain[n];
+      assign up_ch_bufstatus_chain[n+1] = up_ch_bufstatus_chain[n];
+      assign up_ch_enb_lane[n] = 1'd0;
+      assign up_ch_rdata_chain[n+1] = up_ch_rdata_chain[n];
+      assign up_ch_ready_chain[n+1] = up_ch_ready_chain[n];
+    end
+  end
+  endgenerate
 
   // Versal eye scan runs in software through the quad registers.
   generate
@@ -4232,8 +2586,8 @@ module axi_adxcvr #(
     .up_es_addr (up_es_addr),
     .up_es_wr (up_es_wr),
     .up_es_wdata (up_es_wdata),
-    .up_es_rdata (up_es_rdata_31_s),
-    .up_es_ready (up_es_ready_31_s),
+    .up_es_rdata (up_es_rdata_chain[32]),
+    .up_es_ready (up_es_ready_chain[32]),
     .up_ch_lpm_dfe_n (up_ch_lpm_dfe_n),
     .up_es_req (up_es_req),
     .up_es_ack (up_es_ack),
@@ -4346,18 +2700,18 @@ module axi_adxcvr #(
     .up_cm_addr (up_cm_addr),
     .up_cm_wr (up_cm_wr),
     .up_cm_wdata (up_cm_wdata),
-    .up_cm_rdata (up_cm_rdata_28_s),
-    .up_cm_ready (up_cm_ready_28_s),
-    .up_ch_pll_locked (up_ch_pll_locked_31_s),
+    .up_cm_rdata (up_cm_rdata_chain[8]),
+    .up_cm_ready (up_cm_ready_chain[8]),
+    .up_ch_pll_locked (up_ch_pll_locked_chain[32]),
     .up_ch_rst (up_ch_rst),
     .up_ch_user_ready (up_ch_user_ready),
-    .up_ch_rst_done (up_ch_rst_done_31_s),
+    .up_ch_rst_done (up_ch_rst_done_chain[32]),
     .up_ch_prbsforceerr (up_ch_prbsforceerr),
     .up_ch_prbssel (up_ch_prbssel),
     .up_ch_prbscntreset (up_ch_prbscntreset),
-    .up_ch_prbserr (up_ch_prbserr_31_s),
-    .up_ch_prbslocked (up_ch_prbslocked_31_s),
-    .up_ch_bufstatus (up_ch_bufstatus_31_s),
+    .up_ch_prbserr (up_ch_prbserr_chain[32]),
+    .up_ch_prbslocked (up_ch_prbslocked_chain[32]),
+    .up_ch_bufstatus (up_ch_bufstatus_chain[32]),
     .up_ch_bufstatus_rst (up_ch_bufstatus_rst),
     .up_ch_lpm_dfe_n (up_ch_lpm_dfe_n),
     .up_ch_rate (up_ch_rate),
@@ -4371,8 +2725,8 @@ module axi_adxcvr #(
     .up_ch_addr (up_ch_addr),
     .up_ch_wr (up_ch_wr),
     .up_ch_wdata (up_ch_wdata),
-    .up_ch_rdata (up_ch_rdata_31_s),
-    .up_ch_ready (up_ch_ready_31_s),
+    .up_ch_rdata (up_ch_rdata_chain[32]),
+    .up_ch_ready (up_ch_ready_chain[32]),
     .up_es_sel (up_es_sel),
     .up_es_req (up_es_req),
     .up_es_ack (up_es_ack),
