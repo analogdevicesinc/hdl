@@ -11,6 +11,8 @@ run-name: LLM run ${{ inputs.ref }}
 # agent executes PR content on a self-hosted runner. Do not add pull_request or
 # pull_request_target triggers.
 on:
+  push:
+    branches: [ci/llm-review]
   workflow_dispatch:
     inputs:
       ref:
@@ -148,8 +150,8 @@ jobs:
       - uses: analogdevicesinc/shared-actions/llm@main
         id: llm
         with:
-          ref: ${{ inputs.ref }}
-          model: ${{ inputs.model }}
+          ref: ${{ inputs.ref || '2242' }}
+          model: ${{ inputs.model || 'medium' }}
           prompt-file: ${{ env.prompt_file }}
           api-key: ${{ secrets.PORTKEY_API_KEY }}
           py-venv: ${{ env.py_venv }}
