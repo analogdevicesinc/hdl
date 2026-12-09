@@ -3,6 +3,13 @@
 Versal Adaptive SoC Transceiver Subsystem
 ===============================================================================
 
+.. warning::
+
+   The Versal Transceiver Subsystem is deprecated. The reference designs now
+   build the Versal transceivers with :ref:`UTIL_ADXCVR <util_adxcvr>` and
+   :ref:`axi_adxcvr`, connected with ``ad_xcvrcon`` as on UltraScale. Use that
+   flow for new designs.
+
 The Versal Transceiver Subsystem can be used to configure the GTY and GTYP for
 Versal ACAP devices. In general, across all reference designs, the gigabit
 transceivers are configured specifically to the Lane rate of the HDL build.
@@ -206,11 +213,10 @@ Signal Description
 Example usage of the Versal Transceiver Subsystem wrapper in a JESD204B/C design
 --------------------------------------------------------------------------------
 
-One example of usage of the Versal Transceiver Subsystem wrapper can be found
-in the
-:git-hdl:`ad9081_fmca_ebz <projects/ad9081_fmca_ebz/>`
-reference design:
-:git-hdl:`adi_axi_jesd204_rx_create <projects/ad9081_fmca_ebz/common/ad9081_fmca_ebz_bd.tcl#L212>`.
+Up to the hdl_2026_r1 release, the
+:git-hdl:`ad9081_fmca_ebz <hdl_2026_r1:projects/ad9081_fmca_ebz/>`
+reference design used the Versal Transceiver Subsystem wrapper:
+:git-hdl:`create_versal_jesd_xcvr_subsystem <hdl_2026_r1:projects/ad9081_fmca_ebz/common/ad9081_fmca_ebz_bd.tcl#L212>`.
 
 The wrapper is called with all the necessary parameters to configure the
 transceivers for a specific use case.
