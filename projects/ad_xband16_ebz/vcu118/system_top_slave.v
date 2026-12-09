@@ -108,7 +108,7 @@ module system_top_slave (
 
   output        ltc6953_csn,
   output        ltc6952_csn,
-  output        ad4030_csn,
+  output        adf4030_csn,
   output        vco_csn,
 
   output  [0:3] hsci_ckin_p,
@@ -261,7 +261,7 @@ module system_top_slave (
 
   // spi
   assign art_csb = spi_2_csn[3:0];
-  assign ad4030_csn = spi_2_csn[4];
+  assign adf4030_csn = spi_2_csn[4];
   assign vco_csn = spi_2_csn[5];
   assign ltc6952_csn = spi_2_csn[6];
   assign ltc6953_csn = spi_2_csn[7];
