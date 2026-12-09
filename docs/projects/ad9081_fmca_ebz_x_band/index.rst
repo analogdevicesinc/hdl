@@ -509,12 +509,6 @@ HDL related
    * - JESD204
      - :git-hdl:`library/jesd204`
      - :ref:`jesd204`
-   * - JESD204_VERSAL_GT_ADAPTER_RX
-     - :git-hdl:`library/jesd204/jesd204_versal_gt_adapter_rx`
-     - ---
-   * - JESD204_VERSAL_GT_ADAPTER_TX
-     - :git-hdl:`library/jesd204/jesd204_versal_gt_adapter_tx`
-     - ---
    * - SYSID_ROM
      - :git-hdl:`library/sysid_rom`
      - :ref:`axi_sysid`
