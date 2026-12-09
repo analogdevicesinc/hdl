@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2014-2023 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2014-2023, 2026 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -57,7 +57,12 @@ module axi_adxcvr #(
   parameter   [ 4:0]  TX_POSTCURSOR = 5'd0,
   parameter   [ 4:0]  TX_PRECURSOR = 5'd0,
   parameter   [ 1:0]  SYS_CLK_SEL = 2'd3,
-  parameter   [ 2:0]  OUT_CLK_SEL = 3'd4
+  parameter   [ 2:0]  OUT_CLK_SEL = 3'd4,
+  parameter   integer NUM_RATES = 1,
+  parameter  [255:0]  LANE_RATES_KHZ = 256'd0,
+  parameter  [ 31:0]  REF_CLK_KHZ = 32'd0,
+  parameter   integer NUM_OF_QUADS = 0,
+  parameter  [255:0]  LANE_SLOTS = 256'h1f1e1d1c_1b1a1918_17161514_13121110_0f0e0d0c_0b0a0908_07060504_03020100
 ) (
   output          up_cm_enb_0,
   output  [11:0]  up_cm_addr_0,
@@ -1173,6 +1178,15 @@ module axi_adxcvr #(
 
   input           s_axi_aclk,
   input           s_axi_aresetn,
+  output  [  7:0]  up_qm_enb,
+  output  [127:0]  up_qm_addr,
+  output  [  7:0]  up_qm_wr,
+  output  [255:0]  up_qm_wdata,
+  input   [255:0]  up_qm_rdata,
+  input   [  7:0]  up_qm_ready,
+  input   [  7:0]  up_qm_slverr,
+  input   [  7:0]  up_qm_powergood,
+
   output          up_status,
   output          up_pll_rst,
 
@@ -1573,7 +1587,7 @@ module axi_adxcvr #(
   wire    [ 9:0]  up_raddr;
   wire    [31:0]  up_rdata;
   wire            up_rack;
-  wire    [15:0]  up_es_reset;
+  wire    [31:0]  up_es_reset;
 
   assign  up_es_reset_0 = up_es_reset[0];
   assign  up_es_reset_1 = up_es_reset[1];
@@ -1591,6 +1605,22 @@ module axi_adxcvr #(
   assign  up_es_reset_13 = up_es_reset[13];
   assign  up_es_reset_14 = up_es_reset[14];
   assign  up_es_reset_15 = up_es_reset[15];
+  assign  up_es_reset_16 = up_es_reset[16];
+  assign  up_es_reset_17 = up_es_reset[17];
+  assign  up_es_reset_18 = up_es_reset[18];
+  assign  up_es_reset_19 = up_es_reset[19];
+  assign  up_es_reset_20 = up_es_reset[20];
+  assign  up_es_reset_21 = up_es_reset[21];
+  assign  up_es_reset_22 = up_es_reset[22];
+  assign  up_es_reset_23 = up_es_reset[23];
+  assign  up_es_reset_24 = up_es_reset[24];
+  assign  up_es_reset_25 = up_es_reset[25];
+  assign  up_es_reset_26 = up_es_reset[26];
+  assign  up_es_reset_27 = up_es_reset[27];
+  assign  up_es_reset_28 = up_es_reset[28];
+  assign  up_es_reset_29 = up_es_reset[29];
+  assign  up_es_reset_30 = up_es_reset[30];
+  assign  up_es_reset_31 = up_es_reset[31];
 
   // channel broadcast
 
@@ -4189,6 +4219,9 @@ module axi_adxcvr #(
     .up_rdata_out (up_ch_rdata_31_s),
     .up_ready_out (up_ch_ready_31_s));
 
+  // Versal eye scan runs in software through the quad registers.
+  generate
+  if (XCVR_TYPE < 11) begin : g_es
   axi_adxcvr_es #(
     .XCVR_TYPE (XCVR_TYPE),
     .TX_OR_RX_N (TX_OR_RX_N)
@@ -4233,6 +4266,60 @@ module axi_adxcvr #(
     .up_axi_rdata (m_axi_rdata),
     .up_axi_rresp (m_axi_rresp),
     .up_axi_rready (m_axi_rready));
+  end else begin : g_no_es
+    assign up_es_enb = 1'b0;
+    assign up_es_addr = 12'd0;
+    assign up_es_wr = 1'b0;
+    assign up_es_wdata = 16'd0;
+    assign up_es_ack = 1'b0;
+    assign up_es_status = 1'b0;
+    assign m_axi_awvalid = 1'b0;
+    assign m_axi_awaddr = 32'd0;
+    assign m_axi_awprot = 3'd0;
+    assign m_axi_wvalid = 1'b0;
+    assign m_axi_wdata = 32'd0;
+    assign m_axi_wstrb = 4'd0;
+    assign m_axi_bready = 1'b0;
+    assign m_axi_arvalid = 1'b0;
+    assign m_axi_araddr = 32'd0;
+    assign m_axi_arprot = 3'd0;
+    assign m_axi_rready = 1'b0;
+  end
+  endgenerate
+
+  wire    [31:0]  up_rdata_core;
+  wire    [31:0]  up_rdata_versal;
+  wire            up_pg_n;
+
+  axi_adxcvr_versal_regs #(
+    .XCVR_TYPE (XCVR_TYPE),
+    .TX_OR_RX_N (TX_OR_RX_N),
+    .NUM_OF_LANES (NUM_OF_LANES),
+    .NUM_RATES (NUM_RATES),
+    .LANE_RATES_KHZ (LANE_RATES_KHZ),
+    .REF_CLK_KHZ (REF_CLK_KHZ),
+    .NUM_OF_QUADS (NUM_OF_QUADS),
+    .LANE_SLOTS (LANE_SLOTS)
+  ) i_versal_regs (
+    .up_rstn (up_rstn),
+    .up_clk (up_clk),
+    .up_wreq (up_wreq),
+    .up_waddr (up_waddr),
+    .up_wdata (up_wdata),
+    .up_rreq (up_rreq),
+    .up_raddr (up_raddr),
+    .up_rdata (up_rdata_versal),
+    .up_pg_n (up_pg_n),
+    .up_qm_enb (up_qm_enb),
+    .up_qm_addr (up_qm_addr),
+    .up_qm_wr (up_qm_wr),
+    .up_qm_wdata (up_qm_wdata),
+    .up_qm_rdata (up_qm_rdata),
+    .up_qm_ready (up_qm_ready),
+    .up_qm_slverr (up_qm_slverr),
+    .up_qm_powergood (up_qm_powergood));
+
+  assign up_rdata = up_rdata_core | up_rdata_versal;
 
   axi_adxcvr_up #(
     .ID (ID),
@@ -4310,7 +4397,8 @@ module axi_adxcvr #(
     .up_wack (up_wack),
     .up_rreq (up_rreq),
     .up_raddr (up_raddr),
-    .up_rdata (up_rdata),
+    .up_pg_n (up_pg_n),
+    .up_rdata (up_rdata_core),
     .up_rack (up_rack));
 
   up_axi #(

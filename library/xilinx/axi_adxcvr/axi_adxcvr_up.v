@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2014-2023 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2014-2023, 2026 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -75,6 +75,7 @@ module axi_adxcvr_up #(
   output              up_ch_rst,
   output              up_ch_user_ready,
   input               up_ch_rst_done,
+  input               up_pg_n,
   output              up_ch_prbsforceerr,
   output     [ 3:0]   up_ch_prbssel,
   output              up_ch_prbscntreset,
@@ -101,7 +102,7 @@ module axi_adxcvr_up #(
 
   output     [ 7:0]   up_es_sel,
   output              up_es_req,
-  output reg [15:0]   up_es_reset = 'h0,
+  output reg [31:0]   up_es_reset = 'h0,
   input               up_es_ack,
   output     [ 4:0]   up_es_pscale,
   output     [ 1:0]   up_es_vrange,
@@ -135,7 +136,7 @@ module axi_adxcvr_up #(
 
   // parameters
 
-  localparam  [31:0]  VERSION = 32'h00110561;
+  localparam  [31:0]  VERSION = 32'h00110661;
 
   // internal registers
 
@@ -494,7 +495,7 @@ module axi_adxcvr_up #(
         up_ies_status <= up_ies_status & ~up_wdata[0];
       end
       if ((up_wreq == 1'b1) && (up_waddr == 10'h02f)) begin
-        up_es_reset <= up_wdata[15:0];
+        up_es_reset <= up_wdata;
       end
     end
   end
@@ -534,7 +535,7 @@ module axi_adxcvr_up #(
           10'h001: up_rdata_d <= ID;
           10'h002: up_rdata_d <= up_scratch;
           10'h004: up_rdata_d <= {30'd0, up_bufstatus_rst, up_resetn};
-          10'h005: up_rdata_d <= {25'd0, up_ch_bufstatus[1], up_ch_bufstatus[0], ~up_ch_pll_locked, 3'b0, up_status_int};
+          10'h005: up_rdata_d <= {24'd0, up_pg_n, up_ch_bufstatus[1], up_ch_bufstatus[0], ~up_ch_pll_locked, 3'b0, up_status_int};
           10'h006: up_rdata_d <= {17'd0, up_user_ready_cnt, up_rst_cnt, up_pll_rst_cnt};
           10'h007: up_rdata_d <= {FPGA_TECHNOLOGY,FPGA_FAMILY,SPEED_GRADE,DEV_PACKAGE}; // [8,8,8,8]
           10'h008: up_rdata_d <= {19'd0, up_lpm_dfe_n, 1'd0, up_rate, 2'd0, up_sys_clk_sel, 1'd0, up_out_clk_sel};
@@ -553,7 +554,7 @@ module axi_adxcvr_up #(
           10'h02c: up_rdata_d <= {20'd0, up_ies_hoffset_step};
           10'h02d: up_rdata_d <= up_ies_start_addr;
           10'h02e: up_rdata_d <= {31'd0, up_es_status};
-          10'h02f: up_rdata_d <= {16'd0, up_es_reset};
+          10'h02f: up_rdata_d <= up_es_reset;
           10'h030: up_rdata_d <= up_tx_diffctrl;
           10'h031: up_rdata_d <= up_tx_postcursor;
           10'h032: up_rdata_d <= up_tx_precursor;

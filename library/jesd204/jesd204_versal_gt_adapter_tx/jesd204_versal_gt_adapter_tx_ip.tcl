@@ -95,10 +95,17 @@ set_property -dict [list \
   value_validation_pairs {64B66B 2 8B10B 1} \
 ] [ipx::get_user_parameters LINK_MODE -of_objects [ipx::current_core]]
 
+# txdata is as wide as the per-lane data port of the Wizard
+set_property -dict [list \
+  value_tcl_expr {expr {$TRANSCEIVER eq "GTM" ? 256 : 128}} \
+  enablement_value false \
+] [ipx::get_user_parameters DATA_WIDTH -of_objects [ipx::current_core]]
+
 set_property enablement_dependency {$TRANSCEIVER == "GTM" && $LINK_MODE == 2} \
   [ipx::get_ports phy_clk -of_objects [ipx::current_core]]
 
 set_property enablement_dependency {$TRANSCEIVER == "GTM"} \
   [ipx::get_ports phy_rstn -of_objects [ipx::current_core]]
 
+ipx::create_xgui_files [ipx::current_core]
 ipx::save_core [ipx::current_core]
