@@ -93,6 +93,13 @@ set_property  -dict {PACKAGE_PIN  U5  IOSTANDARD LVCMOS18} [get_ports fmc_txen] 
 
 create_clock -name tx_ref_clk   -period 3.2 [get_ports tx_ref_clk_p]
 
+# SPI clock from axi_spi_fmc (100 MHz / C_SCK_RATIO 8 = 12.5 MHz),
+# clocks the ad_3w_spi turnaround logic in system_top
+create_generated_clock -name spi_fmc_sck \
+  -source [get_pins i_system_wrapper/system_i/axi_spi_fmc/ext_spi_clk] \
+  -divide_by 8 \
+  [get_pins i_system_wrapper/system_i/axi_spi_fmc/sck_o]
+
 # Assumption is that REFCLK and SYSREF have similar propagation delay,
 # and the SYSREF is a source synchronous Center-Aligned signal to REFCLK
 

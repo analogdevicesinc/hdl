@@ -127,17 +127,19 @@ module system_top (
     .dio_p (fmc_txen));
 
   /* Board GPIOS. Buttons, LEDs, etc... */
-  assign gpio_i[24: 8] = gpio_bd_i;
+  assign gpio_i[20: 8] = gpio_bd_i;
   assign gpio_bd_o = gpio_o[7:0];
 
   assign gpio_i[94:48] = gpio_o[94:48];
   assign gpio_i[47:32] = gpio_o[47:32];
   assign gpio_i[31:26] = gpio_o[31:26];
+  assign gpio_i[24:21] = gpio_o[24:21];
   assign gpio_i[ 7: 0] = gpio_o[7:0];
 
   system_wrapper i_system_wrapper (
     .gpio_i (gpio_i),
     .gpio_o (gpio_o),
+    .gpio_t (gpio_t),
     .spi0_csn (),
     .spi0_miso (),
     .spi0_mosi (),

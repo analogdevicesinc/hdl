@@ -19,7 +19,6 @@ If other configurations are desired, then the parameters from the HDL project (s
 
 The overwritable parameters from the environment are:
 
-- ADI_LANE_RATE - lane rate of the [TX] link (:warning: must be supported by the device, check the data sheet);
 - ADI_DAC_MODE - predefined configuration of JESD M, L, S, F, HD, N, NP parameters based on the no. of lanes (check **common/config.tcl**);
 - M - number of converters per link
 - L - number of lanes per link
@@ -33,7 +32,9 @@ The overwritable parameters from the environment are:
 This specific command is equivalent to running `make` only:
 
 ```
-make ADI_DAC_MODE=08 ADI_LANE_RATE=12.5
+make ADI_DAC_MODE=08
 ```
 
-For this mode Lane rate = 12.5 Gbps.
+For this mode Lane rate = 12.5 Gbps. The lane rate is fixed: the transceiver
+settings and the 312.5 MHz reference clock (lane rate/40) constraint support
+only 12.5 Gbps.

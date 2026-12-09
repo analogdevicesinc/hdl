@@ -44,12 +44,7 @@
 
 set device AD9166
 
-if {[info exists ::env(ADI_DAC_MODE)]} {
-  set mode [get_env_param ADI_DAC_MODE 08]
-} elseif {![info exists ADI_DAC_MODE]} {
-  set mode 08
-}
-puts "modul $mode"
+set mode [get_env_param ADI_DAC_MODE 08]
 
 # single link only
 set num_links 1
