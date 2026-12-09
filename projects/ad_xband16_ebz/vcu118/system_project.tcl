@@ -66,28 +66,13 @@ set ADI_POST_ROUTE_SCRIPT [file normalize $ad_hdl_dir/projects/scripts/auto_timi
 #   [RX/TX]_NUM_LINKS : Number of links - This project has 4 Apollos so 4 is the defaul value
 #   [RX/TX]_KS_PER_CHANNEL: Number of samples stored in internal buffers in kilosamples per converter (M)
 #
-set hw_rev OLD_REV
-
-if {[info exists ::env(HW_REV)]} {
-  set hw_rev $::env(HW_REV)
-} else {
-  set env(HW_REV) $hw_rev
-}
-
-set mcs_mode MASTER
-
-if {[info exists ::env(MCS_MODE)]} {
-  set mcs_mode $::env(MCS_MODE)
-} else {
-  set env(MCS_MODE) $mcs_mode
-}
 
 adi_project ad_xband16_ebz_vcu118 0 [list \
-  HW_REV            [get_env_param HW_REV             $hw_rev] \
-  MCS_MODE          [get_env_param MCS_MODE         $mcs_mode] \
+  HW_REV            [get_env_param HW_REV             OLD_REV] \
+  MCS_MODE          [get_env_param MCS_MODE            MASTER] \
   JESD_MODE         [get_env_param JESD_MODE           64B66B] \
-  RX_LANE_RATE      [get_env_param RX_RATE              13.2 ] \
-  TX_LANE_RATE      [get_env_param TX_RATE              13.2 ] \
+  RX_LANE_RATE      [get_env_param RX_LANE_RATE         13.2 ] \
+  TX_LANE_RATE      [get_env_param TX_LANE_RATE         13.2 ] \
   RX_JESD_M         [get_env_param RX_JESD_M               8 ] \
   RX_JESD_L         [get_env_param RX_JESD_L               4 ] \
   RX_JESD_S         [get_env_param RX_JESD_S               1 ] \
@@ -113,9 +98,7 @@ adi_project_files ad_xband16_ebz_vcu118 [list \
   "$ad_hdl_dir/library/xilinx/common/ad_rst_constr.xdc"\
   "$ad_hdl_dir/projects/common/vcu118/vcu118_system_constr.xdc" ]
 
-set HW_REV [get_env_param HW_REV OLD_REV]
-
-switch $hw_rev {
+switch [get_env_param HW_REV OLD_REV] {
   OLD_REV {
     adi_project_files ad_xband16_ebz_vcu118 [list \
       "old_rev_constr.xdc" \
@@ -128,9 +111,7 @@ switch $hw_rev {
   }
 }
 
-set MCS_MODE [get_env_param MCS_MODE MASTER]
-
-switch $mcs_mode {
+switch [get_env_param MCS_MODE MASTER] {
   MASTER {
     adi_project_files ad_xband16_ebz_vcu118 [list \
       "system_top_master.v" \
