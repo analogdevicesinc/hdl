@@ -246,7 +246,7 @@ set_property  -dict {PACKAGE_PIN AK29 IOSTANDARD LVCMOS18                       
 # set_property  -dict {PACKAGE_PIN AN34 IOSTANDARD LVCMOS18                                     } [get_ports syncin_c2m_p     ]; ## SYNC_C2M_P      L16  IO_L8P_T1L_N2_AD5P_43
 # set_property  -dict {PACKAGE_PIN AN35 IOSTANDARD LVCMOS18                                     } [get_ports syncin_c2m_n     ]; ## SYNC_C2M_N      L17  IO_L8N_T1L_N3_AD5N_43
 ## RX_DSA
-set_property  -dict {PACKAGE_PIN AT37 IOSTANDARD LVCMOS18                                     } [get_ports ad4030_csn      ]; ## LA04_N          H11  IO_L6N_T0U_N11_AD6N_43
+set_property  -dict {PACKAGE_PIN AT37 IOSTANDARD LVCMOS18                                     } [get_ports adf4030_csn      ]; ## LA04_N          H11  IO_L6N_T0U_N11_AD6N_43
 set_property  -dict {PACKAGE_PIN AJ30 IOSTANDARD LVCMOS18                                     } [get_ports vneg_m1p0_pg     ]; ## LA11_P          H16  IO_L17P_T2U_N8_AD10P_43
 set_property  -dict {PACKAGE_PIN AJ31 IOSTANDARD LVCMOS18                                     } [get_ports vdda_1p0_pg      ]; ## LA11_N          H17  IO_L17N_T2U_N9_AD10N_43
 set_property  -dict {PACKAGE_PIN K11  IOSTANDARD LVCMOS18                                     } [get_ports clk_stat         ]; ## HA23_P          K22  IO_L21P_T3L_N4_AD8P_70
