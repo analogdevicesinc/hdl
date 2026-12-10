@@ -1,5 +1,7 @@
 # AD469X-EVB/ZED HDL Project
 
+Corresponding No-OS project: [ad469x_evb](https://github.com/analogdevicesinc/no-OS/tree/main/projects/ad469x_evb)
+
 - VADJ with which it was tested in hardware: 1.8V
 
 ## Building the project
@@ -48,5 +50,3 @@ make SPI_4WIRE=0 PWM_OFFLOAD=2
 ```
 make SPI_4WIRE=1 PWM_OFFLOAD=0
 ```
-
-Corresponding No-OS project: [ad469x_evb](https://github.com/analogdevicesinc/no-OS/tree/main/projects/ad469x_evb)

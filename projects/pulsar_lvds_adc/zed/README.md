@@ -2,6 +2,8 @@
 
 # PULSAR-LVDS-ADC/ZED HDL Project
 
+Corresponding No-OS project: [ad796x_fmcz](https://github.com/analogdevicesinc/no-OS/tree/main/projects/ad796x_fmcz)
+
 - VADJ with which it was tested in hardware: 2.5V
 
 ## Building the project
@@ -34,5 +36,3 @@ make RESOLUTION_16_18N=0
 ```
 make RESOLUTION_16_18N=1
 ```
-
-Corresponding No-OS project: [ad796x_fmcz](https://github.com/analogdevicesinc/no-OS/tree/main/projects/ad796x_fmcz)

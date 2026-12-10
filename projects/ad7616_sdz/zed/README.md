@@ -2,6 +2,8 @@
 
 # AD7616-SDZ/ZED HDL Project
 
+Corresponding No-OS project for both configurations: [ad7616-sdz](https://github.com/analogdevicesinc/no-OS/tree/main/projects/ad7616-sdz)
+
 - VADJ with which it was tested in hardware: 3.3V
 
 ## Building the project
@@ -43,5 +45,3 @@ make INTF=1 NUM_OF_SDIO=1
 ```
 make INTF=1 NUM_OF_SDIO=2
 ```
-
-Corresponding No-OS project for both configurations: [ad7616-sdz](https://github.com/analogdevicesinc/no-OS/tree/main/projects/ad7616-sdz)

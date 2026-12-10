@@ -2,6 +2,8 @@
 
 # AD7606X-FMC/ZED HDL Project
 
+Corresponding no-OS project: [ad7606x-fmc](https://github.com/analogdevicesinc/no-OS/tree/main/projects/ad7606x-fmc)
+
 - VADJ with which it was tested in hardware: 2.5V
 
 ## Building the project
@@ -68,5 +70,3 @@ make INTF=1 NUM_OF_SDIO=4
 ```
 make INTF=1 NUM_OF_SDIO=8
 ```
-
-Corresponding no-OS project: [ad7606x-fmc](https://github.com/analogdevicesinc/no-OS/tree/main/projects/ad7606x-fmc)

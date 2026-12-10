@@ -2,6 +2,8 @@
 
 # AD9656-FMC/ZCU102 HDL Project
 
+Corresponding No-OS project: [ad9656_fmc](https://github.com/analogdevicesinc/no-OS/tree/main/projects/ad9656_fmc)
+
 - VADJ with which it was tested in hardware: 1.8V
 
 ## Building the project
@@ -22,5 +24,3 @@ This project is not parameterizable, it has a fixed configuration:
 - RX_JESD_S - **1**; RX number of samples per converter per frame
 - RX_JESD_NP - **16**; RX number of bits per sample
 - RX_SAMPLES_PER_CHANNEL - **2**; RX number of samples per channel (Computed as: L * 32 / (M * N))
-
-Corresponding No-OS project: [ad9656_fmc](https://github.com/analogdevicesinc/no-OS/tree/main/projects/ad9656_fmc)

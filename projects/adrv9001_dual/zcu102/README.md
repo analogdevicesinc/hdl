@@ -2,6 +2,8 @@
 
 # ADRV9001-DUAL/ZCU102 HDL Project
 
+Corresponding No-OS project: [adrv9001](https://github.com/analogdevicesinc/no-OS/tree/main/projects/adrv9001)
+
 - VADJ with which it was tested in hardware: 1.8V
 
 ## Building the project
@@ -33,5 +35,3 @@ make CMOS_LVDS_N=0 \
 USE_RX_CLK_FOR_TX1=0 \
 USE_RX_CLK_FOR_TX2=0
 ```
-
-Corresponding No-OS project: [adrv9001](https://github.com/analogdevicesinc/no-OS/tree/main/projects/adrv9001)

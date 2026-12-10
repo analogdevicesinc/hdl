@@ -1,5 +1,7 @@
 # AD9083-EVB/ZCU102 HDL Project
 
+Corresponding No-OS project: [ad9083](https://github.com/analogdevicesinc/no-OS/tree/main/projects/ad9083)
+
 - VADJ with which it was tested in hardware: 1.8V
 
 ## Building the project
@@ -42,5 +44,3 @@ LANE_RATE=10
 ```
 
 Corresponding device tree: [zynqmp-zcu102-rev10-ad9083-fmc-ebz.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/zynqmp-zcu102-rev10-ad9083-fmc-ebz.dts)
-
-Corresponding No-OS project: [ad9083](https://github.com/analogdevicesinc/no-OS/tree/main/projects/ad9083)
