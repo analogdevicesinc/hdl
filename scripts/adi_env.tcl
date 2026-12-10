@@ -70,8 +70,8 @@ if {[info exists ::env(QUARTUS_PRO_ISUSED)]} {
 } else {
   set quartus_std_carriers {de10nano c5soc}
 
-  foreach carrier $quartus_std_carriers {
-    if {[string match "*$carrier*" [pwd]]} {
+  foreach std_carrier $quartus_std_carriers {
+    if {[string match "*$std_carrier*" [pwd]]} {
       set quartus_pro_isused 0
       break
     }
