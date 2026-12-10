@@ -68,18 +68,13 @@ Corresponding device tree: [versal-vpk180-reva-ad9082.dts](https://github.com/an
 #### JESD204C subclass 1, TX mode 20, RX mode 19
 
 ```
-make JESD_MODE=64B66B \
-RX_LANE_RATE=11.88 \
+make RX_LANE_RATE=11.88 \
 TX_LANE_RATE=11.88 \
 REF_CLK_RATE=180 \
 RX_JESD_M=1 \
-RX_JESD_L=8 \
-RX_JESD_S=4 \
 RX_JESD_NP=16 \
 TX_JESD_M=1 \
-TX_JESD_L=8 \
-TX_JESD_S=4 \
-TX_JESD_NP=16 \
+TX_JESD_NP=16
 ```
 
 Corresponding device tree: [versal-vpk180-reva-ad9082-m1-l8.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/versal-vpk180-reva-ad9082-m1-l8.dts)

@@ -34,19 +34,19 @@ make SPI_4WIRE=0 PWM_OFFLOAD=0
 #### ad4692 register mode: BUSY edge trigger, PWM+BUSY gated CNV
 
 ```
-make SPI_4WIRE=0 PWM_OFFLOAD=1
+make PWM_OFFLOAD=1
 ```
 
 #### ad4692 manual mode: PWM+DMA gated trigger, no CNV gating
 
 ```
-make SPI_4WIRE=0 PWM_OFFLOAD=2
+make PWM_OFFLOAD=2
 ```
 
 #### 4-wire SPI mode: CNV driven by SPI_CS
 
 ```
-make SPI_4WIRE=1 PWM_OFFLOAD=0
+make SPI_4WIRE=1
 ```
 
 Corresponding device tree: [zynq-coraz7s-ad4692.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm/boot/dts/xilinx/zynq-coraz7s-ad4692.dts)

@@ -51,7 +51,7 @@ Corresponding device trees:
 #### Building the project for EVAL-AD40XX-FMCZ, SPI Engine CS drives ADC SDO
 
 ```
-make FMC_N_PMOD=1 SPI_OP_MODE=1
+make SPI_OP_MODE=1
 ```
 
 The same device trees as for SPI_OP_MODE=0 apply.
@@ -59,7 +59,7 @@ The same device trees as for SPI_OP_MODE=0 apply.
 #### Building the project for EVAL-AD40XX-FMCZ, GPIO drives ADC SDO
 
 ```
-make FMC_N_PMOD=1 SPI_OP_MODE=2
+make SPI_OP_MODE=2
 ```
 
 The same device trees as for SPI_OP_MODE=0 apply.

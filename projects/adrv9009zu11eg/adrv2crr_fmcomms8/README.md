@@ -54,13 +54,11 @@ Corresponding device tree: [zynqmp-adrv9009-zu11eg-fmcomms8-tx-l8.dts](https://g
 ```
 make RX_JESD_M=4 \
 RX_JESD_L=4 \
-RX_JESD_S=1 \
 TX_JESD_M=2 \
 TX_JESD_L=4 \
-TX_JESD_S=1 \
 RX_OS_JESD_M=2 \
-RX_OS_JESD_L=4 \
-RX_OS_JESD_S=1
+RX_OS_JESD_L=4
+
 ```
 
 Corresponding device tree: [zynqmp-adrv9009-zu11eg-fmcomms8-tx-l4-rx-l4-orx-l4.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/zynqmp-adrv9009-zu11eg-fmcomms8-tx-l4-rx-l4-orx-l4.dts)
@@ -71,13 +69,11 @@ Corresponding device tree: [zynqmp-adrv9009-zu11eg-fmcomms8-tx-l4-rx-l4-orx-l4.d
 ```
 make RX_JESD_M=4 \
 RX_JESD_L=4 \
-RX_JESD_S=1 \
 TX_JESD_M=4 \
 TX_JESD_L=8 \
-TX_JESD_S=1 \
 RX_OS_JESD_M=2 \
-RX_OS_JESD_L=4 \
-RX_OS_JESD_S=1
+RX_OS_JESD_L=4
+
 ```
 
 Corresponding device tree: [zynqmp-adrv9009-zu11eg-fmcomms8-tx-l8-rx-l4-orx-l4.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/zynqmp-adrv9009-zu11eg-fmcomms8-tx-l8-rx-l4-orx-l4.dts)

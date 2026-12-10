@@ -74,21 +74,11 @@ Corresponding device tree: [zynq-zc706-adv7511-ad9081.dts](https://github.com/an
 
 ```
 make JESD_MODE=8B10B \
-RX_LANE_RATE=10 \
-TX_LANE_RATE=10 \
-RX_JESD_M=8 \
 RX_JESD_L=2 \
-RX_JESD_S=1 \
 RX_JESD_NP=12 \
-RX_NUM_LINKS=1 \
-TX_JESD_M=8 \
 TX_JESD_L=2 \
-TX_JESD_S=1 \
-TX_JESD_NP=12 \
-TX_NUM_LINKS=1 \
-PLL_TYPE=QPLL \
-REF_CLK=250 \
-LANE_RATE=10
+TX_JESD_NP=12
+
 ```
 
 Corresponding device tree: [zynq-zc706-adv7511-ad9081-np12.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm/boot/dts/xilinx/zynq-zc706-adv7511-ad9081-np12.dts)

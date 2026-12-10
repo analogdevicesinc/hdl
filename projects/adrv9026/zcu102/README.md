@@ -87,18 +87,12 @@ Corresponding device tree: [zynqmp-zcu102-rev10-adrv9025.dts](https://github.com
 #### ORX enabled in NLS mode
 
 ```
-make JESD_MODE=8B10B \
-ORX_ENABLE=1 \
-RX_LANE_RATE=9.83 \
-TX_LANE_RATE=9.83 \
+make ORX_ENABLE=1 \
 RX_JESD_L=2 \
 RX_OS_JESD_M=4 \
 RX_OS_JESD_L=2 \
 RX_OS_JESD_S=1 \
 RX_OS_JESD_NP=16 \
-PLL_TYPE=QPLL0 \
-REF_CLK=245.75 \
-LANE_RATE=9.83 \
 RX_PLL_TYPE=CPLL
 ```
 
@@ -116,7 +110,6 @@ RX_OS_JESD_M=4 \
 RX_OS_JESD_L=2 \
 RX_OS_JESD_S=1 \
 RX_OS_JESD_NP=16 \
-PLL_TYPE=QPLL0 \
 REF_CLK=491.5151515 \
 LANE_RATE=16.22
 ```

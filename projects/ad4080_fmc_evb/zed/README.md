@@ -36,5 +36,5 @@ Corresponding device tree: [zynq-zed-ad4080.dts](https://github.com/analogdevice
 #### SPI slave interface enabled
 
 ```
-make ADC_N_BITS=20 SPI_SLAVE=1
+make SPI_SLAVE=1
 ```

@@ -70,20 +70,11 @@ Corresponding device tree: [socfpga_arria10_socdk_ad9081.dts](https://github.com
 #### JESD204B subclass 1, TX mode 4, RX mode 5, L=2, NP=12
 
 ```
-make RX_LANE_RATE=10 \
-TX_LANE_RATE=10 \
-REF_CLK_RATE=250 \
-DEVICE_CLK_RATE=250 \
-RX_JESD_M=8 \
-RX_JESD_L=2 \
-RX_JESD_S=1 \
+make RX_JESD_L=2 \
 RX_JESD_NP=12 \
-RX_NUM_LINKS=1 \
-TX_JESD_M=8 \
 TX_JESD_L=2 \
-TX_JESD_S=1 \
-TX_JESD_NP=12 \
-TX_NUM_LINKS=1
+TX_JESD_NP=12
+
 ```
 
 Corresponding device tree: [socfpga_arria10_socdk_ad9081_np12.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm/boot/dts/intel/socfpga/socfpga_arria10_socdk_ad9081_np12.dts)

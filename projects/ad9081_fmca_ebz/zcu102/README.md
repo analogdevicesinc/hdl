@@ -78,16 +78,12 @@ Corresponding device tree: [zynqmp-zcu102-rev10-ad9081-m8-l4.dts](https://github
 #### JESD204B subclass 1, TX mode 17, RX mode 18, VCXO 100 MHz
 
 ```
-make JESD_MODE=8B10B \
-RX_LANE_RATE=15 \
+make RX_LANE_RATE=15 \
 TX_LANE_RATE=15 \
 RX_JESD_M=4 \
 RX_JESD_L=8 \
-RX_JESD_S=1 \
 TX_JESD_M=4 \
 TX_JESD_L=8 \
-TX_JESD_S=1 \
-PLL_TYPE=QPLL0 \
 REF_CLK=750 \
 LANE_RATE=15
 ```
@@ -116,20 +112,9 @@ Corresponding device tree: [zynqmp-zcu102-rev10-ad9081-m8-l4-vcxo122p88.dts](htt
 #### JESD204B subclass 1, TX mode 9, RX mode 10, with TDD support
 
 ```
-make JESD_MODE=8B10B \
-RX_LANE_RATE=10 \
-TX_LANE_RATE=10 \
-RX_JESD_M=8 \
-RX_JESD_L=4 \
-RX_JESD_S=1 \
-TX_JESD_M=8 \
-TX_JESD_L=4 \
-TX_JESD_S=1 \
-TDD_SUPPORT=1 \
-SHARED_DEVCLK=1 \
-PLL_TYPE=QPLL0 \
-REF_CLK=500 \
-LANE_RATE=10
+make TDD_SUPPORT=1 \
+SHARED_DEVCLK=1
+
 ```
 
 Corresponding device tree: [zynqmp-zcu102-rev10-ad9081-m8-l4-tdd.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/zynqmp-zcu102-rev10-ad9081-m8-l4-tdd.dts)
@@ -137,16 +122,8 @@ Corresponding device tree: [zynqmp-zcu102-rev10-ad9081-m8-l4-tdd.dts](https://gi
 #### JESD204B subclass 1, TX mode 9, RX mode 10, on AD9081-FMCA-EBZ rev. C with 100 MHz VCXO, using QPLL for both ADXCVR instances
 
 ```
-make JESD_MODE=8B10B \
-RX_LANE_RATE=11.5 \
+make RX_LANE_RATE=11.5 \
 TX_LANE_RATE=11.5 \
-RX_JESD_M=8 \
-RX_JESD_L=4 \
-RX_JESD_S=1 \
-TX_JESD_M=8 \
-TX_JESD_L=4 \
-TX_JESD_S=1 \
-PLL_TYPE=QPLL0 \
 REF_CLK=575 \
 LANE_RATE=11.5
 ```
@@ -156,16 +133,8 @@ Corresponding device tree: [zynqmp-zcu102-rev10-ad9081-m8-l4-qpllrx.dts](https:/
 #### JESD204B subclass 1, TX mode 9, RX mode 10, overlay
 
 ```
-make JESD_MODE=8B10B \
-RX_LANE_RATE=5.76 \
+make RX_LANE_RATE=5.76 \
 TX_LANE_RATE=5.76 \
-RX_JESD_M=8 \
-RX_JESD_L=4 \
-RX_JESD_S=1 \
-TX_JESD_M=8 \
-TX_JESD_L=4 \
-TX_JESD_S=1 \
-PLL_TYPE=QPLL0 \
 REF_CLK=288 \
 LANE_RATE=5.76
 ```
@@ -175,16 +144,9 @@ Corresponding device tree: [zynqmp-zcu102-rev10-ad9081-m8-l4-overlay.dts](https:
 #### JESD204B subclass 1, TX mode 9, RX mode 4
 
 ```
-make JESD_MODE=8B10B \
-RX_LANE_RATE=2 \
+make RX_LANE_RATE=2 \
 TX_LANE_RATE=4 \
-RX_JESD_M=8 \
 RX_JESD_L=2 \
-RX_JESD_S=1 \
-TX_JESD_M=8 \
-TX_JESD_L=4 \
-TX_JESD_S=1 \
-PLL_TYPE=QPLL0 \
 REF_CLK=100 \
 LANE_RATE=4 \
 XCVR_RX_PLL_TYPE=CPLL \
@@ -199,15 +161,10 @@ Corresponding device tree: [zynqmp-zcu102-rev10-ad9081-204b-txmode9-rxmode4.dts]
 make JESD_MODE=64B66B \
 RX_LANE_RATE=5.98 \
 TX_LANE_RATE=11.96 \
-RX_JESD_M=8 \
 RX_JESD_L=1 \
-RX_JESD_S=1 \
 RX_JESD_NP=12 \
-TX_JESD_M=8 \
 TX_JESD_L=1 \
-TX_JESD_S=1 \
 TX_JESD_NP=12 \
-PLL_TYPE=QPLL0 \
 REF_CLK=181.25 \
 LANE_RATE=11.96
 ```

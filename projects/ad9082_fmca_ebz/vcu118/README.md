@@ -76,25 +76,8 @@ Corresponding device tree: [vcu118_ad9082.dts](https://github.com/analogdevicesi
 This specific command is equivalent to running `make CORUNDUM=1`:
 
 ```
-make JESD_MODE=8B10B \
-RX_LANE_RATE=15 \
-TX_LANE_RATE=15 \
-RX_JESD_M=4 \
-RX_JESD_L=8 \
-RX_JESD_S=1 \
-RX_JESD_NP=16 \
-RX_NUM_LINKS=1 \
-TX_JESD_M=4 \
-TX_JESD_L=8 \
-TX_JESD_S=1 \
-TX_JESD_NP=16 \
-TX_NUM_LINKS=1 \
-RX_KS_PER_CHANNEL=64 \
-TX_KS_PER_CHANNEL=64 \
-CORUNDUM=1 \
-PLL_TYPE=QPLL0 \
-REF_CLK=750 \
-LANE_RATE=15
+make CORUNDUM=1
+
 ```
 
 #### JESD204C subclass 1, TX mode 18, RX mode 19
@@ -104,14 +87,9 @@ make JESD_MODE=64B66B \
 RX_LANE_RATE=24.75 \
 TX_LANE_RATE=24.75 \
 RX_JESD_M=2 \
-RX_JESD_L=8 \
 RX_JESD_S=2 \
-RX_JESD_NP=16 \
 TX_JESD_M=2 \
-TX_JESD_L=8 \
 TX_JESD_S=2 \
-TX_JESD_NP=16 \
-PLL_TYPE=QPLL0 \
 REF_CLK=375 \
 LANE_RATE=24.75
 ```
@@ -128,7 +106,6 @@ RX_JESD_M=8 \
 RX_JESD_L=2 \
 TX_JESD_M=16 \
 TX_JESD_L=4 \
-PLL_TYPE=QPLL0 \
 REF_CLK=245.76 \
 LANE_RATE=16.22016
 ```

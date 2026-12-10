@@ -68,20 +68,14 @@ Corresponding device tree: [versal-vck190-reva-ad9081.dts](https://github.com/an
 #### JESD204C subclass 0, TX mode 22, RX mode 23
 
 ```
-make JESD_MODE=64B66B \
-RX_LANE_RATE=11.88 \
+make RX_LANE_RATE=11.88 \
 TX_LANE_RATE=11.88 \
 REF_CLK_RATE=180 \
 RX_JESD_M=2 \
 RX_JESD_L=2 \
-RX_JESD_S=2 \
-RX_JESD_NP=12 \
-RX_NUM_LINKS=1 \
 TX_JESD_M=2 \
-TX_JESD_L=2 \
-TX_JESD_S=2 \
-TX_JESD_NP=12 \
-TX_NUM_LINKS=1
+TX_JESD_L=2
+
 ```
 
 Corresponding device tree: [versal-vck190-reva-ad9081-204c-txmode22-rxmode23.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/versal-vck190-reva-ad9081-204c-txmode22-rxmode23.dts)
@@ -89,20 +83,11 @@ Corresponding device tree: [versal-vck190-reva-ad9081-204c-txmode22-rxmode23.dts
 #### JESD204C subclass 0, TX mode 23, RX mode 25
 
 ```
-make JESD_MODE=64B66B \
-RX_LANE_RATE=24.75 \
-TX_LANE_RATE=24.75 \
-REF_CLK_RATE=375 \
-RX_JESD_M=4 \
+make RX_JESD_M=4 \
 RX_JESD_L=4 \
-RX_JESD_S=2 \
-RX_JESD_NP=12 \
-RX_NUM_LINKS=1 \
 TX_JESD_M=4 \
-TX_JESD_L=4 \
-TX_JESD_S=2 \
-TX_JESD_NP=12 \
-TX_NUM_LINKS=1
+TX_JESD_L=4
+
 ```
 
 Corresponding device tree: [versal-vck190-reva-ad9081-204c-txmode23-rxmode25.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/versal-vck190-reva-ad9081-204c-txmode23-rxmode25.dts)

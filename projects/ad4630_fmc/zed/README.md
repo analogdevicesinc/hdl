@@ -49,7 +49,7 @@ Corresponding device trees:
 #### Clock mode SPI, 1 channel, MISO lane 1, Capture zone 2, SDR
 
 ```
-make CLK_MODE=0 NUM_OF_CHANNEL=1 LANES_PER_CHANNEL=1 CAPTURE_ZONE=2 DDR_EN=0
+make NUM_OF_CHANNEL=1 LANES_PER_CHANNEL=1
 ```
 
 Corresponding device trees:
@@ -65,55 +65,55 @@ Corresponding device trees:
 #### Clock mode SPI, 1 channel, MISO lane 1, Capture zone 2, SDR
 
 ```
-make CLK_MODE=0 NUM_OF_CHANNEL=1 LANES_PER_CHANNEL=1 CAPTURE_ZONE=2 DDR_EN=0
+make NUM_OF_CHANNEL=1 LANES_PER_CHANNEL=1
 ```
 
 #### Clock mode SPI, 1 channel, MISO lanes 2, Capture zone 2, SDR
 
 ```
-make CLK_MODE=0 NUM_OF_CHANNEL=1 LANES_PER_CHANNEL=2 CAPTURE_ZONE=2 DDR_EN=0
+make NUM_OF_CHANNEL=1
 ```
 
 #### Clock mode SPI, 1 channel, MISO lanes 4, Capture zone 2, SDR
 
 ```
-make CLK_MODE=0 NUM_OF_CHANNEL=1 LANES_PER_CHANNEL=4 CAPTURE_ZONE=2 DDR_EN=0
+make NUM_OF_CHANNEL=1 LANES_PER_CHANNEL=4
 ```
 
 #### Clock mode Echo, 1 channel, MISO lane 1, Capture zone 2, SDR
 
 ```
-make CLK_MODE=1 NUM_OF_CHANNEL=1 LANES_PER_CHANNEL=1 CAPTURE_ZONE=2 DDR_EN=0
+make CLK_MODE=1 NUM_OF_CHANNEL=1 LANES_PER_CHANNEL=1
 ```
 
 #### Clock mode Echo, 1 channel, MISO lanes 2, Capture zone 2, SDR
 
 ```
-make CLK_MODE=1 NUM_OF_CHANNEL=1 LANES_PER_CHANNEL=2 CAPTURE_ZONE=2 DDR_EN=0
+make CLK_MODE=1 NUM_OF_CHANNEL=1
 ```
 
 #### Clock mode Echo, 1 channel, MISO lanes 4, Capture zone 2, SDR
 
 ```
-make CLK_MODE=1 NUM_OF_CHANNEL=1 LANES_PER_CHANNEL=4 CAPTURE_ZONE=2 DDR_EN=0
+make CLK_MODE=1 NUM_OF_CHANNEL=1 LANES_PER_CHANNEL=4
 ```
 
 #### Clock mode Echo, 1 channel, MISO lane 1, Capture zone 2, DDR
 
 ```
-make CLK_MODE=1 NUM_OF_CHANNEL=1 LANES_PER_CHANNEL=1 CAPTURE_ZONE=2 DDR_EN=1
+make CLK_MODE=1 NUM_OF_CHANNEL=1 LANES_PER_CHANNEL=1 DDR_EN=1
 ```
 
 #### Clock mode Echo, 1 channel, MISO lanes 2, Capture zone 2, DDR
 
 ```
-make CLK_MODE=1 NUM_OF_CHANNEL=1 LANES_PER_CHANNEL=2 CAPTURE_ZONE=2 DDR_EN=1
+make CLK_MODE=1 NUM_OF_CHANNEL=1 DDR_EN=1
 ```
 
 #### Clock mode Echo, 1 channel, MISO lanes 4, Capture zone 2, DDR
 
 ```
-make CLK_MODE=1 NUM_OF_CHANNEL=1 LANES_PER_CHANNEL=4 CAPTURE_ZONE=2 DDR_EN=1
+make CLK_MODE=1 NUM_OF_CHANNEL=1 LANES_PER_CHANNEL=4 DDR_EN=1
 ```
 
 #### 2-Channel options
@@ -121,7 +121,7 @@ make CLK_MODE=1 NUM_OF_CHANNEL=1 LANES_PER_CHANNEL=4 CAPTURE_ZONE=2 DDR_EN=1
 #### Clock mode SPI, 2 channels, MISO lanes 2 (1 per channel), Capture zone 2, SDR
 
 ```
-make CLK_MODE=0 NUM_OF_CHANNEL=2 LANES_PER_CHANNEL=1 CAPTURE_ZONE=2 DDR_EN=0
+make LANES_PER_CHANNEL=1
 ```
 
 #### Clock mode SPI, 2 channels, MISO lanes 4 (2 per channel), Capture zone 2, SDR
@@ -133,43 +133,43 @@ make CLK_MODE=0 NUM_OF_CHANNEL=2 LANES_PER_CHANNEL=2 CAPTURE_ZONE=2 DDR_EN=0
 #### Clock mode SPI, 2 channels, MISO lanes 8 (4 per channel), Capture zone 2, SDR
 
 ```
-make CLK_MODE=0 NUM_OF_CHANNEL=2 LANES_PER_CHANNEL=4 CAPTURE_ZONE=2 DDR_EN=0
+make LANES_PER_CHANNEL=4
 ```
 
 #### Clock mode Echo, 2 channels, MISO lanes 2 (1 per channel), Capture zone 2, SDR
 
 ```
-make CLK_MODE=1 NUM_OF_CHANNEL=2 LANES_PER_CHANNEL=1 CAPTURE_ZONE=2 DDR_EN=0
+make CLK_MODE=1 LANES_PER_CHANNEL=1
 ```
 
 #### Clock mode Echo, 2 channels, MISO lanes 4 (2 per channel), Capture zone 2, SDR
 
 ```
-make CLK_MODE=1 NUM_OF_CHANNEL=2 LANES_PER_CHANNEL=2 CAPTURE_ZONE=2 DDR_EN=0
+make CLK_MODE=1
 ```
 
 #### Clock mode Echo, 2 channels, MISO lanes 8 (4 per channel), Capture zone 2, SDR
 
 ```
-make CLK_MODE=1 NUM_OF_CHANNEL=2 LANES_PER_CHANNEL=4 CAPTURE_ZONE=2 DDR_EN=0
+make CLK_MODE=1 LANES_PER_CHANNEL=4
 ```
 
 #### Clock mode Echo, 2 channels, MISO lanes 2 (1 per channel), Capture zone 2, DDR
 
 ```
-make CLK_MODE=1 NUM_OF_CHANNEL=2 LANES_PER_CHANNEL=1 CAPTURE_ZONE=2 DDR_EN=1
+make CLK_MODE=1 LANES_PER_CHANNEL=1 DDR_EN=1
 ```
 
 #### Clock mode Echo, 2 channels, MISO lanes 4 (2 per channel), Capture zone 2, DDR
 
 ```
-make CLK_MODE=1 NUM_OF_CHANNEL=2 LANES_PER_CHANNEL=2 CAPTURE_ZONE=2 DDR_EN=1
+make CLK_MODE=1 DDR_EN=1
 ```
 
 #### Clock mode Echo, 2 channels, MISO lanes 8 (4 per channel), Capture zone 2, DDR
 
 ```
-make CLK_MODE=1 NUM_OF_CHANNEL=2 LANES_PER_CHANNEL=4 CAPTURE_ZONE=2 DDR_EN=1
+make CLK_MODE=1 LANES_PER_CHANNEL=4 DDR_EN=1
 ```
 
 #### Unsupported options

@@ -86,18 +86,13 @@ Corresponding device tree: [vcu118_adrv9025.dts](https://github.com/analogdevice
 #### ORX enabled in NLS mode
 
 ```
-make JESD_MODE=8B10B \
-ORX_ENABLE=1 \
-RX_LANE_RATE=9.83 \
-TX_LANE_RATE=9.83 \
+make ORX_ENABLE=1 \
 RX_JESD_L=2 \
 RX_OS_JESD_M=4 \
 RX_OS_JESD_L=2 \
 RX_OS_JESD_S=1 \
-RX_OS_JESD_NP=16 \
-PLL_TYPE=QPLL0 \
-REF_CLK=245.75 \
-LANE_RATE=9.83
+RX_OS_JESD_NP=16
+
 ```
 
 Corresponding device tree: [vcu118_adrv9025_nls.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_adrv9025_nls.dts)
@@ -114,8 +109,6 @@ RX_OS_JESD_M=4 \
 RX_OS_JESD_L=2 \
 RX_OS_JESD_S=1 \
 RX_OS_JESD_NP=16 \
-PLL_TYPE=QPLL0 \
-REF_CLK=245.75 \
 LANE_RATE=16.22
 ```
 

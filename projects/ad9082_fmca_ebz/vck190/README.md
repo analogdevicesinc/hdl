@@ -70,15 +70,13 @@ Corresponding device tree: [versal-vck190-reva-ad9082.dts](https://github.com/an
 - 4Tx / 4Rx per MxFE
 
 ```
-make JESD_MODE=64B66B \
-RX_LANE_RATE=5.28 \
+make RX_LANE_RATE=5.28 \
 TX_LANE_RATE=5.28 \
 REF_CLK_RATE=80 \
 RX_JESD_M=16 \
 RX_JESD_L=1 \
 RX_JESD_S=1 \
 RX_JESD_NP=16 \
-TX_JESD_M=4 \
 TX_JESD_L=1 \
 TX_JESD_S=1 \
 TX_JESD_NP=16
@@ -91,18 +89,15 @@ Corresponding device tree: [versal-vck190-reva-ad9082-204c-txmode1-rxmodeNA.dts]
 - 1Tx / 1Rx per MxFE
 
 ```
-make JESD_MODE=64B66B \
-RX_LANE_RATE=11.88 \
+make RX_LANE_RATE=11.88 \
 TX_LANE_RATE=11.88 \
 REF_CLK_RATE=180 \
 RX_JESD_M=2 \
 RX_JESD_L=2 \
-RX_JESD_S=4 \
-RX_JESD_NP=12 \
 TX_JESD_M=2 \
 TX_JESD_L=2 \
-TX_JESD_S=2 \
-TX_JESD_NP=12
+TX_JESD_S=2
+
 ```
 
 Corresponding device tree: [versal-vck190-reva-ad9082-204c-txmode22-rxmode23.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/versal-vck190-reva-ad9082-204c-txmode22-rxmode23.dts)

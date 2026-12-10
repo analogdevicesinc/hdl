@@ -93,10 +93,8 @@ RX_JESD_L=4 \
 RX_OS_JESD_M=8 \
 RX_OS_JESD_L=4 \
 RX_OS_JESD_S=1 \
-RX_OS_JESD_NP=16 \
-PLL_TYPE=QPLL0 \
-REF_CLK=491.5151515 \
-LANE_RATE=16.22
+RX_OS_JESD_NP=16
+
 ```
 
 Corresponding device tree: [zynqmp-zcu102-rev10-adrv904x-nls.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/zynqmp-zcu102-rev10-adrv904x-nls.dts)
@@ -121,7 +119,6 @@ Corresponding device tree: [zynqmp-zcu102-rev10-adrv904x-245MHz.dts](https://git
 make JESD_MODE=8B10B \
 RX_LANE_RATE=4.915 \
 TX_LANE_RATE=4.915 \
-PLL_TYPE=QPLL0 \
 REF_CLK=122.875 \
 LANE_RATE=4.915
 ```

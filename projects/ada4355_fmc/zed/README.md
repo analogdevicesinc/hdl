@@ -38,11 +38,11 @@ make BUFMRCE_EN=0 TDD_EN=0
 #### ADA4356 - with TDD for LiDAR
 
 ```
-make BUFMRCE_EN=0 TDD_EN=1
+make TDD_EN=1
 ```
 
 #### ADA4355 - plain ADC capture
 
 ```
-make BUFMRCE_EN=1 TDD_EN=0
+make BUFMRCE_EN=1
 ```

@@ -59,14 +59,8 @@ Corresponding device tree: [zynqmp-zcu102-rev10-fmcdaq2.dts](https://github.com/
 
 ```
 make RX_JESD_M=4 \
-RX_JESD_L=4 \
-RX_JESD_S=1 \
-TX_JESD_M=4 \
-TX_JESD_L=4 \
-TX_JESD_S=1 \
-PLL_TYPE=QPLL0 \
-REF_CLK=500 \
-LANE_RATE=10
+TX_JESD_M=4
+
 ```
 
 Corresponding device tree: [zynqmp-zcu102-rev10-fmcdaq2_m4_l4.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/zynqmp-zcu102-rev10-fmcdaq2_m4_l4.dts)

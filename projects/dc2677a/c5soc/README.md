@@ -37,5 +37,5 @@ Corresponding device tree: [socfpga_cyclone5_sockit_dc2677a.dts](https://github.
 #### Configuration using CMOS interface and LTC2358-16
 
 ```
-make LVDS_CMOS_N=0 LTC235X_FAMILY=1
+make LTC235X_FAMILY=1
 ```

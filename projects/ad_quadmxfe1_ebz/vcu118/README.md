@@ -84,7 +84,6 @@ Corresponding device trees:
 ```
 make JESD_MODE=8B10B \
 RX_JESD_M=4 \
-RX_JESD_L=2 \
 TX_JESD_M=4 \
 TX_JESD_L=2
 ```
@@ -102,13 +101,8 @@ Corresponding device trees:
 ```
 make JESD_MODE=8B10B \
 RX_JESD_L=4 \
-RX_JESD_M=8 \
-RX_JESD_NP=16 \
-RX_NUM_LINKS=4 \
-TX_JESD_L=4 \
-TX_JESD_M=8 \
-TX_JESD_NP=16 \
-TX_NUM_LINKS=4
+TX_JESD_M=8
+
 ```
 
 Corresponding device trees:
@@ -119,20 +113,11 @@ Corresponding device trees:
 #### AD9081, JESD204C subclass 1, TX mode 10, RX mode 11
 
 ```
-make JESD_MODE=64B66B \
-RX_LANE_RATE=16.5 \
-TX_LANE_RATE=16.5 \
-REF_CLK_RATE=250 \
-RX_JESD_M=4 \
+make RX_JESD_M=4 \
 RX_JESD_L=4 \
-RX_JESD_S=1 \
-RX_JESD_NP=16 \
 TX_JESD_M=4 \
-TX_JESD_L=4 \
-TX_JESD_S=1 \
-TX_JESD_NP=16 \
-RX_KS_PER_CHANNEL=64 \
-TX_KS_PER_CHANNEL=16
+RX_KS_PER_CHANNEL=64
+
 ```
 
 Corresponding device trees:
@@ -144,22 +129,16 @@ Corresponding device trees:
 #### AD9081, JESD204C subclass 1, TX mode 29, RX mode 24
 
 ```
-make JESD_MODE=64B66B \
-RX_LANE_RATE=24.75 \
+make RX_LANE_RATE=24.75 \
 TX_LANE_RATE=24.75 \
 RX_PLL_SEL=1 \
 TX_PLL_SEL=1 \
-REF_CLK_RATE=250 \
-RX_JESD_M=8 \
 RX_JESD_L=4 \
-RX_JESD_S=1 \
 RX_JESD_NP=12 \
 TX_JESD_M=8 \
-TX_JESD_L=4 \
-TX_JESD_S=1 \
 TX_JESD_NP=12 \
-RX_KS_PER_CHANNEL=16 \
-TX_KS_PER_CHANNEL=16
+RX_KS_PER_CHANNEL=16
+
 ```
 
 Corresponding device tree (for Quad MxFE rev. C): [vcu118_quad_ad9081_204c_txmode_29_rxmode_24_revc.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_quad_ad9081_204c_txmode_29_rxmode_24_revc.dts)

@@ -44,7 +44,7 @@ make INTF=0 ADC_N_BITS=16
 #### 18-bit parallel interface
 
 ```
-make INTF=0 ADC_N_BITS=18
+make ADC_N_BITS=18
 ```
 
 #### Serial interface with 1 SDI line
@@ -56,7 +56,7 @@ make INTF=1 NUM_OF_SDIO=1
 #### Serial interface with 2 SDI lines
 
 ```
-make INTF=1 NUM_OF_SDIO=2
+make INTF=1
 ```
 
 #### Serial interface with 4 SDI lines
