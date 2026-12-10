@@ -21,6 +21,8 @@ Features
 - BSYNC receiver with automatic period calibration (no external configuration
   required)
 - Internal BSYNC regeneration after calibration, with optional suppression
+- Optional SYSREF output regenerated on ``device_clk``, for a timed SYSREF path
+  to the JESD204 cores
 - Optional BSYNC misalignment detection with latched error flag
 - Up to 8 independently phase-configurable trigger output channels
 - Per-channel enable and phase offset, adjustable while running
@@ -62,14 +64,20 @@ Configuration Parameters
    * - ID
      - Instance identification number. Readable from the PERIPHERAL_ID register.
    * - FPGA_FAMILY
-     - Selects the ``SIM_DEVICE`` attribute for the ``IOBUFDS_DCIEN`` primitive.
-       0 = UltraScale/UltraScale+, 6 = Versal AI Core, 7 = Versal Premium.
+     - Selects the ``SIM_DEVICE`` attribute for the ``IOBUFDS_DCIEN`` and
+       ``ODDRE1`` primitives. 0 = UltraScale/UltraScale+, 6 = Versal AI Core,
+       7 = Versal Premium.
    * - CHANNEL_COUNT
      - Number of active trigger output channels. Range: 1 to 8.
    * - TRIGGER_STRETCH
      - When set to 1, inserts a ``trigger_bsync_stretcher`` between the trigger
        source and the channel array. This aligns any narrow trigger pulse to the
        next rising BSYNC edge before it is distributed to all channels.
+   * - SYSREF_REGEN
+     - Selects the source of the ``sysref`` output. 0 = the received BSYNC,
+       straight from the pad. 1 = a copy regenerated from the BSYNC counter,
+       registered on ``device_clk``, so that the JESD204 cores capture it on a
+       timed path. See :ref:`axi_adf4030 sysref`.
 
 Interface
 --------------------------------------------------------------------------------
@@ -88,8 +96,9 @@ Interface
      - External trigger input. Asynchronous; synchronized to ``device_clk``
        internally. Only used when SELECT_TRIG=1.
    * - sysref
-     - SYSREF output. Wired directly to the received ``bsync_p/n`` signal; can
-       be used as a JESD204 SYSREF.
+     - SYSREF output for the JESD204 cores. With ``SYSREF_REGEN``\ =0 it is the
+       received ``bsync_p/n`` signal; with ``SYSREF_REGEN``\ =1 it is
+       regenerated from the BSYNC counter, synchronous to ``device_clk``.
    * - trig_channel
      - Phase-aligned trigger outputs, one per enabled channel. Width equals
        ``CHANNEL_COUNT``.
@@ -155,6 +164,29 @@ follows:
 The ``bsync_event`` pulse is generated on every rising edge of the BSYNC signal,
 regardless of FSM state. Trigger channels use this pulse to synchronize their
 phase counting.
+
+The pad registers are ``IDDRE1``/``ODDRE1`` primitives used at single data rate
+rather than flops packed into the IOB, because those primitives can only be
+placed in the pad's own bitslice and so meet the minimum-period limit at high
+``device_clk`` rates. They keep the one-cycle latency of a plain flop.
+
+.. _axi_adf4030 sysref:
+
+SYSREF Output
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+With ``SYSREF_REGEN``\ =0, ``sysref`` is the received BSYNC as it leaves the
+pad. Its phase to ``device_clk`` is set by the ADF4030 alignment, not by the
+timing of the cores that sample it, and that path is not timed. If the edge
+lands in a JESD204 core's setup or hold window, the core captures it a cycle
+early or late, reports a SYSREF alignment error and moves its LMFC.
+
+With ``SYSREF_REGEN``\ =1, ``sysref`` comes from a register that toggles
+together with the regenerated BSYNC, driven by the calibrated BSYNC counter.
+A flop sampling it captures the edge on the same ``device_clk`` edge that
+captures the received BSYNC, and the path is timed. The regenerated SYSREF
+stays low until the generator reaches **BSYNC_GEN**, so the JESD204 links
+must not be brought up before ``BSYNC_READY`` is set.
 
 Trigger Path
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
