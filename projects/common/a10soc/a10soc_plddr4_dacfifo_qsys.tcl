@@ -108,7 +108,29 @@ proc ad_dacfifo_create {dac_fifo_name dac_data_width dac_dma_data_width dac_fifo
   add_connection sys_clk.clk_reset sys_ddr4_cntrl.global_reset_reset_sink
   add_connection sys_ddr4_cntrl.emif_usr_reset_reset_source $dac_fifo_name.avl_reset
   add_connection sys_ddr4_cntrl.emif_usr_clk_clock_source $dac_fifo_name.avl_clock
-  add_connection $dac_fifo_name.amm_ddr sys_ddr4_cntrl.ctrl_amm_avalon_slave_0
-  set_connection_parameter_value $dac_fifo_name.amm_ddr/sys_ddr4_cntrl.ctrl_amm_avalon_slave_0 baseAddress {0x0}
+
+  # Pipeline bridge between the DAC FIFO and the EMIF hard memory controller.
+  # The controller's waitrequest (ctl2core_avl_cmd_ready) comes straight out of
+  # the IO tile and would otherwise drive the enable of the 512-bit avl_data
+  # register in avl_dacfifo_wr, which can be problematic for timing.
+  add_instance sys_ddr4_bridge altera_avalon_mm_bridge
+  set_instance_parameter_value sys_ddr4_bridge {DATA_WIDTH} {512}
+  set_instance_parameter_value sys_ddr4_bridge {SYMBOL_WIDTH} {8}
+  set_instance_parameter_value sys_ddr4_bridge {ADDRESS_UNITS} {WORDS}
+  set_instance_parameter_value sys_ddr4_bridge {USE_AUTO_ADDRESS_WIDTH} {0}
+  set_instance_parameter_value sys_ddr4_bridge {ADDRESS_WIDTH} {25}
+  set_instance_parameter_value sys_ddr4_bridge {MAX_BURST_SIZE} {64}
+  set_instance_parameter_value sys_ddr4_bridge {LINEWRAPBURSTS} {0}
+  set_instance_parameter_value sys_ddr4_bridge {PIPELINE_COMMAND} {1}
+  set_instance_parameter_value sys_ddr4_bridge {PIPELINE_RESPONSE} {1}
+  set_instance_parameter_value sys_ddr4_bridge {SYNC_RESET} {1}
+
+  add_connection sys_ddr4_cntrl.emif_usr_clk_clock_source sys_ddr4_bridge.clk
+  add_connection sys_ddr4_cntrl.emif_usr_reset_reset_source sys_ddr4_bridge.reset
+
+  add_connection $dac_fifo_name.amm_ddr sys_ddr4_bridge.s0
+  set_connection_parameter_value $dac_fifo_name.amm_ddr/sys_ddr4_bridge.s0 baseAddress {0x0}
+  add_connection sys_ddr4_bridge.m0 sys_ddr4_cntrl.ctrl_amm_avalon_slave_0
+  set_connection_parameter_value sys_ddr4_bridge.m0/sys_ddr4_cntrl.ctrl_amm_avalon_slave_0 baseAddress {0x0}
 
 }
