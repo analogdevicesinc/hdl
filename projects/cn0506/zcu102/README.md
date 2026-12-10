@@ -29,7 +29,6 @@ make
 This specific command is equivalent to running `make` only:
 
 ```
-cd projects/cn0506/zcu102
 make INTF_CFG=RGMII
 ```
 
@@ -40,7 +39,6 @@ Corresponding device tree: [zynqmp-zcu102-rev10-cn0506-rgmii.dts](https://github
 - Connected to PS8's Ethernet 0(PHY 0) and Ethernet 1(PHY 1)
 
 ```
-cd projects/cn0506/zcu102
 make INTF_CFG=MII
 ```
 
@@ -51,7 +49,6 @@ Corresponding device tree: [zynqmp-zcu102-rev10-cn0506-mii.dts](https://github.c
 - RMII mode uses a MII-to-RMII converter, connected to PS8's Ethernet 0(PHY 0) and Ethernet 1(PHY 1)
 
 ```
-cd projects/cn0506/zcu102
 make INTF_CFG=RMII
 ```
 

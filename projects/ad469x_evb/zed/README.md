@@ -27,7 +27,6 @@ make
 This specific command is equivalent to running `make` only:
 
 ```
-cd projects/ad469x_evb/zed
 make SPI_4WIRE=0 PWM_OFFLOAD=0
 ```
 

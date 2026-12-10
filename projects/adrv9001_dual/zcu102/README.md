@@ -30,7 +30,6 @@ make
 This specific command is equivalent to running `make` only:
 
 ```
-cd hdl/projects/adrv9001_dual/zcu102
 make CMOS_LVDS_N=0 \
 USE_RX_CLK_FOR_TX1=0 \
 USE_RX_CLK_FOR_TX2=0

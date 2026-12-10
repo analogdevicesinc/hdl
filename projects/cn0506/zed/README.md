@@ -29,7 +29,6 @@ make
 This specific command is equivalent to running `make` only:
 
 ```
-cd projects/cn0506/zed
 make INTF_CFG=RGMII
 ```
 
@@ -40,7 +39,6 @@ Corresponding device tree: [zynq-zed-adv7511-cn0506-rgmii.dts](https://github.co
 - Connected to PS7's Ethernet 0(PHY 0) and Ethernet 1(PHY 1).
 
 ```
-cd projects/cn0506/zed
 make INTF_CFG=MII
 ```
 
@@ -51,7 +49,6 @@ Corresponding device tree: [zynq-zed-adv7511-cn0506-mii.dts](https://github.com/
 - RMII mode uses a MII-to-RMII converter, connected to PS7's Ethernet 0(PHY 0) and Ethernet 1(PHY 1).
 
 ```
-cd projects/cn0506/zed
 make INTF_CFG=RMII
 ```
 

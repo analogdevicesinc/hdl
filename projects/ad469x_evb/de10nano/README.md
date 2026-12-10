@@ -26,6 +26,5 @@ make
 This specific command is equivalent to running `make` only:
 
 ```
-cd projects/ad469x_evb/de10nano
 make SPI_4WIRE=0
 ```

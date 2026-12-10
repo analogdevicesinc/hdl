@@ -30,7 +30,6 @@ For the serial data output functionality, the following parameters will be used 
 This specific command is equivalent to running `make` only:
 
 ```
-cd projects/ad738x_fmc/zed
 make ALERT_SPI_N=0 NUM_OF_SDIO=1
 ```
 

@@ -27,7 +27,6 @@ make
 This specific command is equivalent to running `make` only:
 
 ```
-cd projects/ad4080_fmc_evb/zed
 make ADC_N_BITS=20 SPI_SLAVE=0
 ```
 
