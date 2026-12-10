@@ -38,6 +38,7 @@
 <: setFileExtension ".xdc" :>
 <: setFileProcessingOrder late :>
 <: set trigger_stretch [get_property MODELPARAM_VALUE.TRIGGER_STRETCH] :>
+<: set sysref_regen [get_property MODELPARAM_VALUE.SYSREF_REGEN] :>
 
 set_property ASYNC_REG TRUE \
   [get_cells -hier {*cdc_sync_stage1_reg*}] \
@@ -188,6 +189,22 @@ set_false_path \
 # nothing launched by the output register comes back in through it.
 set_false_path -from [get_cells -hier \
   -filter {NAME =~ *i_bsync_gen/i_bsync_oddr}]
+# IBUFDISABLE comes straight from the up_clk direction register; it is
+# quasi-static, so the buffer output it toggles is not a timed crossing.
+set_false_path -through [get_pins -hier -filter {NAME =~ *IOBUFDS_inst/IBUFDISABLE}]
+# i_bsync_iddr is used single rate: Q2, the falling-edge capture, is unused,
+# but Vivado still checks D against a half-cycle setup to the falling edge.
+set bsync_iddr [get_cells -hier -filter {NAME =~ *i_bsync_gen/i_bsync_iddr}]
+set_false_path -setup \
+  -through [get_pins -of_objects $bsync_iddr -filter {REF_PIN_NAME == D}] \
+  -fall_to [get_clocks -of_objects \
+    [get_pins -of_objects $bsync_iddr -filter {REF_PIN_NAME == C}]]
+<: if {$sysref_regen} { :>
+# With SYSREF_REGEN, sysref is generated in device_clk and the received BSYNC
+# only aligns bsync_counter. i_bsync_iddr is then the first stage of the
+# bsync_d* synchronizer, so the pad is not timed against device_clk.
+set_false_path -to [get_pins -of_objects $bsync_iddr -filter {REF_PIN_NAME == D}]
+<: } :>
 
 <: if {$trigger_stretch} { :>
 
