@@ -612,7 +612,7 @@ module system_top #(
     .adf4030_bsync_p (sysref_in_p),
     .adf4030_bsync_n (sysref_in_n),
     .adf4030_clk (rx_device_clk),
-    .adf4030_trigger (aux_gpio),
+    .adf4030_trigger (trig_in),
     .adf4030_sysref (adf4030_sysref),
     .adf4030_trig_channel (adf4030_trig_channel),
 
