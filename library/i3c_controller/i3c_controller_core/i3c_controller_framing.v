@@ -130,6 +130,7 @@ module i3c_controller_framing #(
   localparam [2:0] SM_SETUP_SDO   = 3;
   localparam [2:0] SM_CLEANUP     = 4;
   localparam [2:0] SM_ARBITRATION = 5;
+  localparam [2:0] SM_WAIT_RSP    = 6;
 
   localparam [6:0] CCC_ENTDAA = 'h07;
 
@@ -168,6 +169,7 @@ module i3c_controller_framing #(
   wire [6:0]  cmdp_ccc_id;
   wire        cmdp_ccc_bcast;
   wire        cmdp_trp;
+  wire        sdo_pending;
   wire        trp_block;
   wire        dev_is_attached;
   wire        dev_is_i2c;
@@ -189,8 +191,10 @@ module i3c_controller_framing #(
       j <= 0;
       st  <= `CMDW_NOP;
       sm <= cmdp_entdaa ? SM_SETUP :
-             cmdp_rnw_reg ? SM_SETUP : SM_CLEANUP;
+             sdo_pending ? SM_CLEANUP : SM_SETUP;
       ctrl_daa <= 1'b0;
+      // The word engine forces a STOP on NACK.
+      cmdp_sr_reg <= 1'b0;
     end else begin
 
       // Delay DAA trigger one word to match last SDI byte.
@@ -245,7 +249,7 @@ module i3c_controller_framing #(
               sm <= SM_TRANSFER;
             end else begin
               error_unknown_da <= 1'b1;
-              sm <= cmdp_rnw_reg ? SM_SETUP : SM_CLEANUP;
+              sm <= sdo_pending ? SM_CLEANUP : SM_SETUP;
             end
           end
         end
@@ -310,13 +314,22 @@ module i3c_controller_framing #(
               end
               `CMDW_TARGET_ADDR_OD,
               `CMDW_TARGET_ADDR_PP: begin
-                if (cmdp_rnw_reg) begin
-                  st <= dev_is_i2c ? `CMDW_I2C_RX : `CMDW_MSG_RX;
+                if (~|cmdp_buffer_len_reg) begin
+                  if (cmdp_sr_reg) begin
+                    st <= `CMDW_NOP;
+                    sm <= SM_WAIT_RSP;
+                  end else begin
+                    st <= dev_is_i2c ? `CMDW_STOP_OD : `CMDW_STOP_PP;
+                  end
                 end else begin
-                  st <= dev_is_i2c ? `CMDW_I2C_TX : `CMDW_MSG_TX;
-                  sm <= SM_SETUP_SDO;
+                  if (cmdp_rnw_reg) begin
+                    st <= dev_is_i2c ? `CMDW_I2C_RX : `CMDW_MSG_RX;
+                  end else begin
+                    st <= dev_is_i2c ? `CMDW_I2C_TX : `CMDW_MSG_TX;
+                    sm <= SM_SETUP_SDO;
+                  end
+                  cmdp_buffer_len_reg <= cmdp_buffer_len_reg - 1;
                 end
-                cmdp_buffer_len_reg <= cmdp_buffer_len_reg - 1;
               end
               `CMDW_I2C_RX,
               `CMDW_MSG_RX: begin
@@ -366,6 +379,12 @@ module i3c_controller_framing #(
             endcase
           end
         end
+        SM_WAIT_RSP: begin
+          // The word engine becomes ready again after the address ACK.
+          if (cmdw_ready) begin
+            sm <= SM_SETUP;
+          end
+        end
         SM_SETUP_SDO: begin
           if (sdo_valid) begin
             sm <= SM_TRANSFER;
@@ -373,13 +392,10 @@ module i3c_controller_framing #(
           cmdw_body <= sdo;
         end
         SM_CLEANUP: begin
-          // The peripheral did not ACK the SM_TRANSFER, so it is cancelled.
-          // the SDO data is discarded
-          if (sdo_valid) begin
-            cmdp_buffer_len_reg <= cmdp_buffer_len_reg - 1;
-          end
-          if (cmdp_buffer_len_reg == 0) begin
+          if (~sdo_pending) begin
             sm <= SM_SETUP;
+          end else if (sdo_valid) begin
+            cmdp_buffer_len_reg <= cmdp_buffer_len_reg - 1;
           end
         end
         SM_ARBITRATION: begin
@@ -434,7 +450,9 @@ module i3c_controller_framing #(
 
   assign cmdp_ready = sm == SM_SETUP & ~(cmdp_trp & trp_block) &
                       !cmdw_nack_bcast & !cmdw_nack_resp & reset_n;
-  assign sdo_ready = (sm == SM_SETUP_SDO | sm == SM_CLEANUP) & !cmdw_nack_bcast & !cmdw_nack_resp & reset_n;
+  assign sdo_pending = ~cmdp_rnw_reg & |cmdp_buffer_len_reg;
+  assign sdo_ready = (sm == SM_SETUP_SDO | (sm == SM_CLEANUP & sdo_pending)) &
+                     !cmdw_nack_bcast & !cmdw_nack_resp & reset_n;
   assign cmdw = {st, cmdw_body};
   assign cmdw_valid = sm == SM_TRANSFER & st != `CMDW_TRP;
 
