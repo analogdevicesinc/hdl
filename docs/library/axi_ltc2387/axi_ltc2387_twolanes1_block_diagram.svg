@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 950" width="1240" height="950" font-family="Helvetica, Arial, sans-serif">
+<rect width="1240" height="950" fill="#ffffff"/>
+<defs><linearGradient id="gr7fa6d6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f9ff"/><stop offset="1" stop-color="#e1edff"/></linearGradient><linearGradient id="grb87565" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6f3"/><stop offset="1" stop-color="#fee5dc"/></linearGradient><linearGradient id="gr6faa69" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7fdfa"/><stop offset="1" stop-color="#e8f8f2"/></linearGradient><linearGradient id="gr7e8fb0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f9fb"/><stop offset="1" stop-color="#eceef4"/></linearGradient><linearGradient id="gr7d7b72" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfaf9"/><stop offset="1" stop-color="#f4f2ed"/></linearGradient><linearGradient id="gr333" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfbfc"/><stop offset="1" stop-color="#f3f4f6"/></linearGradient></defs>
+<text x="33" y="48" font-size="44" font-weight="bold" fill="#0f172a" text-anchor="start">axi_ltc2387</text>
+<text x="36" y="82" font-size="24" font-weight="bold" fill="#52525b" text-anchor="start">ADC IP</text>
+<line x1="953.5" y1="12" x2="953.5" y2="92" stroke="#999" stroke-width="2"/>
+<text x="973.5" y="37" font-size="16" font-weight="bold" fill="#222" text-anchor="start">ADC:</text>
+<text x="1018.0" y="37" font-size="16" fill="#222" text-anchor="start">LTC2387-18, LTC2387-16,</text>
+<text x="973.5" y="58" font-size="16" fill="#222" text-anchor="start">ADAQ23878</text>
+<rect x="160" y="140" width="920" height="650" rx="16" fill="#0f172a" opacity="0.02"/>
+<rect x="156" y="136" width="928" height="650" rx="16" fill="#0f172a" opacity="0.03"/>
+<rect x="152" y="132" width="936" height="650" rx="16" fill="#0f172a" opacity="0.05"/>
+<rect x="150" y="130" width="940" height="650" rx="16" fill="#ffffff" stroke="#000000" stroke-width="1.25"/>
+<text x="170" y="160" font-size="22" font-weight="bold" fill="#27272a" text-anchor="start">axi_ltc2387 (TWOLANES = 1, ADC_RES = 18)</text>
+<path d="M175.0,200.0 Q175,190 185.0,190.0 L860.0,190.0 Q870,190 870.0,200.0 L870.0,430.0 Q870,440 880.0,440.0 L1055.0,440.0 Q1065,440 1065.0,450.0 L1065.0,610.0 Q1065,620 1055.0,620.0 L185.0,620.0 Q175,620 175.0,610.0 Z" fill="#f9f8f5" stroke="#a19d95" stroke-width="1.5" stroke-dasharray="6,5" stroke-linejoin="round"/>
+<text x="520" y="212" font-size="17" font-weight="bold" fill="#7a7365" text-anchor="middle">ref_clk (adc_clk)</text>
+<rect x="895" y="190" width="170" height="250" rx="12" fill="#f9f8f5" stroke="#a09d95" stroke-width="1.5" stroke-dasharray="6,5"/>
+<text x="980.0" y="210" font-size="17" font-weight="bold" fill="#7a7365" text-anchor="middle">dco (echo clock)</text>
+<rect x="175" y="640" width="890" height="120" rx="12" fill="#f9f8f5" stroke="#a09d95" stroke-width="1.5" stroke-dasharray="6,5"/>
+<text x="620.0" y="660" font-size="17" font-weight="bold" fill="#7a7365" text-anchor="middle">up_clk = s_axi_aclk</text>
+<polyline points="40,207 175,207" fill="none" stroke="#9a4a3c" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<polygon points="175,207 165.0,211.2 165.0,202.8" fill="#9a4a3c"/>
+<text x="100" y="200" font-size="14" fill="#9a4a3c" text-anchor="middle">ref_clk</text>
+<polyline points="1210,198 1065,198" fill="none" stroke="#9a4a3c" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<polygon points="1065,198 1075.0,193.8 1075.0,202.2" fill="#9a4a3c"/>
+<text x="1150" y="190" font-size="14" fill="#9a4a3c" text-anchor="middle">dco_p / dco_n</text>
+<polyline points="1210,660 1065,660" fill="none" stroke="#86652a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<polygon points="1065,660 1075.0,655.8 1075.0,664.2" fill="#86652a"/>
+<text x="1150" y="652" font-size="14" fill="#86652a" text-anchor="middle">s_axi_aclk</text>
+<polyline points="1210,710 1040,710" fill="none" stroke="#86652a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<polygon points="1040,710 1050.0,705.8 1050.0,714.2" fill="#86652a"/>
+<text x="1125" y="702" font-size="14" fill="#86652a" text-anchor="middle">delay_clk</text>
+<rect x="918" y="232" width="124" height="120" rx="8" fill="#0f172a" opacity="0.025"/>
+<rect x="917" y="229" width="126" height="120" rx="8" fill="#0f172a" opacity="0.035"/>
+<rect x="915" y="226.5" width="130" height="120" rx="8" fill="#0f172a" opacity="0.06"/>
+<rect x="915" y="225" width="130" height="120" rx="8" fill="url(#grb87565)" stroke="#9a4a3c" stroke-width="1.6"/>
+<path d="M923,226 H1037" stroke="#ffffff" stroke-width="1.5" opacity="0.9"/>
+<text x="980.0" y="271.9" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">AD DATA IN</text>
+<text x="980.0" y="288.2" font-size="12" fill="#000000" text-anchor="middle">IDELAY</text>
+<text x="980.0" y="304.2" font-size="12" fill="#000000" text-anchor="middle">IDDR</text>
+<polyline points="1210,245 1045,245" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1045,245 1055.0,240.8 1055.0,249.2" fill="#18181b"/>
+<text x="1127" y="240" font-size="14" fill="#27272a" text-anchor="middle">da_p</text>
+<polyline points="1210,265 1045,265" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1045,265 1055.0,260.8 1055.0,269.2" fill="#18181b"/>
+<text x="1127" y="260" font-size="14" fill="#27272a" text-anchor="middle">da_n</text>
+<polyline points="1210,295 1045,295" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1045,295 1055.0,290.8 1055.0,299.2" fill="#18181b"/>
+<text x="1127" y="290" font-size="14" fill="#27272a" text-anchor="middle">db_p</text>
+<polyline points="1210,315 1045,315" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1045,315 1055.0,310.8 1055.0,319.2" fill="#18181b"/>
+<text x="1127" y="310" font-size="14" fill="#27272a" text-anchor="middle">db_n</text>
+<rect x="918" y="377" width="94" height="60" rx="8" fill="#0f172a" opacity="0.025"/>
+<rect x="917" y="374" width="96" height="60" rx="8" fill="#0f172a" opacity="0.035"/>
+<rect x="915" y="371.5" width="100" height="60" rx="8" fill="#0f172a" opacity="0.06"/>
+<rect x="915" y="370" width="100" height="60" rx="8" fill="url(#grb87565)" stroke="#9a4a3c" stroke-width="1.6"/>
+<path d="M923,371 H1007" stroke="#ffffff" stroke-width="1.5" opacity="0.9"/>
+<text x="965.0" y="393.9" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">SHIFT</text>
+<text x="965.0" y="411.9" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">REGISTER</text>
+<polyline points="965,345 965,370" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="965,370 960.8,360.0 969.2,360.0" fill="#18181b"/>
+<text x="973" y="367" font-size="12" fill="#27272a" text-anchor="start">4b</text>
+<rect x="703" y="347" width="139" height="100" rx="8" fill="#0f172a" opacity="0.025"/>
+<rect x="702" y="344" width="141" height="100" rx="8" fill="#0f172a" opacity="0.035"/>
+<rect x="700" y="341.5" width="145" height="100" rx="8" fill="#0f172a" opacity="0.06"/>
+<rect x="700" y="340" width="145" height="100" rx="8" fill="url(#grb87565)" stroke="#9a4a3c" stroke-width="1.6"/>
+<path d="M708,341 H837" stroke="#ffffff" stroke-width="1.5" opacity="0.9"/>
+<text x="772.5" y="375.9" font-size="17" font-weight="bold" fill="#000000" text-anchor="middle">DATA</text>
+<text x="772.5" y="396.9" font-size="17" font-weight="bold" fill="#000000" text-anchor="middle">CAPTURE</text>
+<text x="772.5" y="412.9" font-size="11" fill="#000000" text-anchor="middle">adc_valid on clk_gate ↓</text>
+<polyline points="915,400 845,400" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="845,400 855.0,395.8 855.0,404.2" fill="#18181b"/>
+<line x1="868" y1="406" x2="876" y2="394" stroke="#18181b" stroke-width="2"/>
+<text x="872" y="384" font-size="12" fill="#27272a" text-anchor="middle">4×6b</text>
+<rect x="658" y="507" width="184" height="100" rx="8" fill="#0f172a" opacity="0.025"/>
+<rect x="657" y="504" width="186" height="100" rx="8" fill="#0f172a" opacity="0.035"/>
+<rect x="655" y="501.5" width="190" height="100" rx="8" fill="#0f172a" opacity="0.06"/>
+<rect x="655" y="500" width="190" height="100" rx="8" fill="url(#grb87565)" stroke="#9a4a3c" stroke-width="1.6"/>
+<path d="M663,501 H837" stroke="#ffffff" stroke-width="1.5" opacity="0.9"/>
+<text x="750.0" y="527.5" font-size="17" font-weight="bold" fill="#000000" text-anchor="middle">CLK GATE</text>
+<text x="750.0" y="548.5" font-size="17" font-weight="bold" fill="#000000" text-anchor="middle">GENERATOR</text>
+<text x="750.0" y="565.2" font-size="12" fill="#000000" text-anchor="middle">CNV_TO_CLK_GATE_OFFSET</text>
+<text x="750.0" y="581.2" font-size="12" fill="#000000" text-anchor="middle">WIDTH pulses per burst</text>
+<polyline points="1210,525 845,525" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="845,525 855.0,520.8 855.0,529.2" fill="#18181b"/>
+<text x="1112" y="520" font-size="14" fill="#27272a" text-anchor="middle">cnv</text>
+<polyline points="845,575 1210,575" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1210,575 1200.0,579.2 1200.0,570.8" fill="#18181b"/>
+<text x="1150" y="570" font-size="14" fill="#27272a" text-anchor="middle">clk_gate</text>
+<circle cx="862" cy="575" r="3" fill="#18181b"/>
+<polyline points="862,575 862,425 845,425" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="845,425 855.0,420.8 855.0,429.2" fill="#18181b"/>
+<text x="870" y="505" font-size="12" fill="#27272a" text-anchor="start">clk_gate</text>
+<rect x="218" y="347" width="164" height="120" rx="8" fill="#0f172a" opacity="0.025"/>
+<rect x="217" y="344" width="166" height="120" rx="8" fill="#0f172a" opacity="0.035"/>
+<rect x="215" y="341.5" width="170" height="120" rx="8" fill="#0f172a" opacity="0.06"/>
+<rect x="215" y="340" width="170" height="120" rx="8" fill="url(#grb87565)" stroke="#9a4a3c" stroke-width="1.6"/>
+<path d="M223,341 H377" stroke="#ffffff" stroke-width="1.5" opacity="0.9"/>
+<text x="300.0" y="386.4" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">AXI LTC2387</text>
+<text x="300.0" y="404.4" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">CHANNEL</text>
+<text x="300.0" y="419.9" font-size="11" fill="#000000" text-anchor="middle">datafmt · pn · regs</text>
+<polyline points="700,380 385,380" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="385,380 395.0,375.8 395.0,384.2" fill="#18181b"/>
+<line x1="536" y1="386" x2="544" y2="374" stroke="#18181b" stroke-width="2"/>
+<text x="540" y="364" font-size="14" fill="#27272a" text-anchor="middle">18b</text>
+<polyline points="700,420 385,420" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="385,420 395.0,415.8 395.0,424.2" fill="#18181b"/>
+<text x="540" y="414" font-size="12" fill="#27272a" text-anchor="middle">adc_valid</text>
+<polyline points="215,380 40,380" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="40,380 50.0,375.8 50.0,384.2" fill="#18181b"/>
+<line x1="166" y1="386" x2="174" y2="374" stroke="#18181b" stroke-width="2"/>
+<text x="95" y="374" font-size="14" fill="#27272a" text-anchor="middle">adc_data</text>
+<text x="190" y="366" font-size="13" fill="#27272a" text-anchor="middle">32b</text>
+<polyline points="215,420 40,420" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="40,420 50.0,415.8 50.0,424.2" fill="#18181b"/>
+<text x="95" y="414" font-size="14" fill="#27272a" text-anchor="middle">adc_valid</text>
+<rect x="218" y="687" width="134" height="55" rx="8" fill="#0f172a" opacity="0.025"/>
+<rect x="217" y="684" width="136" height="55" rx="8" fill="#0f172a" opacity="0.035"/>
+<rect x="215" y="681.5" width="140" height="55" rx="8" fill="#0f172a" opacity="0.06"/>
+<rect x="215" y="680" width="140" height="55" rx="8" fill="url(#gr333)" stroke="#72767d" stroke-width="1.6"/>
+<path d="M223,681 H347" stroke="#ffffff" stroke-width="1.5" opacity="0.9"/>
+<text x="285.0" y="702.9" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">UP ADC COMMON</text>
+<text x="285.0" y="718.4" font-size="11" fill="#000000" text-anchor="middle">rst · status</text>
+<rect x="453" y="687" width="134" height="55" rx="8" fill="#0f172a" opacity="0.025"/>
+<rect x="452" y="684" width="136" height="55" rx="8" fill="#0f172a" opacity="0.035"/>
+<rect x="450" y="681.5" width="140" height="55" rx="8" fill="#0f172a" opacity="0.06"/>
+<rect x="450" y="680" width="140" height="55" rx="8" fill="url(#gr333)" stroke="#72767d" stroke-width="1.6"/>
+<path d="M458,681 H582" stroke="#ffffff" stroke-width="1.5" opacity="0.9"/>
+<text x="520.0" y="702.8" font-size="15" font-weight="bold" fill="#000000" text-anchor="middle">UP AXI</text>
+<text x="520.0" y="719.2" font-size="12" fill="#000000" text-anchor="middle">s_axi → up_*</text>
+<rect x="883" y="687" width="154" height="55" rx="8" fill="#0f172a" opacity="0.025"/>
+<rect x="882" y="684" width="156" height="55" rx="8" fill="#0f172a" opacity="0.035"/>
+<rect x="880" y="681.5" width="160" height="55" rx="8" fill="#0f172a" opacity="0.06"/>
+<rect x="880" y="680" width="160" height="55" rx="8" fill="url(#gr333)" stroke="#72767d" stroke-width="1.6"/>
+<path d="M888,681 H1032" stroke="#ffffff" stroke-width="1.5" opacity="0.9"/>
+<text x="960.0" y="702.9" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">UP DELAY CNTRL</text>
+<text x="960.0" y="718.4" font-size="11" fill="#000000" text-anchor="middle">IDELAY control</text>
+<polyline points="285,752 960,752" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<polyline points="285,752 285,735" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<circle cx="285" cy="752" r="3.5" fill="#71717a"/>
+<polyline points="372,752 372,735" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<circle cx="372" cy="752" r="3.5" fill="#71717a"/>
+<polyline points="520,752 520,735" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<circle cx="520" cy="752" r="3.5" fill="#71717a"/>
+<polyline points="960,752 960,735" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<circle cx="960" cy="752" r="3.5" fill="#71717a"/>
+<polyline points="372,752 372,460" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<polygon points="372,460 376.2,470.0 367.8,470.0" fill="#71717a"/>
+<polyline points="520,752 520,805" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<polyline points="520,805 520,735" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<polygon points="520,735 524.2,745.0 515.8,745.0" fill="#71717a"/>
+<text x="532" y="798" font-size="14" fill="#71717a" text-anchor="start">s_axi_* (AXI-Lite)</text>
+<polyline points="40,707 215,707" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="215,707 205.0,711.2 205.0,702.8" fill="#18181b"/>
+<text x="95" y="701" font-size="14" fill="#27272a" text-anchor="middle">adc_dovf</text>
+<polyline points="285,680 285,460" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<polygon points="285,460 289.2,470.0 280.8,470.0" fill="#71717a"/>
+<text transform="rotate(-90 272 570)" x="272" y="570" font-size="12" fill="#71717a" text-anchor="middle">adc_rst · up_status_*</text>
+<polyline points="1030,680 1030,345" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<polygon points="1030,345 1034.2,355.0 1025.8,355.0" fill="#71717a"/>
+<text transform="rotate(-90 1043 580)" x="1043" y="580" font-size="12" fill="#71717a" text-anchor="middle">up_dld · up_dwdata · up_drdata</text>
+<rect x="39" y="825" width="1162" height="90" rx="12" fill="#ffffff" stroke="#b9bec8" stroke-width="1.25"/>
+<text x="51" y="846" font-size="17" font-weight="bold" fill="#27272a" text-anchor="start">Legend</text>
+<rect x="63" y="862" width="20" height="10" rx="3" fill="#fee5dc" stroke="#9a4a3c" stroke-width="1.5"/>
+<text x="93" y="872" font-size="14" fill="#27272a" text-anchor="start">Receive Path</text>
+<rect x="63" y="888" width="20" height="10" rx="3" fill="#f7f7f8" stroke="#a1a1aa" stroke-width="1.5" stroke-dasharray="6,5"/>
+<text x="93" y="898" font-size="14" fill="#27272a" text-anchor="start">Clock Domain</text>
+<polyline points="490.859375,868 540.859375,868" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="540.859375,868 530.9,872.2 530.9,863.8" fill="#18181b"/>
+<text x="555.859375" y="872" font-size="14" fill="#27272a" text-anchor="start">Data Path (width in bits)</text>
+<polyline points="490.859375,894 540.859375,894" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<text x="555.859375" y="898" font-size="14" fill="#27272a" text-anchor="start">Control Path (up_* / AXI-Lite)</text>
+<polyline points="1047.109375,868 1097.109375,868" fill="none" stroke="#9a4a3c" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<polygon points="1097.109375,868 1087.1,872.2 1087.1,863.8" fill="#9a4a3c"/>
+<text x="1112.109375" y="872" font-size="14" fill="#27272a" text-anchor="start">RX Clock</text>
+<polyline points="1047.109375,894 1097.109375,894" fill="none" stroke="#86652a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<polygon points="1097.109375,894 1087.1,898.2 1087.1,889.8" fill="#86652a"/>
+<text x="1112.109375" y="898" font-size="14" fill="#27272a" text-anchor="start">Other Clock</text>
+</svg>
