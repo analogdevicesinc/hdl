@@ -70,11 +70,13 @@ RX_KS_PER_CHANNEL=32 \
 TX_KS_PER_CHANNEL=16
 ```
 
+Use `vcu118_quad_ad9081_204c_txmode_11_rxmode_4_revc.dts` for Quad MxFE rev. C and `vcu118_quad_ad9081_204c_txmode_11_rxmode_4_direct_6g.dts` for direct 6 GHz.
+
 Corresponding device trees:
 
 - [vcu118_quad_ad9081_204c_txmode_11_rxmode_4.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_quad_ad9081_204c_txmode_11_rxmode_4.dts)
-- for Quad MxFE rev. C: [vcu118_quad_ad9081_204c_txmode_11_rxmode_4_revc.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_quad_ad9081_204c_txmode_11_rxmode_4_revc.dts)
-- for direct 6 GHz: [vcu118_quad_ad9081_204c_txmode_11_rxmode_4_direct_6g.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_quad_ad9081_204c_txmode_11_rxmode_4_direct_6g.dts)
+- [vcu118_quad_ad9081_204c_txmode_11_rxmode_4_revc.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_quad_ad9081_204c_txmode_11_rxmode_4_revc.dts)
+- [vcu118_quad_ad9081_204c_txmode_11_rxmode_4_direct_6g.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_quad_ad9081_204c_txmode_11_rxmode_4_direct_6g.dts)
 
 #### AD9081, JESD204B subclass 1, TX mode 5, RX mode 6
 
@@ -88,10 +90,12 @@ TX_JESD_M=4 \
 TX_JESD_L=2
 ```
 
+Use `vcu118_quad_ad9081_204b_txmode_5_rxmode_6_revc.dts` for Quad MxFE rev. C.
+
 Corresponding device trees:
 
 - [vcu118_quad_ad9081_204b_txmode_5_rxmode_6.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_quad_ad9081_204b_txmode_5_rxmode_6.dts)
-- for Quad MxFE rev. C: [vcu118_quad_ad9081_204b_txmode_5_rxmode_6_revc.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_quad_ad9081_204b_txmode_5_rxmode_6_revc.dts)
+- [vcu118_quad_ad9081_204b_txmode_5_rxmode_6_revc.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_quad_ad9081_204b_txmode_5_rxmode_6_revc.dts)
 
 #### AD9081, JESD204B subclass 1, TX mode 9, RX mode 10
 
@@ -105,10 +109,12 @@ TX_JESD_M=8
 
 ```
 
+Use `vcu118_quad_ad9081_204b_txmode_9_rxmode_10_revc.dts` for Quad MxFE rev. C.
+
 Corresponding device trees:
 
 - [vcu118_quad_ad9081_204b_txmode_9_rxmode_10.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_quad_ad9081_204b_txmode_9_rxmode_10.dts)
-- for Quad MxFE rev. C: [vcu118_quad_ad9081_204b_txmode_9_rxmode_10_revc.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_quad_ad9081_204b_txmode_9_rxmode_10_revc.dts)
+- [vcu118_quad_ad9081_204b_txmode_9_rxmode_10_revc.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_quad_ad9081_204b_txmode_9_rxmode_10_revc.dts)
 
 #### AD9081, JESD204C subclass 1, TX mode 10, RX mode 11
 
@@ -120,10 +126,12 @@ RX_KS_PER_CHANNEL=64
 
 ```
 
+Use `vcu118_quad_ad9081_204c_txmode_10_rxmode_11_revc.dts` for Quad MxFE rev. C.
+
 Corresponding device trees:
 
 - [vcu118_quad_ad9081_204c_txmode_10_rxmode_11.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_quad_ad9081_204c_txmode_10_rxmode_11.dts)
-- for Quad MxFE rev. C: [vcu118_quad_ad9081_204c_txmode_10_rxmode_11_revc.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_quad_ad9081_204c_txmode_10_rxmode_11_revc.dts)
+- [vcu118_quad_ad9081_204c_txmode_10_rxmode_11_revc.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_quad_ad9081_204c_txmode_10_rxmode_11_revc.dts)
 
 
 #### AD9081, JESD204C subclass 1, TX mode 29, RX mode 24

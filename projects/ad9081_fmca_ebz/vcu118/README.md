@@ -139,10 +139,26 @@ REF_CLK=250 \
 LANE_RATE=16.5
 ```
 
-Corresponding device trees:
+Corresponding device tree: [vcu118_ad9081_204c_txmode_23_rxmode_25.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_ad9081_204c_txmode_23_rxmode_25.dts)
 
-- with RX/TX lane rate of 16.5Gbps: [vcu118_ad9081_204c_txmode_23_rxmode_25.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_ad9081_204c_txmode_23_rxmode_25.dts)
-- with RX/TX lane rate of 24.75Gbps: [vcu118_ad9081_204c_txmode_23_rxmode_25_lr_24_75Gbps.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_ad9081_204c_txmode_23_rxmode_25_lr_24_75Gbps.dts)
+#### JESD204C subclass 1, TX mode 23, RX mode 25, lane rate 24.75Gbps
+
+```
+make JESD_MODE=64B66B \
+RX_LANE_RATE=24.75 \
+TX_LANE_RATE=24.75 \
+RX_JESD_M=4 \
+RX_JESD_S=2 \
+RX_JESD_NP=12 \
+TX_JESD_M=4 \
+TX_JESD_S=2 \
+TX_JESD_NP=12 \
+PLL_TYPE=QPLL1 \
+REF_CLK=375 \
+LANE_RATE=24.75
+```
+
+Corresponding device tree: [vcu118_ad9081_204c_txmode_23_rxmode_25_lr_24_75Gbps.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_ad9081_204c_txmode_23_rxmode_25_lr_24_75Gbps.dts)
 
 #### JESD204C subclass 1, TX mode 24, RX mode 26
 

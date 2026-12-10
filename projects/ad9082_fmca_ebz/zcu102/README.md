@@ -107,10 +107,12 @@ REF_CLK=360 \
 LANE_RATE=11.88
 ```
 
+Use `zynqmp-zcu102-rev10-ad9082-204c-txmode22-rxmode23.dts` for subclass 0 and `zynqmp-zcu102-rev10-ad9082-204c-txmode22-rxmode23-sc1.dts` for subclass 1.
+
 Corresponding device trees:
 
-- with subclass 0: [zynqmp-zcu102-rev10-ad9082-204c-txmode22-rxmode23.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/zynqmp-zcu102-rev10-ad9082-204c-txmode22-rxmode23.dts)
-- with subclass 1: [zynqmp-zcu102-rev10-ad9082-204c-txmode22-rxmode23-sc1.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/zynqmp-zcu102-rev10-ad9082-204c-txmode22-rxmode23-sc1.dts)
+- [zynqmp-zcu102-rev10-ad9082-204c-txmode22-rxmode23.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/zynqmp-zcu102-rev10-ad9082-204c-txmode22-rxmode23.dts)
+- [zynqmp-zcu102-rev10-ad9082-204c-txmode22-rxmode23-sc1.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/zynqmp-zcu102-rev10-ad9082-204c-txmode22-rxmode23-sc1.dts)
 
 #### AD9082 dual link, JESD204C, TX mode 22, RX mode 23, subclass 0
 
@@ -132,10 +134,12 @@ REF_CLK=360 \
 LANE_RATE=11.88
 ```
 
+Use `zynqmp-zcu102-rev10-ad9082-204c-txmode22-rxmode23-dual-multi-top.dts` for the multi-top JESD204 topology.
+
 Corresponding device trees:
 
 - [zynqmp-zcu102-rev10-ad9082-204c-txmode22-rxmode23-dual.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/zynqmp-zcu102-rev10-ad9082-204c-txmode22-rxmode23-dual.dts)
-- multi top: [zynqmp-zcu102-rev10-ad9082-204c-txmode22-rxmode23-dual-multi-top.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/zynqmp-zcu102-rev10-ad9082-204c-txmode22-rxmode23-dual-multi-top.dts)
+- [zynqmp-zcu102-rev10-ad9082-204c-txmode22-rxmode23-dual-multi-top.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/zynqmp-zcu102-rev10-ad9082-204c-txmode22-rxmode23-dual-multi-top.dts)
 
 #### AD9082, JESD204C, TX mode 36, RX mode 28, subclass 1
 
@@ -153,7 +157,24 @@ REF_CLK=180 \
 LANE_RATE=11.88
 ```
 
-Corresponding device trees:
+Corresponding device tree: [zynqmp-zcu102-rev10-ad9082-204c-txmode36-rxmode28.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/zynqmp-zcu102-rev10-ad9082-204c-txmode36-rxmode28.dts)
 
-- [zynqmp-zcu102-rev10-ad9082-204c-txmode36-rxmode28.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/zynqmp-zcu102-rev10-ad9082-204c-txmode36-rxmode28.dts)
-- with TPL width 6 octets: [zynqmp-zcu102-rev10-ad9082-204c-txmode36-rxmode28-tplw6.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/zynqmp-zcu102-rev10-ad9082-204c-txmode36-rxmode28-tplw6.dts)
+#### AD9082, JESD204C, TX mode 36, RX mode 28, subclass 1, TPL width 6 octets
+
+```
+make JESD_MODE=64B66B \
+RX_LANE_RATE=11.88 \
+TX_LANE_RATE=11.88 \
+RX_JESD_M=2 \
+RX_JESD_S=8 \
+RX_JESD_NP=12 \
+RX_TPL_WIDTH=6 \
+TX_JESD_M=2 \
+TX_JESD_S=8 \
+TX_JESD_NP=12 \
+TX_TPL_WIDTH=6 \
+REF_CLK=180 \
+LANE_RATE=11.88
+```
+
+Corresponding device tree: [zynqmp-zcu102-rev10-ad9082-204c-txmode36-rxmode28-tplw6.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/arm64/boot/dts/xilinx/zynqmp-zcu102-rev10-ad9082-204c-txmode36-rxmode28-tplw6.dts)
