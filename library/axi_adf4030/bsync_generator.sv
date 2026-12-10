@@ -52,6 +52,7 @@ module bsync_generator #(
   output     [ 2:0]  bsync_state,
   output             bsync_event,
   output             bsync_out,
+  output             bsync_t,
   output             bsync_sysref
 );
 
@@ -283,6 +284,21 @@ module bsync_generator #(
     .D2 (bsync_out_s),
     .SR (1'b0),
     .Q (bsync_out));
+
+  /*
+   * Versal XPIO requires the buffer's T to come from a TDDR/TFF in the same
+   * site once I comes from an ODDR. SRVAL keeps the pad tristated until the
+   * synchronized direction arrives.
+   */
+  ODDRE1 #(
+    .SIM_DEVICE (SIM_DEVICE),
+    .SRVAL (1'b1)
+  ) i_bsync_toddr (
+    .C (clk),
+    .D1 (direction_s),
+    .D2 (direction_s),
+    .SR (1'b0),
+    .Q (bsync_t));
 
   always @(posedge clk) begin
     direction_r <= direction_s;

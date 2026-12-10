@@ -120,6 +120,7 @@ module axi_adf4030 #(
   logic [15:0]              trig_channel_phase [CHANNEL_COUNT - 1:0];
   logic [ 2:0]              trig_state         [CHANNEL_COUNT - 1:0];
   logic                     direction;
+  logic                     bsync_t;
   logic                     disable_internal_bsync;
   logic [CHANNEL_COUNT-1:0] trig_channel_s;
 
@@ -133,7 +134,7 @@ module axi_adf4030 #(
    .IBUFDISABLE    (!direction),
    .IO             (bsync_p),
    .IOB            (bsync_n),
-   .T              (direction));
+   .T              (bsync_t));
 
   assign sysref = SYSREF_REGEN ? bsync_sysref : external_bsync;
 
@@ -154,6 +155,7 @@ module axi_adf4030 #(
     .bsync_state            (bsync_state),
     .bsync_event            (bsync_event),
     .bsync_out              (internal_bsync),
+    .bsync_t                (bsync_t),
     .bsync_sysref           (bsync_sysref));
 
   ad_rst i_trig_sync (
