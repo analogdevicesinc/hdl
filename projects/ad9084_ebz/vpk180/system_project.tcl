@@ -55,6 +55,10 @@ source ../../../projects/scripts/adi_board.tcl
 #   HSCI_ENABLE : If set, adds and enables the HSCI core in the design
 #   AION_ENABLE : If set, adds and enables the AION core in the design; the adf4030
 #     then sources sysref and drives the trigger pins
+#   MCS_ENABLE : When set, adds the multi-chip sync setup on top of
+#                AION_ENABLE: a fifth AION channel starts the TPLs, and SYSREF
+#                is regenerated from the BSYNC counter. Requires AION_ENABLE=1;
+#                can't be combined with FSRC_ENABLE
 #   RX_LANE_RATE :  Lane rate of the Rx link ( Apollo to FPGA )
 #   TX_LANE_RATE :  Lane rate of the Tx link ( FPGA to Apollo )
 #   [RX/TX]_JESD_M : Number of converters per link
@@ -82,6 +86,7 @@ adi_project ad9084_ebz_vpk180 0 [list \
   REF_CLK_RATE        [get_env_param REF_CLK_RATE     312.5 ] \
   HSCI_ENABLE         [get_env_param HSCI_ENABLE          1 ] \
   AION_ENABLE         [get_env_param AION_ENABLE           0 ] \
+  MCS_ENABLE          [get_env_param MCS_ENABLE            0 ] \
   RX_LANE_RATE        [get_env_param RX_LANE_RATE    20.625 ] \
   TX_LANE_RATE        [get_env_param TX_LANE_RATE    20.625 ] \
   RX_JESD_M           [get_env_param RX_JESD_M            4 ] \

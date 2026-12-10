@@ -71,6 +71,10 @@ set ADI_POST_ROUTE_SCRIPT [file normalize $ad_hdl_dir/projects/scripts/auto_timi
 #   [RX/TX]_B_KS_PER_CHANNEL: Number of samples stored in internal buffers in kilosamples per converter (M) for B side
 #   AION_ENABLE : If set, adds and enables the AION core in the design; the adf4030
 #                 then sources sysref and drives the trigger pins
+#   MCS_ENABLE : When set, adds the multi-chip sync setup on top of
+#                AION_ENABLE: a fifth AION channel starts the TPLs, and SYSREF
+#                is regenerated from the BSYNC counter. Requires AION_ENABLE=1;
+#                can't be combined with FSRC_ENABLE
 #   FSRC_ENABLE : When set, fractional sample rate conversion is inserted in
 #                 both directions: RX deletes the samples Apollo marked invalid
 #                 and compacts what is left, TX leaves holes where Apollo will
@@ -130,6 +134,7 @@ adi_project ad9084_ebz_vcu118 0 [list \
   DO_HAS_BYPASS       [get_env_param DO_HAS_BYPASS        0 ] \
   PNMON_ENABLE        [get_env_param PNMON_ENABLE         1 ] \
   AION_ENABLE         [get_env_param AION_ENABLE          0 ] \
+  MCS_ENABLE          [get_env_param MCS_ENABLE           0 ] \
   FSRC_ENABLE         [get_env_param FSRC_ENABLE          0 ] \
   FSRC_ACCUM_WIDTH    [get_env_param FSRC_ACCUM_WIDTH    56 ] \
 ]

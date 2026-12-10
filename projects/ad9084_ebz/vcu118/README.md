@@ -49,6 +49,7 @@ The overwritable parameters from the environment are:
 - [RX/TX]_B_KS_PER_CHANNEL: Number of samples stored in internal buffers in kilosamples per converter (M) for B side
 - DO_HAS_BYPASS : If set, the data offload IPs are built with the bypass path enabled
 - AION_ENABLE : If set, adds and enables the AION core in the design; the adf4030 then sources sysref and drives the trigger pins
+- MCS_ENABLE : When set, adds the multi-chip sync setup on top of AION_ENABLE: a fifth AION channel starts the TPLs, and SYSREF is regenerated from the BSYNC counter. Requires AION_ENABLE=1; can't be combined with FSRC_ENABLE
 - FSRC_ENABLE : When set, fractional sample rate conversion is inserted in both directions: RX deletes the samples Apollo marked invalid and compacts what is left, TX leaves holes where Apollo will not read
 - FSRC_ACCUM_WIDTH : Width of the FSRC rate accumulator, which sets the granularity of the achievable ratio
 
@@ -84,6 +85,7 @@ TX_KS_PER_CHANNEL=32 \
 ASYMMETRIC_A_B_MODE=0 \
 DO_HAS_BYPASS=0 \
 AION_ENABLE=0 \
+MCS_ENABLE=0 \
 FSRC_ENABLE=0 \
 FSRC_ACCUM_WIDTH=56
 ```

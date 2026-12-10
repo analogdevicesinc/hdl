@@ -79,6 +79,16 @@ set FSRC_ENABLE [ expr { [info exists ad_project_params(FSRC_ENABLE)] \
                           ? $ad_project_params(FSRC_ENABLE) : 0 } ]
 set FSRC_ACCUM_WIDTH [ expr { [info exists ad_project_params(FSRC_ACCUM_WIDTH)] \
                           ? $ad_project_params(FSRC_ACCUM_WIDTH) : 56 } ]
+set MCS_ENABLE [ expr { [info exists ad_project_params(MCS_ENABLE)] \
+                          ? $ad_project_params(MCS_ENABLE) : 0 } ]
+
+if {$MCS_ENABLE && !$AION_ENABLE} {
+  error "ERROR: MCS_ENABLE requires AION_ENABLE=1!"
+}
+
+if {$MCS_ENABLE && $FSRC_ENABLE} {
+  error "ERROR: MCS_ENABLE cannot be combined with FSRC_ENABLE, both drive the ADF4030 trigger!"
+}
 
 if {$SIDE_B_ONLY && $ASYMMETRIC_A_B_MODE} {
   error "ERROR: SIDE_B_ONLY and ASYMMETRIC_A_B_MODE cannot be both enabled!"
@@ -410,7 +420,10 @@ if {$HSCI_ENABLE} {
 
 if {$AION_ENABLE} {
   ad_ip_instance axi_adf4030 axi_adf4030_0
-  ad_ip_parameter axi_adf4030_0 CONFIG.CHANNEL_COUNT 4
+  # MCS: channel 4 starts the TPLs, and SYSREF is regenerated from the
+  # BSYNC counter so the JESD cores capture it on a timed path
+  ad_ip_parameter axi_adf4030_0 CONFIG.CHANNEL_COUNT [expr {$MCS_ENABLE ? 5 : 4}]
+  ad_ip_parameter axi_adf4030_0 CONFIG.SYSREF_REGEN $MCS_ENABLE
 
   ad_connect axi_adf4030_0/bsync_p adf4030_bsync_p
   ad_connect axi_adf4030_0/bsync_n adf4030_bsync_n
@@ -421,7 +434,23 @@ if {$AION_ENABLE} {
     ad_connect axi_adf4030_0/trigger adf4030_trigger
   }
   ad_connect axi_adf4030_0/sysref adf4030_sysref
-  ad_connect axi_adf4030_0/trig_channel adf4030_trig_channel
+  if {$MCS_ENABLE} {
+    ad_ip_instance ilslice aion_trig_apollo_slice [list \
+      DIN_WIDTH 5 \
+      DIN_FROM  3 \
+      DIN_TO    0 \
+    ]
+    ad_ip_instance ilslice aion_tpl_start_slice [list \
+      DIN_WIDTH 5 \
+      DIN_FROM  4 \
+      DIN_TO    4 \
+    ]
+    ad_connect axi_adf4030_0/trig_channel aion_trig_apollo_slice/Din
+    ad_connect axi_adf4030_0/trig_channel aion_tpl_start_slice/Din
+    ad_connect aion_trig_apollo_slice/Dout adf4030_trig_channel
+  } else {
+    ad_connect axi_adf4030_0/trig_channel adf4030_trig_channel
+  }
 } else {
   ad_ip_instance util_ds_buf sysref_in_ibufds [list \
     C_BUF_TYPE IBUFDS \
@@ -1718,13 +1747,15 @@ if {$ASYMMETRIC_A_B_MODE} {
 
 create_bd_port -dir I ext_sync_in
 
+set tpl_sync_src [expr {$MCS_ENABLE ? "aion_tpl_start_slice/Dout" : "ext_sync_in"}]
+
 # Enable ADC external sync
 ad_ip_parameter rx_apollo_tpl_core/adc_tpl_core CONFIG.EXT_SYNC 1
-ad_connect ext_sync_in rx_apollo_tpl_core/adc_tpl_core/adc_sync_in
+ad_connect $tpl_sync_src rx_apollo_tpl_core/adc_tpl_core/adc_sync_in
 
 # Enable DAC external sync
 ad_ip_parameter tx_apollo_tpl_core/dac_tpl_core CONFIG.EXT_SYNC 1
-ad_connect ext_sync_in tx_apollo_tpl_core/dac_tpl_core/dac_sync_in
+ad_connect $tpl_sync_src tx_apollo_tpl_core/dac_tpl_core/dac_sync_in
 
 ad_ip_instance ilvector_logic manual_sync_or [list \
   C_SIZE 1 \
@@ -1740,11 +1771,11 @@ if {$ASYMMETRIC_A_B_MODE == 0} {
 } else {
   # Enable ADC B side external sync
   ad_ip_parameter rx_b_apollo_tpl_core/adc_tpl_core CONFIG.EXT_SYNC 1
-  ad_connect ext_sync_in rx_b_apollo_tpl_core/adc_tpl_core/adc_sync_in
+  ad_connect $tpl_sync_src rx_b_apollo_tpl_core/adc_tpl_core/adc_sync_in
 
   # Enable DAC B side external sync
   ad_ip_parameter tx_b_apollo_tpl_core/dac_tpl_core CONFIG.EXT_SYNC 1
-  ad_connect ext_sync_in tx_b_apollo_tpl_core/dac_tpl_core/dac_sync_in
+  ad_connect $tpl_sync_src tx_b_apollo_tpl_core/dac_tpl_core/dac_sync_in
 
   ad_ip_instance ilvector_logic manual_sync_or_b [list \
     C_SIZE 1 \

@@ -40,6 +40,7 @@ The overwritable parameters from the environment are:
 - [RX/TX]_B_JESD_NP : Number of bits per sample for B side
 - [RX/TX]_B_KS_PER_CHANNEL: Number of samples stored in internal buffers in kilosamples per converter (M) for B side
 - AION_ENABLE : If set, adds and enables the AION core in the design; the adf4030 then sources sysref and drives the trigger pins
+- MCS_ENABLE : When set, adds the multi-chip sync setup on top of AION_ENABLE: a fifth AION channel starts the TPLs, and SYSREF is regenerated from the BSYNC counter. Requires AION_ENABLE=1; can't be combined with FSRC_ENABLE
 - SIDE_B_ONLY : When set, use only the B side of the Apollo device (maximum 8 lanes instead of 4)
 - FSRC_ENABLE : When set, fractional sample rate conversion is inserted in both directions: RX deletes the samples Apollo marked invalid and compacts what is left, TX leaves holes where Apollo will not read
 - FSRC_ACCUM_WIDTH : Width of the FSRC rate accumulator, which sets the granularity of the achievable ratio
@@ -55,6 +56,7 @@ make JESD_MODE=64B66B \
 REF_CLK_RATE=312.5 \
 HSCI_ENABLE=1 \
 AION_ENABLE=0 \
+MCS_ENABLE=0 \
 SIDE_B_ONLY=0 \
 RX_LANE_RATE=20.625 \
 TX_LANE_RATE=20.625 \
