@@ -218,6 +218,5 @@ ad_cpu_interconnect 0x43d00000 axi_pwm_gen
 ad_cpu_interconnect 0x43e00000 ad485x_dma
 ad_cpu_interconnect 0x44000000 adc_clkgen
 
-ad_mem_hp1_interconnect sys_cpu_clk    sys_ps7/S_AXI_HP1
 ad_mem_hp1_interconnect $sys_dma_clk   ad485x_dma/m_dest_axi
 ad_connect $sys_dma_resetn             ad485x_dma/m_dest_axi_aresetn

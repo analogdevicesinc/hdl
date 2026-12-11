@@ -33,6 +33,8 @@
 ###############################################################################
 
 source $ad_hdl_dir/projects/common/zed/zed_system_bd.tcl
+ad_mem_hp1_interconnect sys_cpu_clk sys_ps7/S_AXI_HP1
+
 source ../common/ad485x_fmcz_bd.tcl
 source $ad_hdl_dir/projects/scripts/adi_pd.tcl
 
