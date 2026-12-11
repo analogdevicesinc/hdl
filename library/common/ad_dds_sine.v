@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2014-2023 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2014-2026 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -54,7 +54,6 @@ module ad_dds_sine #(
   // internal registers
 
   reg     [33:0]                    s1_data_p = 'd0;
-  reg     [33:0]                    s1_data_n = 'd0;
   reg     [15:0]                    s1_angle = 'd0;
   reg     [(DELAY_DATA_WIDTH-1):0]  s1_ddata = 'd0;
   reg     [18:0]                    s2_data_0 = 'd0;
@@ -63,17 +62,20 @@ module ad_dds_sine #(
   reg     [18:0]                    s3_data = 'd0;
   reg     [(DELAY_DATA_WIDTH-1):0]  s3_ddata = 'd0;
   reg     [33:0]                    s4_data2_p = 'd0;
-  reg     [33:0]                    s4_data2_n = 'd0;
   reg     [16:0]                    s4_data1_p = 'd0;
-  reg     [16:0]                    s4_data1_n = 'd0;
   reg     [(DELAY_DATA_WIDTH-1):0]  s4_ddata = 'd0;
   reg     [16:0]                    s5_data2_0 = 'd0;
-  reg     [16:0]                    s5_data2_1 = 'd0;
   reg     [16:0]                    s5_data1 = 'd0;
   reg     [(DELAY_DATA_WIDTH-1):0]  s5_ddata = 'd0;
   reg     [16:0]                    s6_data2 = 'd0;
   reg     [16:0]                    s6_data1 = 'd0;
   reg     [(DELAY_DATA_WIDTH-1):0]  s6_ddata = 'd0;
+  reg     [16:0]                    s7_mul_a_0 = 'd0;
+  reg     [16:0]                    s7_mul_a_1 = 'd0;
+  reg     [33:0]                    s7_mul_p = 'd0;
+  reg     [(DELAY_DATA_WIDTH-1):0]  s7_mul_ddata_0 = 'd0;
+  reg     [(DELAY_DATA_WIDTH-1):0]  s7_mul_ddata_1 = 'd0;
+  reg     [(DELAY_DATA_WIDTH-1):0]  s7_mul_ddata_2 = 'd0;
   reg     [33:0]                    s7_data = 'd0;
   reg     [(DELAY_DATA_WIDTH-1):0]  s7_ddata = 'd0;
   reg     [15:0]                    sine_int = 'd0;
@@ -83,6 +85,8 @@ module ad_dds_sine #(
 
   wire    [15:0]                    angle_s;
   wire    [33:0]                    s1_data_s;
+  wire    [33:0]                    s1_data_sel_s;
+  wire    [33:0]                    s4_data2_sel_s;
   wire    [(DELAY_DATA_WIDTH-1):0]  s1_ddata_s;
   wire    [15:0]                    s1_angle_s;
   wire    [33:0]                    s4_data2_s;
@@ -108,19 +112,18 @@ module ad_dds_sine #(
     .ddata_in ({ddata_in, angle_s}),
     .ddata_out ({s1_ddata_s, s1_angle_s}));
 
-  // 2's complement versions
-
   always @(posedge clk) begin
     s1_data_p <= s1_data_s;
-    s1_data_n <= ~s1_data_s + 1'b1;
     s1_angle <= s1_angle_s;
     s1_ddata <= s1_ddata_s;
   end
 
   // select partial products
 
+  assign s1_data_sel_s = (s1_data_p ^ {34{~s1_angle[15]}}) + {33'd0, ~s1_angle[15]};
+
   always @(posedge clk) begin
-    s2_data_0 <= (s1_angle[15] == 1'b0) ? s1_data_n[31:13] : s1_data_p[31:13];
+    s2_data_0 <= s1_data_sel_s[31:13];
     s2_data_1 <= {s1_angle[15], s1_angle[15:0], 2'b00};
     s2_ddata <= s1_ddata;
   end
@@ -144,21 +147,18 @@ module ad_dds_sine #(
     .ddata_in ({s3_ddata, s3_data[16:0]}),
     .ddata_out ({s4_ddata_s, s4_data1_s}));
 
-  // 2's complement versions
-
   always @(posedge clk) begin
     s4_data2_p <= s4_data2_s;
-    s4_data2_n <= ~s4_data2_s + 1'b1;
     s4_data1_p <= s4_data1_s;
-    s4_data1_n <= ~s4_data1_s + 1'b1;
     s4_ddata <= s4_ddata_s;
   end
 
   // select partial products
 
+  assign s4_data2_sel_s = (s4_data2_p ^ {34{s4_data1_p[16]}}) + {33'd0, s4_data1_p[16]};
+
   always @(posedge clk) begin
-    s5_data2_0 <= (s4_data1_p[16] == 1'b1) ? s4_data2_n[31:15] : s4_data2_p[31:15];
-    s5_data2_1 <= s4_data1_n;
+    s5_data2_0 <= s4_data2_sel_s[31:15];
     s5_data1 <= s4_data1_p;
     s5_ddata <= s4_ddata;
   end
@@ -166,7 +166,7 @@ module ad_dds_sine #(
   // corrected-sine
 
   always @(posedge clk) begin
-    s6_data2 <= s5_data2_0 + s5_data2_1;
+    s6_data2 <= s5_data2_0 - s5_data1;
     s6_data1 <= s5_data1;
     s6_ddata <= s5_ddata;
   end
@@ -183,15 +183,17 @@ module ad_dds_sine #(
     .ddata_in (1'b0),
     .ddata_out ());
 
-  ad_mul #(
-    .DELAY_DATA_WIDTH(DELAY_DATA_WIDTH)
-  ) i_mul_s3_1 (
-    .clk (clk),
-    .data_a (s6_data1),
-    .data_b (17'h7fff),
-    .data_p (s7_data1_s),
-    .ddata_in (s6_ddata),
-    .ddata_out (s7_ddata_s));
+  always @(posedge clk) begin
+    s7_mul_a_0 <= s6_data1;
+    s7_mul_a_1 <= s7_mul_a_0;
+    s7_mul_p <= {{2{s7_mul_a_1[16]}}, s7_mul_a_1, 15'd0} - {{17{s7_mul_a_1[16]}}, s7_mul_a_1};
+    s7_mul_ddata_0 <= s6_ddata;
+    s7_mul_ddata_1 <= s7_mul_ddata_0;
+    s7_mul_ddata_2 <= s7_mul_ddata_1;
+  end
+
+  assign s7_data1_s = s7_mul_p;
+  assign s7_ddata_s = s7_mul_ddata_2;
 
   // corrected sum
 
