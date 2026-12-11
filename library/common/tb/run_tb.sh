@@ -5,41 +5,43 @@
 
 export NAME=`basename $0`
 
-# MODE not defined or defined to something else than 'batch'
-if [[ -z ${MODE+x} ]] || [[ ! "$MODE" =~ "batch" ]]; then MODE="gui";fi
-MODE="-"${MODE##*-} #remove any eventual extra dashes
+if [[ -z ${MODE+x} ]]; then
+	MODE="batch"
+	echo "INFO: MODE environment variable is not set. Defaulting to batch simulation mode."
+else
+	case "$MODE" in
+		batch|gui)
+			;;
+		*)
+			echo "ERROR: Invalid mode option."
+			echo "Please export or re-export the MODE environment variable."
+			echo "Valid mode options:"
+			echo "* batch - Command line"
+			echo "* gui - Graphical User Interface"
+			exit 1
+			;;
+	esac
+fi
+MODE="-"${MODE}
 
 case "$SIMULATOR" in
-	modelsim)
-  		# ModelSim flow
-  		vlib work
-  		vlog ${SOURCE} || exit 1
-		vsim ${NAME} -do "add log /* -r; run -a" $MODE -logfile ${NAME}_modelsim.log || exit 1
+	modelsim|questasim)
+  	# ModelSim / QuestaSim flow
+  	vlib work
+  	vlog ${SOURCE} || exit 1
+		vsim ${NAME} -do "add log /* -r; run -a" $MODE -logfile ${NAME}_${SIMULATOR}.log || exit 1
 		;;
 
 	xsim)
-		# XSim flow; SystemVerilog sources need their own xvlog -sv pass
-		V_SOURCE=""
-		SV_SOURCE=""
-		for f in ${SOURCE}; do
-			case "$f" in
-				*.sv) SV_SOURCE+=" $f" ;;
-				*) V_SOURCE+=" $f" ;;
-			esac
-		done
-		if [[ -n "$V_SOURCE" ]]; then
-			xvlog -log ${NAME}_xvlog.log --sourcelibdir . ${V_SOURCE} || exit 1
-		fi
-		if [[ -n "$SV_SOURCE" ]]; then
-			xvlog -sv -log ${NAME}_xvlog_sv.log --sourcelibdir . ${SV_SOURCE} || exit 1
-		fi
+		# XSim flow
+		xvlog -sv -log ${NAME}_xvlog.log --sourcelibdir . ${SOURCE} || exit 1
 		xelab -log ${NAME}_xelab.log -debug all ${NAME} || exit 1
 		if [[ "$MODE" == "-gui" ]]; then
 			echo "log_wave -r *" > xsim_gui_cmd.tcl
 			echo "run all" >> xsim_gui_cmd.tcl
-			xsim work.${NAME} -gui -tclbatch xsim_gui_cmd.tcl -log ${NAME}_xsim.log
+			xsim work.${NAME} -gui -tclbatch xsim_gui_cmd.tcl -log ${NAME}_${SIMULATOR}.log
 		else
-			xsim work.${NAME} -R -log ${NAME}_xsim.log
+			xsim work.${NAME} -R -log ${NAME}_${SIMULATOR}.log
 		fi
 		;;
 
@@ -47,16 +49,28 @@ case "$SIMULATOR" in
 		# Xcelium flow
 		xmvlog -NOWARN NONPRT ${SOURCE} || exit 1
 		xmelab -access +rc ${NAME}
-		xmsim ${NAME} -gui || exit 1
+		if [[ "$MODE" == "-gui" ]]; then
+			xmsim ${NAME} -gui || exit 1
+		else
+			xmsim ${NAME} || exit 1
+		fi
+		;;
+
+	icarus)
+		#Icarus flow
+		iverilog -g2005-sv -o run_${NAME} -I.. ${SOURCE} > ${NAME}_${SIMULATOR}.log 2>&1 || exit 1
+		./run_${NAME} > ${NAME}_${SIMULATOR}.log
+		cat ${NAME}_${SIMULATOR}.log
 		;;
 
 	*)
-		#Icarus flow is the default
-		mkdir -p run
-		mkdir -p vcd
-		iverilog -o run/run_${NAME} -I.. ${SOURCE} $1 || exit 1
-		cd vcd
-		../run/run_${NAME}
+		echo "ERROR: Invalid simulator option."
+		echo "Please export or re-export the SIMULATOR environment variable."
+		echo "Valid simulator options:"
+		echo "* modelsim / questasim -> Mentor / Siemens"
+		echo "* xsim -> Vivado"
+		echo "* xcelium -> Cadence"
+		echo "* icarus -> Icarus Verilog"
+		exit 1
 		;;
 esac
-
