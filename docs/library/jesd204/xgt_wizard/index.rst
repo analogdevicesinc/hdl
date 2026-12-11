@@ -217,6 +217,12 @@ them to be passed to `ad_ip_instance`.
 It is called from the block design script `<project_name>_bd.tcl`, located in
 the `common/` folder (e.g., `projects/<project_name>/common/<design>_bd.tcl`).
 
+On Versal the transceiver is built by the GT Wizard instead (see
+:ref:`util_adxcvr`), so the function returns the list of overrides unchanged
+and reads no file. On other devices it stops with an error if
+``xcvr_config_paths`` has no generated configuration, that is when
+``adi_xcvr_project`` was not called in ``system_project.tcl``.
+
 **Example:**
 
 .. code-block:: tcl

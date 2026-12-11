@@ -50,10 +50,11 @@
 
 module  jesd204_versal_gt_adapter_rx #(
   parameter TRANSCEIVER = "GTY",
-  parameter LINK_MODE = 2 // 1 - 8B10B, 2 - 64B66B
+  parameter LINK_MODE = 2, // 1 - 8B10B, 2 - 64B66B
+  parameter DATA_WIDTH = (TRANSCEIVER == "GTM") ? 256 : 128
 ) (
   // Interface to Physical Layer
-  input  [127 : 0] rxdata,
+  input  [DATA_WIDTH-1 : 0] rxdata,
   input  [  5 : 0] rxheader,
   input  [ 15 : 0] rxctrl0,
   input  [ 15 : 0] rxctrl1,

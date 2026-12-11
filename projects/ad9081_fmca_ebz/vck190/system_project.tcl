@@ -48,8 +48,9 @@ source $ad_hdl_dir/projects/scripts/adi_board.tcl
 #
 # Parameter description:
 #   JESD_MODE : Used link layer encoder mode
-#      64B66B - 64b66b link layer defined in JESD 204C, uses AMD IP as Physical layer
-#      8B10B  - 8b10b link layer defined in JESD 204B, uses AMD IP as Physical layer
+#      64B66B - 64b66b link layer defined in JESD 204C
+#      8B10B  - 8b10b link layer defined in JESD 204B
+#      Both use util_adxcvr and the project's Versal GT Wizard as physical layer
 #
 #   RX_LANE_RATE :  Line rate of the Rx link ( MxFE to FPGA )
 #   TX_LANE_RATE :  Line rate of the Tx link ( FPGA to MxFE )

@@ -50,9 +50,10 @@
 
 module  jesd204_versal_gt_adapter_tx #(
   parameter TRANSCEIVER = "GTY",
-  parameter LINK_MODE = 2 // 1 - 8B10B, 2 - 64B66B
+  parameter LINK_MODE = 2, // 1 - 8B10B, 2 - 64B66B
+  parameter DATA_WIDTH = (TRANSCEIVER == "GTM") ? 256 : 128
 ) (
-  output  [127 : 0] txdata,
+  output  [DATA_WIDTH-1 : 0] txdata,
   output  [  5 : 0] txheader,
   output  [ 15 : 0] txctrl0,
   output  [ 15 : 0] txctrl1,
@@ -177,7 +178,7 @@ module  jesd204_versal_gt_adapter_tx #(
         txdata_d <= o_gb_data;
       end
 
-      assign txdata   = {64'b0, txdata_d};
+      assign txdata   = {{(DATA_WIDTH-64){1'b0}}, txdata_d};
       assign txheader = 'b0;
       assign txctrl0  = 'b0;
       assign txctrl1  = 'b0;
@@ -202,7 +203,7 @@ module  jesd204_versal_gt_adapter_tx #(
         txdata_d <= tx_data_40b;
       end
 
-      assign txdata   = {88'b0, txdata_d};
+      assign txdata   = {{(DATA_WIDTH-40){1'b0}}, txdata_d};
       assign txheader = 'b0;
       assign txctrl0  = 'b0;
       assign txctrl1  = 'b0;
@@ -229,14 +230,14 @@ module  jesd204_versal_gt_adapter_tx #(
       assign tx_header_flip = {txheader_d[0], txheader_d[1]};
 
       // Flip header bits and data
-      assign txdata   = {64'b0, tx_data_flip};
+      assign txdata   = {{(DATA_WIDTH-64){1'b0}}, tx_data_flip};
       assign txheader = {4'b0, tx_header_flip};
 
       assign txctrl0  = 16'b0;
       assign txctrl1  = 16'b0;
       assign txctrl2  = 16'b0;
     end else begin
-      assign txdata   = {96'b0, txdata_d[31:0]};
+      assign txdata   = {{(DATA_WIDTH-32){1'b0}}, txdata_d[31:0]};
       assign txheader = {4'b0, txheader_d};
       assign txctrl2  = {4'b0, txcharisk_d};
       assign txctrl0  = 16'b0;

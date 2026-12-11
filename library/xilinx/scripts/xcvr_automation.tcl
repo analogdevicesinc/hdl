@@ -32,7 +32,22 @@
 ## THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ###############################################################################
 
+# Set by adi_xcvr_project on UltraScale; Versal projects have no config files
+if {![info exists ::xcvr_config_paths]} {
+    set ::xcvr_config_paths {}
+}
+
 proc adi_xcvr_parameters {file_paths parameters} {
+
+    global sys_zynq
+
+    if {$sys_zynq == 3} {
+        return $parameters
+    }
+
+    if {![dict exists $file_paths cfng_file_path]} {
+        error "ERROR: adi_xcvr_parameters: xcvr_config_paths has no cfng_file_path; set it with adi_xcvr_project in system_project.tcl"
+    }
 
     set default_parameters {
         "RX_NUM_OF_LANES" "8"

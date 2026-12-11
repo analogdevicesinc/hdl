@@ -305,15 +305,16 @@ Physical Layer
 
 Physical layer peripherals are responsible for interfacing and configuring the
 high-speed serial transceivers. Currently, we have support for GTXE2, GTHE3,
-GTHE4, GTYE4 for AMD Xilinx, GTY and GTYP transceivers for AMD Versal
+GTHE4, GTYE4 for AMD Xilinx, GTYE5, GTYP and GTME5 transceivers for AMD Versal
 and Arria 10, Stratix 10 H-Tile, Agilex 7 F-Tile transceivers for Intel.
 
 - :ref:`axi_adxcvr`: JESD204B/C Gigabit
   Transceiver Register Configuration Peripheral
 - :ref:`UTIL_ADXCVR <util_adxcvr>`: JESD204B/C Gigabit
   Transceiver Interface Peripheral for AMD Xilinx FPGAs
-- :ref:`AMD Versal Adaptive SoC Transceiver Subsystem <versal_transceiver_subsystem>`: JESD204B/C
-  Gigabit Transceiver Interface Peripheral for AMD Xilinx Versal FPGAs
+- :ref:`AMD Versal Adaptive SoC Transceiver Subsystem <versal_transceiver_subsystem>`
+  (deprecated): JESD204B/C Gigabit Transceiver Interface Peripheral for AMD
+  Xilinx Versal FPGAs
 
 Link Layer
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
