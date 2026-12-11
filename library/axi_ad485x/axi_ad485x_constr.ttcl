@@ -73,11 +73,6 @@ set_false_path -quiet \
         -from [get_cells -quiet -hier -filter {name =~ *i_ad4858_lvds_interface/i_rx/i_rx_data_iddr* && IS_SEQUENTIAL}] \
         -to   [get_cells -quiet -hier -filter {name =~ *i_ad4858_lvds_interface/genblk3*.adc_data_init_reg* && IS_SEQUENTIAL}] 5.333
 
-  # adc_data_init -> adc_data_store latch (both clocked by adc_clk, safe relaxed path)
-  set_max_delay -datapath_only \
-        -from [get_cells -quiet -hier -filter {name =~ *i_ad4858_lvds_interface/genblk3*.adc_data_init_reg* && IS_SEQUENTIAL}] \
-        -to   [get_cells -quiet -hier -filter {name =~ *i_ad4858_lvds_interface/adc_data_store_reg* && IS_SEQUENTIAL}] 5.333
-
   # adc_valid_init pipeline (scko -> adc_clk)
   set_max_delay -datapath_only \
         -from [get_cells -quiet -hier -filter {name =~ *i_ad4858_lvds_interface/adc_valid_init_reg* && IS_SEQUENTIAL}] \
@@ -87,11 +82,6 @@ set_false_path -quiet \
   set_max_delay -datapath_only \
         -from [get_cells -quiet -hier -filter {name =~ *i_ad4858_lvds_interface/i_adc_data* && IS_SEQUENTIAL}] \
         -to   [get_cells -quiet -hier -filter {name =~ *i_ad4858_lvds_interface/rx_data_reg* && IS_SEQUENTIAL}] 5.333
-
-  # NSSI: adc_clk internal path: rx_data_d -> adc_data_store (written via ch_valid_dn gate)
-  set_max_delay -datapath_only \
-        -from [get_cells -quiet -hier -filter {name =~ *i_ad4858_lvds_interface/rx_data_d_reg* && IS_SEQUENTIAL}] \
-        -to   [get_cells -quiet -hier -filter {name =~ *i_ad4858_lvds_interface/adc_data_store_reg* && IS_SEQUENTIAL}] 5.333
 
 
 <: } else { :>
