@@ -51,6 +51,14 @@ set MCS_MODE [ expr { [info exists ad_project_params(MCS_MODE)] \
 ad_ip_parameter axi_apollo_rx_jesd/rx CONFIG.NUM_INPUT_PIPELINE 3
 ad_ip_parameter axi_apollo_tx_jesd/tx CONFIG.NUM_OUTPUT_PIPELINE 1
 
+ad_ip_parameter $dac_data_offload_name/storage_unit CONFIG.WR_DATA_REGISTERED 1
+ad_ip_parameter $dac_data_offload_name/storage_unit CONFIG.RD_DATA_REGISTERED 1
+ad_ip_parameter $dac_data_offload_name/storage_unit CONFIG.RD_FIFO_ADDRESS_WIDTH 3
+
+ad_ip_parameter $adc_data_offload_name/storage_unit CONFIG.WR_DATA_REGISTERED 1
+ad_ip_parameter $adc_data_offload_name/storage_unit CONFIG.RD_DATA_REGISTERED 1
+ad_ip_parameter $adc_data_offload_name/storage_unit CONFIG.RD_FIFO_ADDRESS_WIDTH 3
+
 # Set SPI clock to 100/32 = 3.125 MHz
 ad_ip_parameter axi_spi CONFIG.C_SCK_RATIO 16
 ad_ip_parameter axi_spi CONFIG.Multiples16 2

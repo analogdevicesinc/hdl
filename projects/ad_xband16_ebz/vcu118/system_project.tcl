@@ -71,8 +71,8 @@ adi_project ad_xband16_ebz_vcu118 0 [list \
   HW_REV            [get_env_param HW_REV             OLD_REV] \
   MCS_MODE          [get_env_param MCS_MODE            MASTER] \
   JESD_MODE         [get_env_param JESD_MODE           64B66B] \
-  RX_LANE_RATE      [get_env_param RX_LANE_RATE         13.2 ] \
-  TX_LANE_RATE      [get_env_param TX_LANE_RATE         13.2 ] \
+  RX_LANE_RATE      [get_env_param RX_LANE_RATE         26.4 ] \
+  TX_LANE_RATE      [get_env_param TX_LANE_RATE         26.4 ] \
   RX_JESD_M         [get_env_param RX_JESD_M               8 ] \
   RX_JESD_L         [get_env_param RX_JESD_L               4 ] \
   RX_JESD_S         [get_env_param RX_JESD_S               1 ] \
@@ -83,8 +83,8 @@ adi_project ad_xband16_ebz_vcu118 0 [list \
   TX_JESD_S         [get_env_param TX_JESD_S               1 ] \
   TX_JESD_NP        [get_env_param TX_JESD_NP             16 ] \
   TX_NUM_LINKS      [get_env_param TX_NUM_LINKS            4 ] \
-  RX_KS_PER_CHANNEL [get_env_param RX_KS_PER_CHANNEL      16 ] \
-  TX_KS_PER_CHANNEL [get_env_param TX_KS_PER_CHANNEL      16 ] \
+  RX_KS_PER_CHANNEL [get_env_param RX_KS_PER_CHANNEL       8 ] \
+  TX_KS_PER_CHANNEL [get_env_param TX_KS_PER_CHANNEL       8 ] \
   DO_HAS_BYPASS     [get_env_param DO_HAS_BYPASS           0 ] \
 ]
 
@@ -97,6 +97,13 @@ adi_project_files ad_xband16_ebz_vcu118 [list \
   "$ad_hdl_dir/library/common/ad_iobuf.v" \
   "$ad_hdl_dir/library/xilinx/common/ad_rst_constr.xdc"\
   "$ad_hdl_dir/projects/common/vcu118/vcu118_system_constr.xdc" ]
+
+set max_lane_rate [expr {max([get_env_param RX_LANE_RATE 26.4], [get_env_param TX_LANE_RATE 26.4])}]
+if {$max_lane_rate > 24.75} {
+  adi_project_files ad_xband16_ebz_vcu118 [list \
+    "placement_constr.xdc" \
+  ]
+}
 
 switch [get_env_param HW_REV OLD_REV] {
   OLD_REV {
@@ -137,12 +144,16 @@ generate_target {instantiation_template} [get_files ./ad_xband16_ebz_vcu118.srcs
 generate_target all [get_files ./ad_xband16_ebz_vcu118.srcs/sources_1/ip/high_speed_selectio_wiz_1/high_speed_selectio_wiz_1.xci]
 
 # Avoid critical warning in OOC mode from the clock definitions
-# since at that stage the submodules are not stiched together yet
+# since at that stage the submodules are not stitched together yet
 if {$ADI_USE_OOC_SYNTHESIS == 1} {
   set_property used_in_synthesis false [get_files timing_constr.xdc]
 }
 
-set_property strategy Flow_AreaOptimized_high [get_runs synth_1]
-set_property strategy Performance_NetDelay_high [get_runs impl_1]
+set_property STEPS.OPT_DESIGN.ARGS.DIRECTIVE ExploreSequentialArea [get_runs impl_1]
+set_property STEPS.PLACE_DESIGN.ARGS.DIRECTIVE SSI_HighUtilSLRs [get_runs impl_1]
+set_property STEPS.PHYS_OPT_DESIGN.ARGS.DIRECTIVE AggressiveExplore [get_runs impl_1]
+set_property STEPS.ROUTE_DESIGN.TCL.POST {} [get_runs impl_1]
+set_property STEPS.ROUTE_DESIGN.ARGS.DIRECTIVE NoTimingRelaxation [get_runs impl_1]
+set_property -name {STEPS.ROUTE_DESIGN.ARGS.MORE OPTIONS} -value -tns_cleanup -objects [get_runs impl_1]
 
 adi_project_run ad_xband16_ebz_vcu118

@@ -109,11 +109,11 @@ module rx_lane_tb;
     end
   end
 
-  reg buffer_release_n = 1'b0;
+  reg buffer_release = 1'b0;
   wire buffer_ready_n;
 
   always @(posedge clk) begin
-    buffer_release_n <= buffer_ready_n;
+    buffer_release <= ~buffer_ready_n;
   end
 
   jesd204_rx_lane i_rx_lane (
@@ -135,7 +135,7 @@ module rx_lane_tb;
 
     .rx_data(rx_data),
 
-    .buffer_release_n(buffer_release_n),
+    .buffer_release(buffer_release),
     .buffer_ready_n(buffer_ready_n),
 
     .cfg_octets_per_multiframe(10'd31),

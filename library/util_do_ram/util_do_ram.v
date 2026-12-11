@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2022-2025 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2022-2026 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -41,8 +41,11 @@ module util_do_ram #(
   parameter SRC_DATA_WIDTH = 512,
   parameter DST_DATA_WIDTH = 128,
   parameter LENGTH_WIDTH = 16,
+  // Enable/disable pipeline stage between memory and output FIFO
   parameter RD_DATA_REGISTERED = 0,
-  parameter RD_FIFO_ADDRESS_WIDTH = 2
+  parameter RD_FIFO_ADDRESS_WIDTH = 2,
+  // Enable/disable FIFO output pipeline stage
+  parameter WR_DATA_REGISTERED = 0
 ) (
   input                                    wr_request_enable,
   input                                    wr_request_valid,
@@ -92,37 +95,37 @@ module util_do_ram #(
   localparam SRC_ADDRESS_WIDTH = LENGTH_WIDTH - SRC_ADDR_ALIGN;
   localparam DST_ADDRESS_WIDTH = LENGTH_WIDTH - DST_ADDR_ALIGN;
 
-  wire                        wr_enable;
-  wire                        wr_last_beat;
-  wire                        rd_early_finish;
-  wire                        rd_enable;
-  wire [1:0]                  rd_fifo_room;
-  wire                        rd_last_beat;
-  wire [DST_DATA_WIDTH-1:0]   rd_data;
-  wire [DST_DATA_WIDTH/8-1:0] rd_keep;
-  wire                        rd_valid_s;
-  wire                        rd_last_s;
-  wire [DST_DATA_WIDTH-1:0]   rd_data_s;
-  wire [DST_DATA_WIDTH/8-1:0] rd_keep_s;
-  wire                        rd_fifo_s_ready;
-  wire                        rd_fifo_s_valid;
-  wire                        rd_fifo_s_last;
-  wire [DST_DATA_WIDTH-1:0]   rd_fifo_s_data;
-  wire [DST_DATA_WIDTH/8-1:0] rd_fifo_s_keep;
+  reg                              wr_full = 1'b0;
+  reg [SRC_ADDRESS_WIDTH-1:0]      wr_addr = 'h0;
+  reg [SRC_ADDRESS_WIDTH-1:0]      wr_length = 'h0;
+  reg                              rd_active = 1'b0;
+  reg [1:0]                        rd_req_cnt = 2'b0;
+  reg [DST_ADDRESS_WIDTH-1:0]      rd_addr = 'h0;
+  reg [DST_ADDRESS_WIDTH-1:0]      rd_length = 'h0;
+  reg                              rd_valid_l1 = 1'b0;
+  reg                              rd_valid_l2 = 1'b0;
+  reg                              rd_last_l1 = 1'b0;
+  reg                              rd_last_l2 = 1'b0;
+  reg [DST_DATA_WIDTH-1:0]         rd_data_l2 = 'h0;
+  reg [DST_DATA_WIDTH/8-1:0]       rd_keep_l2 = 'h0;
 
-  reg                         wr_full = 1'b0;
-  reg [SRC_ADDRESS_WIDTH-1:0] wr_addr = 'h0;
-  reg [SRC_ADDRESS_WIDTH-1:0] wr_length = 'h0;
-  reg                         rd_active = 1'b0;
-  reg [1:0]                   rd_req_cnt = 2'b0;
-  reg [DST_ADDRESS_WIDTH-1:0] rd_addr = 'h0;
-  reg [DST_ADDRESS_WIDTH-1:0] rd_length = 'h0;
-  reg                         rd_valid_l1 = 1'b0;
-  reg                         rd_valid_l2 = 1'b0;
-  reg                         rd_last_l1 = 1'b0;
-  reg                         rd_last_l2 = 1'b0;
-  reg [DST_DATA_WIDTH-1:0]    rd_data_l2 = 'h0;
-  reg [DST_DATA_WIDTH/8-1:0]  rd_keep_l2 = 'h0;
+  wire                             wr_enable;
+  wire                             wr_last_beat;
+  wire                             rd_early_finish;
+  wire                             rd_enable;
+  wire [RD_FIFO_ADDRESS_WIDTH-1:0] rd_fifo_room;
+  wire                             rd_last_beat;
+  wire [DST_DATA_WIDTH-1:0]        rd_data;
+  wire [DST_DATA_WIDTH/8-1:0]      rd_keep;
+  wire                             rd_valid_s;
+  wire                             rd_last_s;
+  wire [DST_DATA_WIDTH-1:0]        rd_data_s;
+  wire [DST_DATA_WIDTH/8-1:0]      rd_keep_s;
+  wire                             rd_fifo_s_ready;
+  wire                             rd_fifo_s_valid;
+  wire                             rd_fifo_s_last;
+  wire [DST_DATA_WIDTH-1:0]        rd_fifo_s_data;
+  wire [DST_DATA_WIDTH/8-1:0]      rd_fifo_s_keep;
 
   always @(posedge s_axis_aclk) begin
     if (~s_axis_aresetn)
@@ -304,7 +307,7 @@ module util_do_ram #(
     .DATA_WIDTH(DST_DATA_WIDTH),
     .ADDRESS_WIDTH(RD_FIFO_ADDRESS_WIDTH),
     .ASYNC_CLK(0),
-    .M_AXIS_REGISTERED(0),
+    .M_AXIS_REGISTERED(WR_DATA_REGISTERED),
     .TLAST_EN(1),
     .TKEEP_EN(1)
   ) i_rd_fifo (

@@ -269,6 +269,7 @@ ad_ip_instance util_cpack2 util_apollo_cpack [list \
   NUM_OF_CHANNELS $RX_NUM_OF_CONVERTERS \
   SAMPLES_PER_CHANNEL $RX_SAMPLES_PER_CHANNEL \
   SAMPLE_DATA_WIDTH $RX_DMA_SAMPLE_WIDTH \
+  PARALLEL_OR_SERIAL_N 1
 ]
 
 ad_ip_parameter util_apollo_cpack CONFIG.PIPELINE_STAGES 2
@@ -320,6 +321,7 @@ ad_ip_parameter axi_apollo_tx_jesd/tx CONFIG.TPL_DATA_PATH_WIDTH $TX_DATAPATH_WI
 
 ad_ip_parameter axi_apollo_tx_jesd/tx CONFIG.SYSREF_IOB false
 #ad_ip_parameter axi_apollo_tx_jesd/tx CONFIG.NUM_OUTPUT_PIPELINE 1
+ad_ip_parameter axi_apollo_tx_jesd/tx CONFIG.NUM_INPUT_PIPELINE 1
 
 adi_tpl_jesd204_tx_create tx_apollo_tpl_core $TX_NUM_OF_LANES \
                                            $TX_NUM_OF_CONVERTERS \
@@ -334,10 +336,13 @@ ad_ip_instance util_upack2 util_apollo_upack [list \
   NUM_OF_CHANNELS $TX_NUM_OF_CONVERTERS \
   SAMPLES_PER_CHANNEL $TX_SAMPLES_PER_CHANNEL \
   SAMPLE_DATA_WIDTH $TX_DMA_SAMPLE_WIDTH \
+  PARALLEL_OR_SERIAL_N 1
 ]
 
 ad_ip_parameter rx_apollo_tpl_core/adc_tpl_core CONFIG.PNMON_ENABLE 0
 ad_ip_parameter tx_apollo_tpl_core/dac_tpl_core CONFIG.PNGEN_ENABLE 0
+
+ad_ip_parameter rx_apollo_tpl_core/adc_tpl_core CONFIG.NUM_PIPELINE_STAGES 1
 
 ad_ip_parameter util_apollo_upack CONFIG.PIPELINE_STAGES 2
 
@@ -388,9 +393,10 @@ ad_connect  $sys_cpu_clk util_apollo_xcvr/up_clk
 set max_lane_map {3 2 1 0 7 6 5 4 11 10 8 9 12 13 14 15}
 set lane_map {}
 
+set rx_lane_stride [expr min($MAX_RX_LANES_PER_LINK, $MAX_RX_LANES/$RX_NUM_LINKS)]
 for {set i 0}  {$i < $RX_NUM_LINKS} {incr i} {
   for {set j 0}  {$j < $RX_JESD_L} {incr j} {
-    set cur_lane [expr $i*$MAX_RX_LANES_PER_LINK+$j]
+    set cur_lane [expr $i*$rx_lane_stride+$j]
     lappend lane_map [lindex $max_lane_map $cur_lane]
   }
 }
@@ -400,9 +406,10 @@ ad_xcvrcon  util_apollo_xcvr axi_apollo_rx_xcvr axi_apollo_rx_jesd $max_lane_map
 set max_lane_map {3 2 1 0 5 4 7 6 8 11 10 9 12 13 14 15}
 set lane_map {}
 
+set tx_lane_stride [expr min($MAX_TX_LANES_PER_LINK, $MAX_TX_LANES/$TX_NUM_LINKS)]
 for {set i 0}  {$i < $TX_NUM_LINKS} {incr i} {
   for {set j 0}  {$j < $TX_JESD_L} {incr j} {
-    set cur_lane [expr $i*$MAX_TX_LANES_PER_LINK+$j]
+    set cur_lane [expr $i*$tx_lane_stride+$j]
     lappend lane_map [lindex $max_lane_map $cur_lane]
   }
 }
@@ -532,7 +539,7 @@ ad_cpu_interrupt ps-10 mb-15 axi_apollo_tx_jesd/irq
 ad_cpu_interrupt ps-14 mb-8  axi_gpio_2/ip2intc_irpt
 
 #
-# Sync at TPL level 
+# Sync at TPL level
 #
 
 create_bd_port -dir I ext_sync_in
