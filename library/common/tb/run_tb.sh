@@ -58,7 +58,7 @@ case "$SIMULATOR" in
 
 	icarus)
 		#Icarus flow
-		iverilog -g2005-sv -o run_${NAME} -I.. ${SOURCE} || exit 1
+		iverilog -g2005-sv -o run_${NAME} -I.. ${SOURCE} > ${NAME}_${SIMULATOR}.log 2>&1 || exit 1
 		./run_${NAME} > ${NAME}_${SIMULATOR}.log
 		cat ${NAME}_${SIMULATOR}.log
 		;;
