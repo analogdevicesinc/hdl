@@ -243,15 +243,7 @@ module axi_ad485x #(
   assign adc_enable_6 = adc_enable_s[6];
   assign adc_enable_7 = adc_enable_s[7];
 
-  // util_cpack2 only writes when its registered ready (one clock after a valid)
-  // overlaps with fifo_wr_en, so hold the valid for two clock cycles.
-  reg                     adc_valid_d = 1'b0;
-
-  always @(posedge adc_clk_s) begin
-    adc_valid_d <= adc_valid_s[0];
-  end
-
-  assign adc_valid = adc_valid_s[0] | adc_valid_d;
+  assign adc_valid = adc_valid_s[0];
 
   assign adc_data_0 = adc_data_s[0];
   assign adc_data_1 = adc_data_s[1];
@@ -314,6 +306,7 @@ module axi_ad485x #(
 
         axi_ad485x_lvds #(
           .FPGA_TECHNOLOGY (FPGA_TECHNOLOGY),
+          .DRP_WIDTH (DRP_WIDTH),
           .RESOLUTION (RESOLUTION),
           .ECHO_CLK_EN (ECHO_CLK_EN),
           .DELAY_REFCLK_FREQ(DELAY_REFCLK_FREQ),
@@ -351,6 +344,11 @@ module axi_ad485x #(
           .delay_locked (delay_locked));
 
       end else begin // non-source-synchronous: no echo clock
+
+        // the NSSI interface is built for 8 channels and 20-bit packets only
+        if (DEVICE != "AD4858") begin
+          $error("Non-source-synchronous LVDS (ECHO_CLK_EN = 0) is supported only for DEVICE = AD4858");
+        end
 
         axi_ad4858_lvds_nssi #(
           .FPGA_TECHNOLOGY (FPGA_TECHNOLOGY),
@@ -390,7 +388,7 @@ module axi_ad485x #(
       end
 
       up_delay_cntrl #(
-        .DISABLE (~IODELAY_ENABLE),
+        .DISABLE (IODELAY_ENABLE == 0),
         .DRP_WIDTH(DRP_WIDTH),
         .DATA_WIDTH(1),
         .BASE_ADDRESS(6'h02)
@@ -428,6 +426,7 @@ module axi_ad485x #(
       end
       axi_ad485x_cmos #(
         .FPGA_TECHNOLOGY (FPGA_TECHNOLOGY),
+        .DRP_WIDTH (DRP_WIDTH),
         .RESOLUTION (RESOLUTION),
         .DELAY_REFCLK_FREQ(DELAY_REFCLK_FREQ),
         .IODELAY_CTRL (IODELAY_CTRL),

@@ -38,6 +38,7 @@
 module axi_ad485x_cmos #(
 
   parameter FPGA_TECHNOLOGY = 0,
+  parameter DRP_WIDTH = 5,
   parameter RESOLUTION = 20,
   parameter DELAY_REFCLK_FREQ = 200,
   parameter IODELAY_CTRL = 1,
@@ -76,8 +77,8 @@ module axi_ad485x_cmos #(
 
   input                   up_clk,
   input       [ 7:0]      up_adc_dld,
-  input       [39:0]      up_adc_dwdata,
-  output      [39:0]      up_adc_drdata,
+  input       [DRP_WIDTH*8-1:0] up_adc_dwdata,
+  output      [DRP_WIDTH*8-1:0] up_adc_drdata,
   input                   delay_clk,
   input                   delay_rst,
   output                  delay_locked
@@ -389,8 +390,8 @@ module axi_ad485x_cmos #(
         .rx_data_n (),
         .up_clk (up_clk),
         .up_dld (up_adc_dld[0]),
-        .up_dwdata (up_adc_dwdata[4:0]),
-        .up_drdata (up_adc_drdata[4:0]),
+        .up_dwdata (up_adc_dwdata[DRP_WIDTH-1:0]),
+        .up_drdata (up_adc_drdata[DRP_WIDTH-1:0]),
         .delay_clk (delay_clk),
         .delay_rst (delay_rst),
         .delay_locked (delay_locked));
@@ -413,8 +414,8 @@ module axi_ad485x_cmos #(
           .rx_data_n (),
           .up_clk (up_clk),
           .up_dld (up_adc_dld[i]),
-          .up_dwdata (up_adc_dwdata[((i*5)+4):(i*5)]),
-          .up_drdata (up_adc_drdata[((i*5)+4):(i*5)]),
+          .up_dwdata (up_adc_dwdata[(i*DRP_WIDTH) +: DRP_WIDTH]),
+          .up_drdata (up_adc_drdata[(i*DRP_WIDTH) +: DRP_WIDTH]),
           .delay_clk (delay_clk),
           .delay_rst (delay_rst),
           .delay_locked ());
