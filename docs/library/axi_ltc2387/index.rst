@@ -114,9 +114,11 @@ The LVDS interface module has as inputs the LVDS signals for clock and data:
   by the reference clock. It is generated inside the IP from **cnv**: a burst
   of one pulse per data bit (WIDTH pulses) starts CNV_TO_CLK_GATE_OFFSET
   reference clock cycles after each rising edge of **cnv**. The offset must
-  cover the t_FIRSTCLK time of the device (65 ns, i.e. 8 cycles at 120 MHz).
-  The burst is not tied to the **cnv** period, so a new conversion can start
-  while the previous burst is still being read out.
+  cover the t_FIRSTCLK time of the device (65 ns, i.e. 8 cycles at 120 MHz),
+  and it must be at least 2. A new rising edge of **cnv** restarts the burst, so
+  the **cnv** period must be at least WIDTH + 1 reference clock cycles
+  (WIDTH is 9, 8, 5 or 4 for 18-bit/16-bit and one/two lanes). With a shorter
+  period **clk_gate** stays high and **adc_valid** is not generated.
 - **adc_valid**: it is 1 for the current sample that is sent. This is generated
   depending on clk_gate.
 - **adc_data**: depending on TWOLANES parameter, whether it is set or not,
