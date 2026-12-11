@@ -43,6 +43,10 @@ set_property -dict {PACKAGE_PIN R12  IOSTANDARD LVCMOS18} [get_ports adc_1_csdo]
 set_property -dict {PACKAGE_PIN AD2  IOSTANDARD LVCMOS18} [get_ports adc_1_cnv]          ; ##  H07  FMC_HPC1_LA02_P
 set_property -dict {PACKAGE_PIN AD1  IOSTANDARD LVCMOS18} [get_ports adc_1_pd]           ; ##  H08  FMC_HPC1_LA02_N
 
+# scko is on the N side of a clock capable pair, it cannot reach a BUFG directly
+set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets {adc_0_scko_IBUF}]
+set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets {adc_1_scko_IBUF}]
+
 # scko_0: echoed clock from ADC 0 (CMOS, 100 MHz max)
 create_clock -name scko_cmos_0 -period 10 [get_ports adc_0_scko]
 # scko_1: echoed clock from ADC 1 (CMOS, 100 MHz max)

@@ -73,6 +73,7 @@ module system_top (
   assign gpio_i[12: 0] = gpio_bd_i;
 
   assign gpio_i[94:13] = gpio_o[94:13];
+  assign pd = gpio_o[32];
 
   assign spiad_csn_s = spi0_csn[0];
 

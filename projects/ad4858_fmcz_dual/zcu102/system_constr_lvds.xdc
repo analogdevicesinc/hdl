@@ -36,6 +36,7 @@ set_property -dict {PACKAGE_PIN AD2  IOSTANDARD LVCMOS18}                       
 set_property -dict {PACKAGE_PIN AD1  IOSTANDARD LVCMOS18}                          [get_ports adc_1_pd]           ; ##  H08  FMC_HPC1_LA02_N
 
 create_clock -name scko_0 -period  2 [get_ports adc_0_scko_p]
+create_clock -name scko_1 -period  2 [get_ports adc_1_scko_p]
 
 # axi_ad4858_1 (NSSI): IDELAY control CDC between up_clk and delay_clk is write-and-forget
 set_false_path -through [get_pins -hier -filter {name =~ *axi_ad4858_1*i_idelay/CNTVALUEOUT*}]

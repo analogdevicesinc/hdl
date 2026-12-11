@@ -21,6 +21,8 @@ disconnect_bd_net /sys_200m_clk [get_bd_pins axi_ad4858_0/delay_clk]
 disconnect_bd_net /sys_200m_clk [get_bd_pins axi_ad4858_1/delay_clk]
 ad_connect sys_ps8/pl_clk2 axi_ad4858_0/delay_clk
 ad_connect sys_ps8/pl_clk2 axi_ad4858_1/delay_clk
+ad_ip_parameter axi_ad4858_0 CONFIG.DELAY_REFCLK_FREQ 500
+ad_ip_parameter axi_ad4858_1 CONFIG.DELAY_REFCLK_FREQ 500
 
 #system ID
 ad_ip_parameter axi_sysid_0 CONFIG.ROM_ADDR_BITS 9
