@@ -37,11 +37,14 @@ This specific command is equivalent to running `make` only:
 make INTF=0
 ```
 
-#### Serial interface
+#### Serial interface, 1 SDI line
 
 ```
 make INTF=1 NUM_OF_SDIO=1
 ```
+
+#### Serial interface, 2 SDI lines
+
 ```
-make INTF=1 NUM_OF_SDIO=2
+make INTF=1
 ```

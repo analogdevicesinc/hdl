@@ -71,13 +71,12 @@ LANE_RATE=15
 
 Corresponding device tree: [vcu118_ad9082.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_ad9082.dts)
 
-#### JESD204B subclass 1, TX mode 17, RX mode 18 (default) with Corundum Network Stack
+#### JESD204B subclass 1, TX mode 17, RX mode 18, with Corundum Network Stack
 
-This specific command is equivalent to running `make CORUNDUM=1`:
+Same link mode as the default build, with the Corundum network stack enabled.
 
 ```
 make CORUNDUM=1
-
 ```
 
 #### JESD204C subclass 1, TX mode 18, RX mode 19

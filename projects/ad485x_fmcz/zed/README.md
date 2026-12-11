@@ -33,21 +33,19 @@ This specific command is equivalent to running "make" only:
 make LVDS_CMOS_N=0 THREE_W_SPI=0
 ```
 
-#### Configurations using LVDS interface
-
-To build the LVDS interface - 4 wire SPI:
+#### Configuration using LVDS interface, 4 wire SPI
 
 ```
 make LVDS_CMOS_N=1 THREE_W_SPI=0
 ```
 
-To build the LVDS interface - 3 wire SPI:
+#### Configuration using LVDS interface, 3 wire SPI
 
 ```
 make LVDS_CMOS_N=1 THREE_W_SPI=1
 ```
 
-#### Configurations using LVDS interface
+#### Configuration using CMOS interface, AD4851
 
 To build a specific part configuration:
 

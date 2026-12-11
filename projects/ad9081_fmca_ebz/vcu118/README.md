@@ -179,11 +179,10 @@ LANE_RATE=24.75
 
 Corresponding device tree: [vcu118_ad9081_204c_txmode_24_rxmode_26_lr_24_75Gbps.dts](https://github.com/analogdevicesinc/linux/blob/main/arch/microblaze/boot/dts/vcu118_ad9081_204c_txmode_24_rxmode_26_lr_24_75Gbps.dts)
 
-#### JESD204B subclass 1, TX mode 9, RX mode 10 (default) with Corundum Network Stack
+#### JESD204B subclass 1, TX mode 9, RX mode 10, with Corundum Network Stack
 
-This specific command is equivalent to running `make CORUNDUM=1`:
+Same link mode as the default build, with the Corundum network stack enabled.
 
 ```
 make CORUNDUM=1
-
 ```
