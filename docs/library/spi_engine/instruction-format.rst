@@ -450,9 +450,20 @@ bus behavior.
    * - Bits
      - Name
      - Description
-   * - [7:4]
+   * - [7:5]
      - reserved
      - Must always be 0.
+   * - [4]
+     - ddr_en
+     - It is used to select between DDR and SDR mode:
+
+       -  When 0, the module will operate in SDR;
+       -  When 1, the module will operate in DDR.
+
+       This bit only takes effect when the ``DDR_EN`` parameter, described in
+       the :ref:`spi_engine execution configuration-parameters` of the SPI
+       Engine Execution module, is set to 1. Otherwise, the bit is forced to 0
+       and the module always operates in SDR, regardless of the value written.
    * - [3]
      - sdo_idle_state
      - Configures the output of the SDO pin when CS is inactive or during
