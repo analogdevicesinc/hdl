@@ -124,6 +124,7 @@
 <li><a class="reference internal" href="#running-the-simulation-design-where-available">Running the simulation design (where available)</a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#d-building-a-microchip-project">4d. Building a Microchip project</a></li>
 <li><a class="reference internal" href="#supported-targets-of-make-command">Supported targets of <code class="docutils literal notranslate"><span class="pre">make</span></code> command</a></li>
 </ul>
 </li>
@@ -318,6 +319,7 @@ Content on this topic
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../library/spi_slave/">SPI Slave</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../library/util_apb_pipe/">Util APB Pipe</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../library/util_axis_fifo/">AXI Stream FIFO</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../library/util_axis_fifo_asym/">Asymmetric AXI Stream FIFO</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../library/util_extract/">Util Extract</a></li>
@@ -501,13 +503,15 @@ be described:</p>
 </section>
 <section id="needed-tools">
 <span id="build-hdl-needed-tools"></span><h2>1. Needed tools<a class="headerlink" href="#needed-tools" title="Link to this heading"></a></h2>
-<p>We offer reference designs for our evaluation boards, on three FPGA platforms:
-from AMD Xilinx, from Intel and from Lattice.</p>
+<p>We offer reference designs for our evaluation boards, on four FPGA platforms:
+from AMD Xilinx, from Intel, from Lattice and from Microchip.</p>
 <p>Each one of these platforms has their own FPGA design suites:</p>
 <ul class="simple">
 <li><p>AMD Xilinx with <a class="icon link reference external" href="https://www.xilinx.com/support/download.html" target="_blank">AMD Xilinx Vivado and Vitis</a> (HDL and software)</p></li>
 <li><p>Intel with <a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-tools/quartus-prime/resource.html" target="_blank">Intel Quartus Prime Pro and Standard</a></p></li>
 <li><p>Lattice with <a class="icon link reference external" href="https://www.latticesemi.com/Products/DesignSoftwareAndIP/FPGAandLDS/Radiant" target="_blank">Lattice Radiant</a> and <a class="icon link reference external" href="https://www.latticesemi.com/Products/DesignSoftwareAndIP/FPGAandLDS/LatticePropel" target="_blank">Lattice Propel</a></p></li>
+<li><p>Microchip with <a class="icon link reference external" href="https://www.microchip.com/en-us/products/fpgas-and-plds/fpga-and-soc-design-tools/fpga/libero-software-later-versions" target="_blank">Microchip Libero SoC</a> (and <a class="icon link reference external" href="https://www.microchip.com/en-us/products/fpgas-and-plds/fpga-and-soc-design-tools/soc-fpga/softconsole" target="_blank">Microchip SoftConsole</a> for the
+PolarFire SoC boot loader)</p></li>
 </ul>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
@@ -528,6 +532,7 @@ For full installation, it is better to choose the one that downloads
 and installs <strong>both Vivado and Vitis</strong> at the same time)</p></li>
 <li><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/programmable/downloads/download-center.html" target="_blank">Intel tools</a></p></li>
 <li><p><a class="icon link reference external" href="https://www.latticesemi.com/en/Products/DesignSoftwareAndIP" target="_blank">Lattice tools</a></p></li>
+<li><p><a class="icon link reference external" href="https://www.microchip.com/en-us/products/fpgas-and-plds/fpga-and-soc-design-tools" target="_blank">Microchip tools</a></p></li>
 </ul>
 </li>
 <li><p>After you have installed the above-mentioned tools, you will need the
@@ -696,6 +701,31 @@ package name.</p>
 </pre></div>
 </div>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="nv">$PATH</span>:/opt/lscc/propel/202x.y/questasim/linux_x86_64
+</pre></div>
+</div>
+<div class="clear-left"></div></div></div><p>For Microchip Libero SoC:</p>
+<div class="code-shell"><div><div class="no-select float-left highlight-default notranslate"><div class="highlight"><pre><span></span>~/hdl$
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="nv">$PATH</span>:/usr/local/microchip/Libero_SoC_202x.y/Libero_SoC/Designer/bin64
+</pre></div>
+</div>
+<div class="clear-left"></div></div><div><div class="no-select float-left highlight-default notranslate"><div class="highlight"><pre><span></span>~/hdl$
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="nv">$PATH</span>:/usr/local/microchip/Libero_SoC_202x.y/Libero_SoC/Designer/bin
+</pre></div>
+</div>
+<div class="clear-left"></div></div><div><div class="no-select float-left highlight-default notranslate"><div class="highlight"><pre><span></span>~/hdl$
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="nv">$PATH</span>:/usr/local/microchip/SoftConsole-v202x.y-RISC-V
+</pre></div>
+</div>
+<div class="clear-left"></div></div><div><div class="no-select float-left highlight-default notranslate"><div class="highlight"><pre><span></span>~/hdl$
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">LM_LICENSE_FILE</span><span class="o">=</span>&lt;path_to_license_file_or_server&gt;
 </pre></div>
 </div>
 <div class="clear-left"></div></div></div></section>
@@ -990,7 +1020,7 @@ One cannot build the boot file needed for the setup, but instead should use
 the Vivado Tcl console building mode to build the BOOT.BIN (see
 “Building the BOOT.BIN in Vivado GUI”).</p>
 <div><div class="collapsible docutils container">
-<input class="collapsible_input" id="ddcd74cc0a81af629f9dba49fbbe1c76dd23eb63" name="ddcd74cc0a81af629f9dba49fbbe1c76dd23eb63" type="checkbox"></input><label for="ddcd74cc0a81af629f9dba49fbbe1c76dd23eb63"><p>Installation paths for tools in Cygwin</p>
+<input class="collapsible_input" id="c7ce636e172991d2002319e2606894c97af928da" name="c7ce636e172991d2002319e2606894c97af928da" type="checkbox"></input><label for="c7ce636e172991d2002319e2606894c97af928da"><p>Installation paths for tools in Cygwin</p>
 <div class="icon"></div></label><div class="collapsible_content docutils container">
 <div class="admonition caution">
 <p class="admonition-title">Caution</p>
@@ -1069,6 +1099,31 @@ the Vivado Tcl console building mode to build the BOOT.BIN (see
 </pre></div>
 </div>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="nv">$PATH</span>:/cygdrive/c/lscc/propel/202x.y/questasim/win64
+</pre></div>
+</div>
+<div class="clear-left"></div></div></div><p>For Microchip Libero SoC:</p>
+<div class="code-shell"><div><div class="no-select float-left highlight-default notranslate"><div class="highlight"><pre><span></span>~/hdl$
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="nv">$PATH</span>:/cygdrive/c/Microchip/Libero_SoC_202x.y/Libero_SoC/Designer/bin
+</pre></div>
+</div>
+<div class="clear-left"></div></div><div><div class="no-select float-left highlight-default notranslate"><div class="highlight"><pre><span></span>~/hdl$
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="nv">$PATH</span>:/cygdrive/c/Microchip/Libero_SoC_202x.y/Libero_SoC/Designer/bin64
+</pre></div>
+</div>
+<div class="clear-left"></div></div><div><div class="no-select float-left highlight-default notranslate"><div class="highlight"><pre><span></span>~/hdl$
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="nv">$PATH</span>:/cygdrive/c/Microchip/SoftConsole-v202x.y-RISC-V
+</pre></div>
+</div>
+<div class="clear-left"></div></div><div><div class="no-select float-left highlight-default notranslate"><div class="highlight"><pre><span></span>~/hdl$
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">LM_LICENSE_FILE</span><span class="o">=</span>&lt;path_to_license_file_or_server&gt;
 </pre></div>
 </div>
 <div class="clear-left"></div></div></div></div>
@@ -1884,6 +1939,96 @@ to the corresponding no-OS project root (for example,
 </ol>
 </section>
 </section>
+<section id="d-building-a-microchip-project">
+<span id="build-hdl-build-microchip-project"></span><h3>4d. Building a Microchip project<a class="headerlink" href="#d-building-a-microchip-project" title="Link to this heading"></a></h3>
+<p>The Microchip flow builds PolarFire SoC projects with <strong>Libero SoC</strong>. The
+required Libero version is in <a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/scripts/adi_env.tcl" target="_blank">scripts/adi_env.tcl</a>
+(<code class="docutils literal notranslate"><span class="pre">required_libero_version</span></code>). The flow is tested on Windows with Cygwin and
+on Linux.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Currently, we are supporting the
+<a class="reference internal" href="../../projects/fmcomms2/#fmcomms2"><span class="std std-ref">fmcomms2</span></a> project for the <strong>PolarFire SoC Video Kit</strong>
+carrier, in the <a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/projects/fmcomms2/mpfs_video_kit" target="_blank">projects/fmcomms2/mpfs_video_kit</a> folder. The
+carrier base design, which the projects build on, is in
+<a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/projects/common/mpfs_video_kit" target="_blank">projects/common/mpfs_video_kit</a>; it builds on its own too.</p>
+</div>
+<p>To build a project, go to the carrier folder and run <code class="docutils literal notranslate"><span class="pre">make</span></code>:</p>
+<div class="code-shell"><div><div class="no-select float-left highlight-default notranslate"><div class="highlight"><pre><span></span>~/hdl$
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>projects/fmcomms2/mpfs_video_kit
+</pre></div>
+</div>
+<div class="clear-left"></div></div><div><div class="no-select float-left highlight-default notranslate"><div class="highlight"><pre><span></span>~/hdl/projects/fmcomms2/mpfs_video_kit$
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>make
+</pre></div>
+</div>
+<div class="clear-left"></div></div></div><p>The make script for Microchip projects is
+<a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/projects/scripts/project-microchip.mk" target="_blank">projects/scripts/project-microchip.mk</a>, included in the project
+<strong>Makefile</strong> after the project dependencies. <code class="docutils literal notranslate"><span class="pre">make</span></code> runs two steps:</p>
+<ul class="simple">
+<li><p><strong>MSS</strong>: <code class="docutils literal notranslate"><span class="pre">pfsoc_mss</span></code> generates the Microcontroller Subsystem from the
+project’s <strong>mss_base.cfg</strong> into <code class="docutils literal notranslate"><span class="pre">_bld/mss</span></code>; log:
+<strong>$(PROJECT_NAME)_mss.log</strong>.</p></li>
+<li><p><strong>Libero</strong>: <code class="docutils literal notranslate"><span class="pre">libero</span></code> runs <strong>system_project.tcl</strong>, which creates the
+project in <code class="docutils literal notranslate"><span class="pre">_bld/prj</span></code>, builds the SmartDesign block design
+(<strong>system_lb.tcl</strong>, which sources the carrier base design and the project
+block design), adds <strong>system_top.v</strong> and the PDC/SDC constraints, then runs
+synthesis, place and route, the timing verification and exports the FlashPro
+job; log: <strong>$(PROJECT_NAME)_libero.log</strong>.</p></li>
+</ul>
+<p>The ADI library cores are added to the block design as Libero <strong>HDL+ cores</strong>:
+the project calls <code class="docutils literal notranslate"><span class="pre">ipm::instantiate_hdl_core</span> <span class="pre">&lt;core&gt;</span> <span class="pre">&lt;instance&gt;</span></code>, which
+imports the core sources with the core’s <code class="docutils literal notranslate"><span class="pre">&lt;core&gt;_mc.tcl</span></code> script and packages
+the core with its AXI and APB bus interfaces (see <a class="reference internal" href="../ip_cores/creating_new_ip/#creating-new-ip"><span class="std std-ref">Creating a new IP</span></a>).
+There is no separate library build step: <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">lib</span></code> only refreshes the
+<code class="docutils literal notranslate"><span class="pre">.timestamp_microchip</span></code> dependency stamps of the libraries in <code class="docutils literal notranslate"><span class="pre">LIB_DEPS</span></code>.</p>
+<p>The outputs, in <code class="docutils literal notranslate"><span class="pre">_bld/prj/designer/system_top</span></code>:</p>
+<ul class="simple">
+<li><p><strong>system_top.ppd</strong>: the bitstream;</p></li>
+<li><p><strong>export/system_top.job</strong>: the FlashPro Express programming job;</p></li>
+<li><p><strong>export/$(PROJECT_NAME).zip</strong>: the job, the bitstream, the MSS configuration
+XML (for the boot loader and bare-metal software) and <strong>build_info.txt</strong>.</p></li>
+</ul>
+<p>If the timing is not met, the job is exported as <strong>system_top_bad_timing.job</strong>
+and the build fails.</p>
+<p>The PolarFire SoC boot loader, the
+<a class="icon link reference external" href="https://github.com/polarfire-soc/hart-software-services" target="_blank">Hart Software Services</a>
+(HSS), is built with the MSS configuration of the project by <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">hss</span></code>, into
+<code class="docutils literal notranslate"><span class="pre">_bld/hss</span></code>.
+<code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">hss-job</span></code> also exports the programming job with the HSS in the eNVM
+(<strong>_bld/hss/system_top_hss.job</strong>). These need <strong>SoftConsole</strong> in <code class="docutils literal notranslate"><span class="pre">PATH</span></code>
+(see <a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/projects/scripts/adi_make_hss.sh" target="_blank">projects/scripts/adi_make_hss.sh</a>).</p>
+<p>Other targets of the Microchip flow:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">PARAM1=val1</span> <span class="pre">PARAM2=val2</span></code>: builds with project parameters, in the
+<code class="docutils literal notranslate"><span class="pre">PARAM1val1_PARAM2val2</span></code> directory, as the AMD flow does;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">open</span></code>: opens the Libero project in the GUI;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">info</span></code>: prints the build directories, the parameters and the outputs;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">sim</span></code> / <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">sim-cli</span></code>: system simulation of the simulation project
+(<strong>system_project_sim.tcl</strong>, system_top with a testbench and the MSS bus
+functional model), in the GUI or in batch mode, in <code class="docutils literal notranslate"><span class="pre">_bld_sim</span></code>. The files
+the simulation reads at run time (<code class="docutils literal notranslate"><span class="pre">SIM_RUN_FILES</span></code>, by default the
+<code class="docutils literal notranslate"><span class="pre">verification/*.bfm</span></code> and <code class="docutils literal notranslate"><span class="pre">*.mem</span></code> files) are copied before every run, so
+a change of them does not rebuild the simulation project;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">tb</span></code> / <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">tb-cli</span></code>: a testbench without a Libero project, with
+the QuestaSim of Libero and
+<a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/library/common/tb/run_tb_microchip.sh" target="_blank">library/common/tb/run_tb_microchip.sh</a>, in <code class="docutils literal notranslate"><span class="pre">_bld_tb</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">clean</span></code> / <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">clean-all</span></code>.</p></li>
+</ul>
+<p>All targets are described in the header of
+<a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/projects/scripts/project-microchip.mk" target="_blank">projects/scripts/project-microchip.mk</a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Libero generates its core files with long names below the project
+directory and skips the ones whose Windows path does not fit in
+<code class="docutils literal notranslate"><span class="pre">MAX_PATH</span></code>. Keep the repository on a short path (e.g. <code class="docutils literal notranslate"><span class="pre">C:/hdl</span></code>); the
+build stops before Libero runs if the path is too long.</p>
+</div>
+</section>
 <section id="supported-targets-of-make-command">
 <h3>Supported targets of <code class="docutils literal notranslate"><span class="pre">make</span></code> command<a class="headerlink" href="#supported-targets-of-make-command" title="Link to this heading"></a></h3>
 <div class="admonition note">
@@ -1983,13 +2128,13 @@ found in <em>zynqmp-common</em></p></li>
 <h2>Tools and their versions<a class="headerlink" href="#tools-and-their-versions" title="Link to this heading"></a></h2>
 <section id="tools">
 <h3>Tools<a class="headerlink" href="#tools" title="Link to this heading"></a></h3>
-<p>ADI provides reference designs for Intel, AMD and soon Lattice.</p>
+<p>ADI provides reference designs for Intel, AMD, Lattice and Microchip.</p>
 <p>Please note that this is NOT a comparison (generic or otherwise).
 This is what you should expect and understand when using ADI HDL repository
 on these tools.</p>
 <p><strong>A red text indicates that you must pay extra attention.</strong></p>
 <div><div class="collapsible docutils container">
-<input class="collapsible_input" id="123a0f253b45748ca2c817e9f2048dcb605e68b6" name="123a0f253b45748ca2c817e9f2048dcb605e68b6" type="checkbox"></input><label for="123a0f253b45748ca2c817e9f2048dcb605e68b6"><p>Click here to see the tools from Intel, AMD and Lattice</p>
+<input class="collapsible_input" id="8b89709c66337d7a29c5244b4dd37f070402f629" name="8b89709c66337d7a29c5244b4dd37f070402f629" type="checkbox"></input><label for="8b89709c66337d7a29c5244b4dd37f070402f629"><p>Click here to see the tools from Intel, AMD, Lattice and Microchip</p>
 <div class="icon"></div></label><div class="collapsible_content docutils container">
 <div class="table-wrapper colwidths-auto docutils container" id="id2">
 <table class="docutils align-default" id="id2">
@@ -2112,15 +2257,55 @@ to replace the -vlnv and -cfg_value section in the tcl scripts.</span></p></td>
 </tbody>
 </table>
 </div>
+<div class="table-wrapper colwidths-auto docutils container" id="id4">
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-text">Tools from Microchip</span><a class="headerlink" href="#id4" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Notes</p></th>
+<th class="head"><p>Microchip</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Main tools</p></td>
+<td><p>Libero SoC</p></td>
+</tr>
+<tr class="row-odd"><td><p>EDK tools</p></td>
+<td><p>SmartDesign (in Libero SoC), PolarFire SoC MSS Configurator</p></td>
+</tr>
+<tr class="row-even"><td><p>SDK tools</p></td>
+<td><p>SoftConsole (the Hart Software Services boot loader)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Building library</p></td>
+<td><p><span class="green">No separate library build. The project imports the ADI cores
+as Libero HDL+ cores.</span></p></td>
+</tr>
+<tr class="row-even"><td><p>Building the project</p></td>
+<td><p>Run make in the project folder: it generates the MSS from
+mss_base.cfg, then runs the system_project.tcl file in Libero SoC.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Timing analysis</p></td>
+<td><p>The make build fails if the timing is not met; the programming job
+is exported as system_top_bad_timing.job.</p></td>
+</tr>
+<tr class="row-even"><td><p>Upgrading/Version changes (non-ADI cores)</p></td>
+<td><p><span class="red">The versions and the parameters of the Libero cores are fixed
+in the project scripts. To upgrade a core, try the new version once
+in the Libero SoC GUI, export it (right-click on the component,
+Export Component Description(Tcl)), then update the version and the
+parameters in the scripts accordingly.</span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </div>
 </div>
 </div></section>
 <section id="tool-versions">
 <span id="build-hdl-tool-versions"></span><h3>Tool versions<a class="headerlink" href="#tool-versions" title="Link to this heading"></a></h3>
 <p>Though the ADI libraries work across different versions of the tools,
-the projects we provide <strong>may not</strong>. The AMD, Intel and Lattice IPs may or may
-not work across versions. We can only assure you that they are tested and
-<strong>work only for the versions we specify</strong>.</p>
+the projects we provide <strong>may not</strong>. The AMD, Intel, Lattice and Microchip IPs
+may or may not work across versions. We can only assure you that they are
+tested and <strong>work only for the versions we specify</strong>.</p>
 <p>The projects are usually upgraded to the latest tools after they are
 publicly released. The used tool versions can be found in the
 <a class="icon link reference external" href="https://github.com/analogdevicesinc/hdl/releases" target="_blank">release notes</a>

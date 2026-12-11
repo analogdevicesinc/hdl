@@ -120,6 +120,11 @@
 <li><a class="reference internal" href="#id4">Makefile</a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#microchip">Microchip</a><ul>
+<li><a class="reference internal" href="#id5">TCL File</a></li>
+<li><a class="reference internal" href="#id6">Makefile</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -296,6 +301,7 @@ Content on this topic
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../library/spi_slave/">SPI Slave</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../library/util_apb_pipe/">Util APB Pipe</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../library/util_axis_fifo/">AXI Stream FIFO</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../library/util_axis_fifo_asym/">Asymmetric AXI Stream FIFO</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../library/util_extract/">Util Extract</a></li>
@@ -1246,6 +1252,76 @@ Make sure you set the <code class="docutils literal notranslate"><span class="pr
 </div>
 <p>Now you can run <code class="docutils literal notranslate"><span class="pre">make</span></code> from the IP directory.
 After that the IP will be accessible in Lattice Propel Builder.</p>
+</section>
+</section>
+<section id="microchip">
+<h2>Microchip<a class="headerlink" href="#microchip" title="Link to this heading"></a></h2>
+<p>On Microchip (Libero SoC) the library cores are not packaged in a library
+build. A project packages them when it instantiates them in its SmartDesign
+block design, as Libero <strong>HDL+ cores</strong>, with the procedures of
+<a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/library/scripts/adi_ip_microchip.tcl" target="_blank">library/scripts/adi_ip_microchip.tcl</a> (<code class="docutils literal notranslate"><span class="pre">ipm</span></code> namespace):</p>
+<div class="highlight-tcl notranslate"><div class="highlight"><pre><span></span><span class="k">set</span><span class="w"> </span>params<span class="w"> </span><span class="k">[</span><span class="nb">list</span><span class="w"> </span><span class="s2">"REGMAP_INTERFACE:1"</span><span class="w"> </span><span class="s2">"ROM_ADDR_BITS:9"</span><span class="w"> </span><span class="s2">"ROM_WIDTH:32"</span><span class="k">]</span>
+<span class="nv">ipm</span><span class="o">::</span>instantiate_hdl_core<span class="w"> </span><span class="k">{</span><span class="nv">axi_sysid</span><span class="k">}</span><span class="w"> </span><span class="k">{</span><span class="nv">axi_sysid_0</span><span class="k">}</span><span class="w"> </span><span class="o">-</span>sd_name<span class="w"> </span><span class="nv">$sd_name</span><span class="w"> </span><span class="o">-</span>params<span class="w"> </span><span class="nv">$params</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">ipm::instantiate_hdl_core</span></code> finds the <code class="docutils literal notranslate"><span class="pre">&lt;core&gt;_mc.tcl</span></code> script of the core
+by its name anywhere in the repository, sources it, then generates a wrapper
+with the parameter values, creates the HDL+ core with its bus interfaces and
+instantiates it. The bus interfaces are detected from the port names: AXI4,
+AXI4-Lite and AXI4-Stream from the <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;_aclk</span></code> / <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;_aresetn</span></code>
+groups, APB from the <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;_penable</span></code> ports. A core that is used with
+different parameters is packaged once per instance.</p>
+<p>The role of an interface (master or slave) comes from the port directions.
+SmartDesign connects a master only to a mirrored master (e.g. the slave side of
+an interconnect) and a slave only to a mirrored slave; when a core port has to
+connect directly to another master or slave, <code class="docutils literal notranslate"><span class="pre">-bif_roles</span></code> sets the role of
+the instance’s interface, for example a pipeline stage right at the MSS FIC3
+APB initiator:</p>
+<div class="highlight-tcl notranslate"><div class="highlight"><pre><span></span><span class="nv">ipm</span><span class="o">::</span>instantiate_hdl_core<span class="w"> </span><span class="k">{</span><span class="nv">util_apb_pipe</span><span class="k">}</span><span class="w"> </span><span class="k">{</span><span class="nv">fic3_apb_pipe_0</span><span class="k">}</span><span class="w"> </span><span class="o">-</span>sd_name<span class="w"> </span><span class="nv">$sd_name</span><span class="w"> </span><span class="o">-</span>bif_roles<span class="w"> </span><span class="k">{</span><span class="nv">s_apb</span><span class="w"> </span>mirroredMaster<span class="k">}</span>
+</pre></div>
+</div>
+<section id="id5">
+<h3>TCL File<a class="headerlink" href="#id5" title="Link to this heading"></a></h3>
+<p>The tcl file must be named <code class="docutils literal notranslate"><span class="pre">&lt;top_module_name&gt;_mc.tcl</span></code> and the name must be
+unique in the repository. It runs inside the open Libero project: it imports
+the sources of the core and sets <code class="docutils literal notranslate"><span class="pre">src_file</span></code> to the top level module, for
+example:</p>
+<div class="highlight-tcl notranslate"><div class="highlight"><pre><span></span><span class="k">global</span><span class="w"> </span>ad_hdl_dir
+
+<span class="k">set</span><span class="w"> </span>script_dir<span class="w"> </span><span class="k">[</span><span class="nb">file</span><span class="w"> </span>dirname<span class="w"> </span><span class="k">[</span><span class="nb">file</span><span class="w"> </span>normalize<span class="w"> </span><span class="k">[</span><span class="nb">info</span><span class="w"> </span>script<span class="k">]]]</span>
+<span class="k">set</span><span class="w"> </span>src_file<span class="w"> </span><span class="k">[</span><span class="nb">file</span><span class="w"> </span>join<span class="w"> </span><span class="nv">$script_dir</span><span class="w"> </span><span class="o">&lt;</span>top_module_name<span class="o">&gt;</span>.v<span class="k">]</span>
+
+<span class="nv">import_files</span><span class="w"> </span><span class="o">-</span>library<span class="w"> </span>work<span class="w"> </span><span class="o">-</span>hdl_source<span class="w"> </span><span class="nv">$src_file</span>
+<span class="nv">import_files</span><span class="w"> </span><span class="o">-</span>library<span class="w"> </span>work<span class="w"> </span><span class="o">-</span>hdl_source<span class="w"> </span><span class="k">[</span><span class="nb">file</span><span class="w"> </span>join<span class="w"> </span><span class="nv">$ad_hdl_dir</span><span class="w"> </span>library<span class="w"> </span>common<span class="w"> </span>up_apb.v<span class="k">]</span>
+<span class="nv">build_design_hierarchy</span>
+</pre></div>
+</div>
+<p>The Microchip projects use the APB register interface of the cores, because the
+PolarFire SoC MSS reaches the fabric registers on FIC3 APB. A core gets it next
+to its AXI4-Lite interface: the <code class="docutils literal notranslate"><span class="pre">REGMAP_INTERFACE</span></code> parameter (0: AXI4-Lite,
+the default, 1: APB) selects <code class="docutils literal notranslate"><span class="pre">up_axi</span></code> or <code class="docutils literal notranslate"><span class="pre">up_apb</span></code> for the same register
+map, e.g. <a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/library/axi_ad9361" target="_blank">library/axi_ad9361</a>, <a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/library/axi_dmac" target="_blank">library/axi_dmac</a> and
+<a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/library/axi_sysid" target="_blank">library/axi_sysid</a>. The project excludes the unused AXI slave ports
+from the interface detection (<code class="docutils literal notranslate"><span class="pre">-axi_xptn_portlist</span></code>) and ties them off.
+The Microchip specific modules (IO interface, DSP) are in
+<a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/library/microchip/common" target="_blank">library/microchip/common</a>.</p>
+</section>
+<section id="id6">
+<h3>Makefile<a class="headerlink" href="#id6" title="Link to this heading"></a></h3>
+<p>The Microchip dependencies are in <code class="docutils literal notranslate"><span class="pre">MICROCHIP_DEPS</span></code>. <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">microchip</span></code> (part
+of <code class="docutils literal notranslate"><span class="pre">make</span></code>) only touches the <code class="docutils literal notranslate"><span class="pre">.timestamp_microchip</span></code> file when one of the
+dependencies changed, so the projects rebuild when a core source changes:</p>
+<div class="highlight-makefile notranslate"><div class="highlight"><pre><span></span><span class="nv">LIBRARY_NAME</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span>&lt;top_module_name&gt;
+
+<span class="nv">GENERIC_DEPS</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span>../common/up_apb.v
+<span class="nv">GENERIC_DEPS</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span>&lt;top_module_name&gt;.v
+
+<span class="nv">MICROCHIP_DEPS</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span>&lt;top_module_name&gt;_mc.tcl
+
+<span class="cp">include ../scripts/library.mk</span>
+</pre></div>
+</div>
+<p>A project lists the cores it uses in <code class="docutils literal notranslate"><span class="pre">LIB_DEPS</span></code> of its Makefile.</p>
 </section>
 </section>
 </section>

@@ -109,6 +109,15 @@
 <li><a class="reference internal" href="#interrupts">Interrupts</a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#polarfire-soc-video-kit-microchip">PolarFire SoC Video Kit (Microchip)</a><ul>
+<li><a class="reference internal" href="#id1">Block diagram</a></li>
+<li><a class="reference internal" href="#clocks">Clocks</a></li>
+<li><a class="reference internal" href="#id2">CPU/Memory interconnects addresses</a></li>
+<li><a class="reference internal" href="#id3">Interrupts</a></li>
+<li><a class="reference internal" href="#id4">GPIOs</a></li>
+<li><a class="reference internal" href="#spi-and-i2c">SPI and I2C</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#building-the-hdl-project">Building the HDL project</a></li>
 <li><a class="reference internal" href="#resources">Resources</a><ul>
 <li><a class="reference internal" href="#systems-related">Systems related</a></li>
@@ -295,6 +304,7 @@ Content on this topic
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../library/spi_slave/">SPI Slave</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../library/util_apb_pipe/">Util APB Pipe</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../library/util_axis_fifo/">AXI Stream FIFO</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../library/util_axis_fifo_asym/">Asymmetric AXI Stream FIFO</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../library/util_extract/">Util Extract</a></li>
@@ -549,6 +559,10 @@ share a single clock. The data is sent or received based on the configuration
 <td><p><a class="icon link reference external" href="https://digilent.com/shop/zedboard-zynq-7000-arm-fpga-soc-development-board" target="_blank">ZedBoard</a></p></td>
 <td><p>FMC LPC</p></td>
 </tr>
+<tr class="row-odd"><td></td>
+<td><p><a class="icon link reference external" href="https://www.microchip.com/en-us/development-tool/MPFS250-VIDEO-KIT" target="_blank">PolarFire SoC Video Kit</a></p></td>
+<td><p>FMC HPC (FMC1)</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -798,6 +812,155 @@ ADF4351.</p>
 </div>
 </section>
 </section>
+<section id="polarfire-soc-video-kit-microchip">
+<h2>PolarFire SoC Video Kit (Microchip)<a class="headerlink" href="#polarfire-soc-video-kit-microchip" title="Link to this heading"></a></h2>
+<p>On the PolarFire SoC Video Kit the design is the same data path, with these
+differences:</p>
+<ul class="simple">
+<li><p>The register access is over the <strong>FIC3 APB</strong> bus of the MSS (the hard RISC-V
+processor subsystem), through two cascaded CoreAPB3, with a
+<code class="docutils literal notranslate"><span class="pre">util_apb_pipe</span></code> register stage at FIC3 and one between the two CoreAPB3.
+The MSS samples the FIC3 APB response on the falling edge of the APB clock,
+so no combinational CoreAPB3 path is in that half cycle. <code class="docutils literal notranslate"><span class="pre">axi_ad9361</span></code>,
+<code class="docutils literal notranslate"><span class="pre">axi_dmac</span></code> and <code class="docutils literal notranslate"><span class="pre">axi_sysid</span></code> use their APB register map interface
+(<code class="docutils literal notranslate"><span class="pre">REGMAP_INTERFACE</span></code> = 1).</p></li>
+<li><p>The DMAs write and read the DDR memory through <strong>FIC0</strong> (receive) and
+<strong>FIC1</strong> (transmit), each with an AXI4 interconnect.</p></li>
+<li><p>The LVDS interface of the AD9361 core uses the PolarFire IOD based modules
+of <a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/library/microchip/common" target="_blank">library/microchip/common</a>: <code class="docutils literal notranslate"><span class="pre">ad_data_clk</span></code> for the data clock,
+<code class="docutils literal notranslate"><span class="pre">ad_data_in</span></code> and <code class="docutils literal notranslate"><span class="pre">ad_data_out</span></code> with the IOD DDR registers and the IOD
+delay control.</p></li>
+<li><p>SPI, GPIO and I2C are the MSS peripherals (SPI0, GPIO2, I2C0), routed to the
+FMC through the fabric.</p></li>
+<li><p>The carrier part (MSS, fabric PLL, reset) is the base design of
+<a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/projects/common/mpfs_video_kit" target="_blank">projects/common/mpfs_video_kit</a>.</p></li>
+</ul>
+<section id="id1">
+<h3>Block diagram<a class="headerlink" href="#id1" title="Link to this heading"></a></h3>
+<figure class="align-center" id="id5">
+<a class="reference internal image-reference" href="../../_images/fmcomms2_mpfs_video_kit_block_diagram.svg"><img alt="FMCOMMS2/3/4 on the PolarFire SoC Video Kit block diagram" src="../../_images/fmcomms2_mpfs_video_kit_block_diagram.svg" width="400" />
+</a>
+<figcaption>
+<p><span class="caption-text">Click to enlarge</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+</section>
+<section id="clocks">
+<h3>Clocks<a class="headerlink" href="#clocks" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>l_clk</strong>: the AD9361 DATA_CLK through <code class="docutils literal notranslate"><span class="pre">ad_data_clk</span></code>, 245.76 MHz in 2R2T
+and 122.88 MHz in 1R1T mode at 61.44 MSPS. It clocks <code class="docutils literal notranslate"><span class="pre">axi_ad9361</span></code> and the
+core side of <code class="docutils literal notranslate"><span class="pre">util_wfifo</span></code> and <code class="docutils literal notranslate"><span class="pre">util_rfifo</span></code>.</p></li>
+<li><p><strong>divclk</strong>: the <code class="docutils literal notranslate"><span class="pre">util_clkdiv</span></code> output, l_clk divided by 4 (2R2T) or 2
+(1R1T), the sample rate. It clocks the sample side of the FIFOs,
+<code class="docutils literal notranslate"><span class="pre">util_cpack2</span></code>, <code class="docutils literal notranslate"><span class="pre">util_upack2</span></code> and the stream side of the DMAs. The
+divider is selected by the <code class="docutils literal notranslate"><span class="pre">adc_r1_mode</span></code> and <code class="docutils literal notranslate"><span class="pre">dac_r1_mode</span></code> of the core.</p></li>
+<li><p><strong>sys_clk</strong>: 100 MHz from the fabric PLL (PF_CCC), from the 148.5 MHz board
+oscillator. It clocks the FIC0 to FIC3 interfaces, the APB, the memory side
+of the DMAs and the IOD delay control.</p></li>
+</ul>
+<p>The MSS has its own 125 MHz reference clock on dedicated pins.</p>
+</section>
+<section id="id2">
+<h3>CPU/Memory interconnects addresses<a class="headerlink" href="#id2" title="Link to this heading"></a></h3>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Instance</p></th>
+<th class="head"><p>Address</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>axi_ad9361_0</p></td>
+<td><p>0x4402_0000</p></td>
+</tr>
+<tr class="row-odd"><td><p>axi_ad9361_adc_dma_0</p></td>
+<td><p>0x4440_0000</p></td>
+</tr>
+<tr class="row-even"><td><p>axi_ad9361_dac_dma_0</p></td>
+<td><p>0x4442_0000</p></td>
+</tr>
+<tr class="row-odd"><td><p>axi_sysid_0</p></td>
+<td><p>0x44A3_0000</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id3">
+<h3>Interrupts<a class="headerlink" href="#id3" title="Link to this heading"></a></h3>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Instance</p></th>
+<th class="head"><p>MSS_INT_F2M</p></th>
+<th class="head"><p>PLIC</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>axi_ad9361_dac_dma_0</p></td>
+<td><p>0</p></td>
+<td><p>118</p></td>
+</tr>
+<tr class="row-odd"><td><p>axi_ad9361_adc_dma_0</p></td>
+<td><p>1</p></td>
+<td><p>119</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id4">
+<h3>GPIOs<a class="headerlink" href="#id4" title="Link to this heading"></a></h3>
+<p>The GPIOs are on the MSS GPIO2 controller:</p>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>GPIO signal</p></th>
+<th class="head"><p>Direction</p></th>
+<th class="head"><p>GPIO2 bit</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>gpio_status[7:0]</p></td>
+<td><p>IN</p></td>
+<td><p>7:0</p></td>
+</tr>
+<tr class="row-odd"><td><p>gpio_ctl[3:0]</p></td>
+<td><p>OUT</p></td>
+<td><p>11:8</p></td>
+</tr>
+<tr class="row-even"><td><p>gpio_en_agc</p></td>
+<td><p>OUT</p></td>
+<td><p>13</p></td>
+</tr>
+<tr class="row-odd"><td><p>gpio_sync</p></td>
+<td><p>OUT</p></td>
+<td><p>14</p></td>
+</tr>
+<tr class="row-even"><td><p>gpio_resetb</p></td>
+<td><p>OUT</p></td>
+<td><p>15</p></td>
+</tr>
+<tr class="row-odd"><td><p>up_enable</p></td>
+<td><p>OUT</p></td>
+<td><p>16</p></td>
+</tr>
+<tr class="row-even"><td><p>up_txnrx</p></td>
+<td><p>OUT</p></td>
+<td><p>17</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">up_enable</span></code> and <code class="docutils literal notranslate"><span class="pre">up_txnrx</span></code> go to the AD9361 core (ENABLE and TXNRX
+control from software).</p>
+</section>
+<section id="spi-and-i2c">
+<h3>SPI and I2C<a class="headerlink" href="#spi-and-i2c" title="Link to this heading"></a></h3>
+<p>The AD9361 SPI is the MSS SPI0, the FMC EEPROM is on the MSS I2C0.</p>
+</section>
+</section>
 <section id="building-the-hdl-project">
 <h2>Building the HDL project<a class="headerlink" href="#building-the-hdl-project" title="Link to this heading"></a></h2>
 <p>The design is built upon ADI’s generic HDL reference design framework.
@@ -824,7 +987,29 @@ command.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>make
 </pre></div>
 </div>
-<div class="clear-left"></div></div></div><p>A more comprehensive build guide can be found in the <a class="reference internal" href="../../user_guide/build_hdl/#build-hdl"><span class="std std-ref">Build an HDL project</span></a> user guide.</p>
+<div class="clear-left"></div></div></div><p>For the PolarFire SoC Video Kit (with Libero SoC, see
+<a class="reference internal" href="../../user_guide/build_hdl/#build-hdl-build-microchip-project"><span class="std std-ref">4d. Building a Microchip project</span></a>):</p>
+<div class="code-shell"><div><div class="no-select float-left highlight-default notranslate"><div class="highlight"><pre><span></span>~$
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>hdl/projects/fmcomms2/mpfs_video_kit
+</pre></div>
+</div>
+<div class="clear-left"></div></div><div><div class="no-select float-left highlight-default notranslate"><div class="highlight"><pre><span></span>~/hdl/projects/fmcomms2/mpfs_video_kit$
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>make
+</pre></div>
+</div>
+<div class="clear-left"></div></div><div><div class="no-select float-left highlight-default notranslate"><div class="highlight"><pre><span></span>~/hdl/projects/fmcomms2/mpfs_video_kit$
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span>hss-job
+</pre></div>
+</div>
+<div class="clear-left"></div></div></div><p><code class="docutils literal notranslate"><span class="pre">make</span></code> builds the FlashPro job, <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">hss-job</span></code> the job with the HSS boot
+loader in the eNVM.</p>
+<p>A more comprehensive build guide can be found in the <a class="reference internal" href="../../user_guide/build_hdl/#build-hdl"><span class="std std-ref">Build an HDL project</span></a> user guide.</p>
 </section>
 <section id="resources">
 <h2>Resources<a class="headerlink" href="#resources" title="Link to this heading"></a></h2>

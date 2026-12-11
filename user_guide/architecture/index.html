@@ -126,6 +126,8 @@
 <li><a class="reference internal" href="#vadj-values">VADJ values</a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#lattice-platforms">Lattice platforms</a></li>
+<li><a class="reference internal" href="#microchip-platforms">Microchip platforms</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#memory-specifications">Memory Specifications</a><ul>
@@ -133,12 +135,16 @@
 <li><a class="reference internal" href="#id1">AMD platforms</a></li>
 <li><a class="reference internal" href="#id2">Discontinued AMD platforms</a></li>
 <li><a class="reference internal" href="#id3">Intel platforms</a></li>
+<li><a class="reference internal" href="#id4">Lattice platforms</a></li>
+<li><a class="reference internal" href="#id5">Microchip platforms</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#external-memory">External Memory</a><ul>
-<li><a class="reference internal" href="#id4">AMD Platforms</a></li>
-<li><a class="reference internal" href="#id5">Discontinued AMD platforms</a></li>
-<li><a class="reference internal" href="#id6">Intel platforms</a></li>
+<li><a class="reference internal" href="#id6">AMD Platforms</a></li>
+<li><a class="reference internal" href="#id7">Discontinued AMD platforms</a></li>
+<li><a class="reference internal" href="#id8">Intel platforms</a></li>
+<li><a class="reference internal" href="#id9">Lattice platforms</a></li>
+<li><a class="reference internal" href="#id10">Microchip platforms</a></li>
 </ul>
 </li>
 </ul>
@@ -150,6 +156,7 @@
 </ul>
 </li>
 <li><a class="reference internal" href="#project-files-for-lattice-boards">Project files for Lattice boards</a></li>
+<li><a class="reference internal" href="#project-files-for-microchip-boards">Project files for Microchip boards</a></li>
 </ul>
 </li>
 </ul>
@@ -328,6 +335,7 @@ Content on this topic
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../library/spi_slave/">SPI Slave</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../library/util_apb_pipe/">Util APB Pipe</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../library/util_axis_fifo/">AXI Stream FIFO</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../library/util_axis_fifo_asym/">Asymmetric AXI Stream FIFO</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../library/util_extract/">Util Extract</a></li>
@@ -525,14 +533,14 @@ the <code class="docutils literal notranslate"><span class="pre">system_bd.tcl</
 </section>
 <section id="typical-project-diagram">
 <h2>Typical project diagram<a class="headerlink" href="#typical-project-diagram" title="Link to this heading"></a></h2>
-<img alt="../../_images/base_platform1.svg" src="../../_images/base_platform1.svg" />
+<img alt="../../_images/base_platform.svg" src="../../_images/base_platform.svg" />
 </section>
 <section id="base-design">
 <h2>Base Design<a class="headerlink" href="#base-design" title="Link to this heading"></a></h2>
 <p>The base design contains all the I/O peripherals, memory interfaces
 and processing components, which are necessary for a fully functional
-Linux system. The majority of these components are Intel and AMD Xilinx IP
-cores.</p>
+Linux system. The majority of these components are IP cores of the FPGA
+vendor.</p>
 <p>Usually, they contain:</p>
 <ul class="simple">
 <li><p>Microprocessor</p></li>
@@ -541,7 +549,7 @@ cores.</p>
 </ul>
 <section id="microprocessor">
 <h3>Microprocessor<a class="headerlink" href="#microprocessor" title="Link to this heading"></a></h3>
-<p>In our designs, we use only three types:</p>
+<p>The processors used in our designs:</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -551,6 +559,7 @@ cores.</p>
 <th class="head"></th>
 <th class="head"></th>
 <th class="head"><p>Lattice</p></th>
+<th class="head"><p>Microchip</p></th>
 </tr>
 <tr class="row-even"><th class="head"><p><strong>SoC</strong></p></th>
 <th class="head"><p><strong>FPGA</strong></p></th>
@@ -558,6 +567,7 @@ cores.</p>
 <th class="head"><p><strong>FPGA</strong></p></th>
 <th class="head"><p><a class="icon link reference external" href="https://www.xilinx.com/an/adaptive-compute-acceleration-platforms.html" target="_blank">ACAP</a></p></th>
 <th class="head"><p><strong>FPGA</strong></p></th>
+<th class="head"><p><strong>SoC</strong></p></th>
 </tr>
 </thead>
 <tbody>
@@ -568,6 +578,7 @@ cores.</p>
 <td><p><a class="icon link reference external" href="https://www.xilinx.com/products/design-tools/microblaze.html" target="_blank">MicroBlaze</a></p></td>
 <td><p><a class="icon link reference external" href="https://www.xilinx.com/products/silicon-devices/acap/versal.html" target="_blank">Versal</a></p></td>
 <td><p><a class="icon link reference external" href="https://www.latticesemi.com/products/designsoftwareandip/intellectualproperty/ipcore/ipcores04/risc-v-rx-cpu" target="_blank">riscv-rx</a></p></td>
+<td><p><a class="icon link reference external" href="https://ww1.microchip.com/downloads/aemDocuments/documents/FPGA/ProductDocuments/ReferenceManuals/PolarFire_SoC_FPGA_MSS_Technical_Reference_Manual_VC.pdf" target="_blank">MSS</a></p></td>
 </tr>
 </tbody>
 </table>
@@ -587,6 +598,9 @@ System</a>
 <li><p><code class="docutils literal notranslate"><span class="pre">Versal</span></code> — <a class="icon link reference external" href="https://docs.xilinx.com/r/en-US/pg352-cips/Overview" target="_blank">Versal ACAP
 CIPS</a>
 (<code class="docutils literal notranslate"><span class="pre">versal_cips</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MSS</span></code> — PolarFire SoC Microprocessor Subsystem, with the RISC-V cores
+(<a class="icon link reference external" href="https://ww1.microchip.com/downloads/aemDocuments/documents/FPGA/ProductDocuments/ReferenceManuals/PolarFire_SoC_FPGA_MSS_Technical_Reference_Manual_VC.pdf" target="_blank">MSS Technical Reference Manual</a>), configured with the <a class="icon link reference external" href="https://www.microchip.com/en-us/products/fpgas-and-plds/fpga-and-soc-design-tools/soc-fpga/polarfire-soc-mss-configurator" target="_blank">PolarFire SoC MSS
+Configurator</a></p></li>
 </ul>
 </section>
 <section id="memory-interface-controller">
@@ -598,13 +612,15 @@ given.</p>
 system. In several cases we even have system limitations because of it
 (e.g. the memory interface is not fast enough to handle the required
 data throughput).</p>
-<p>In the following two links, one can find the landing page of the available
-memory solutions for Intel and AMD:</p>
+<p>In the following links, one can find the landing page of the available
+memory solutions of the vendors:</p>
 <ul class="simple">
 <li><p>Intel’s memory interfaces:
 <a class="icon link reference external" href="https://www.intel.com/content/www/us/en/programmable/support/support-resources/external-memory.html" target="_blank">https://www.intel.com/content/www/us/en/programmable/support/support-resources/external-memory.html</a></p></li>
 <li><p>AMD’s memory interfaces:
 <a class="icon link reference external" href="https://www.xilinx.com/products/intellectual-property/mig.html#documentation" target="_blank">https://www.xilinx.com/products/intellectual-property/mig.html#documentation</a></p></li>
+<li><p>Microchip’s memory controllers (PolarFire SoC MSS DDR and fabric):
+<a class="icon link reference external" href="https://ww1.microchip.com/downloads/aemDocuments/documents/FPGA/ProductDocuments/UserGuides/PolarFire_PolarFire_SoC_FPGA_Memory_Controller_User_Guide_VA.pdf" target="_blank">https://ww1.microchip.com/downloads/aemDocuments/documents/FPGA/ProductDocuments/UserGuides/PolarFire_PolarFire_SoC_FPGA_Memory_Controller_User_Guide_VA.pdf</a></p></li>
 </ul>
 </section>
 <section id="peripheral-interfaces">
@@ -645,14 +661,19 @@ by adding 0x4000_0000 to the address.</p>
 <p>The address usually (but not always) starts from 0x0002_0000, or the first
 available block of a bigger size. In Quartus block design you should be
 able to determine it.</p>
+<p><strong>PolarFire SoC</strong></p>
+<p>There is no offset: the software uses the same address as the HDL. The
+register access is usually through the APB interface of the MSS reserved for
+it (FIC3), see <a class="reference internal" href="../../projects/fmcomms2/#fmcomms2"><span class="std std-ref">fmcomms2 project</span></a>.</p>
 </section>
 <section id="spi">
 <h4>SPI<a class="headerlink" href="#spi" title="Link to this heading"></a></h4>
 <p>In general, the base design of the carrier (#1) has two Serial Peripheral
 Interfaces (SPIs), which are used as a control interface for FMC/HSMC devices.
 These SPI interfaces are controlled by the integrated SPI controller of the
-<strong>Hard Processor System</strong> (HPS) or <strong>Processing System 7/8</strong> (PS7/8) or an
-Intel or AMD SPI controller core.</p>
+<strong>Hard Processor System</strong> (HPS, Intel), <strong>Processing System 7/8</strong> (PS7/8, AMD)
+or <strong>Microprocessor Subsystem</strong> (MSS, Microchip), or by an SPI controller core
+of the FPGA vendor.</p>
 </section>
 <section id="i2c-i2s-spdif">
 <h4>I2C/I2S/SPDIF<a class="headerlink" href="#i2c-i2s-spdif" title="Link to this heading"></a></h4>
@@ -678,8 +699,8 @@ can be found on the FMC board;</p></li>
 <li><p>bits [95:64] will be used when the FPGA type is Zynq UltraScale+ MPSoC.</p></li>
 </ul>
 <p>When some of these GPIOs are not used, the input pins should have the
-output pins driven to them, so that
-<a class="icon link reference external" href="https://www.xilinx.com/products/design-tools/vivado.html" target="_blank">Vivado</a> will not complain about
+output pins driven to them, so that the tools (e.g.
+<a class="icon link reference external" href="https://www.xilinx.com/products/design-tools/vivado.html" target="_blank">Vivado</a>) will not complain about
 inputs not being assigned to.</p>
 <p>Depending on the processor type, add these values to the GPIO number
 from the HDL project to obtain the final number used in software:</p>
@@ -688,6 +709,8 @@ from the HDL project to obtain the final number used in software:</p>
 <li><p>PS8 EMIO offset = <strong>78</strong></p></li>
 <li><p>MicroBlaze offset = <strong>no offset</strong></p></li>
 <li><p>Versal offset = <strong>-32</strong></p></li>
+<li><p>PolarFire SoC = <strong>no offset</strong>; the GPIOs are the bits of one of the MSS
+GPIO controllers</p></li>
 </ul>
 </section>
 <section id="connectivity">
@@ -703,13 +726,14 @@ of the board.</p>
 <section id="interrupts">
 <h3>Interrupts<a class="headerlink" href="#interrupts" title="Link to this heading"></a></h3>
 <p>When developing the Linux software parts for an HDL project, the
-interrupts number to the PS have a different number in the software
-side.</p>
+interrupts number to the processing system (PS7/8, HPS, MSS, etc.) have a
+different number in the software side.</p>
 <p>Not a rule, but in our designs we preffer to use firstly the interrupts
 from 15 and to go down to 0. Be careful when assigning one, because it
 might be used in the base design of the carrier!</p>
-<p>Always check which are used (in
-<code class="docutils literal notranslate"><span class="pre">/projects/common/$carrier/$carrier_system_bd.tcl</span></code>)</p>
+<p>Always check which are used (in the base design of the carrier:
+<code class="docutils literal notranslate"><span class="pre">/projects/common/$carrier/$carrier_system_bd.tcl</span></code>; <code class="docutils literal notranslate"><span class="pre">_qsys.tcl</span></code> for Intel,
+<code class="docutils literal notranslate"><span class="pre">_pb.tcl</span></code> for Lattice, <code class="docutils literal notranslate"><span class="pre">_lb.tcl</span></code> for Microchip)</p>
 <section id="interrupts-table">
 <h4>Interrupts table<a class="headerlink" href="#interrupts-table" title="Link to this heading"></a></h4>
 <div class="table-wrapper docutils container">
@@ -873,61 +897,81 @@ might be used in the base design of the carrier!</p>
 </tbody>
 </table>
 </div>
+<p>On PolarFire SoC, the HDL number is the bit of the MSS <code class="docutils literal notranslate"><span class="pre">MSS_INT_F2M</span></code>
+interrupt bus, and the Linux number is the PLIC interrupt (<code class="docutils literal notranslate"><span class="pre">MSS_INT_F2M</span></code>
+bit + 118):</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>HDL</p></th>
 <th class="head"><p>riscv-rx no-OS</p></th>
+<th class="head"><p>Linux PolarFire SoC</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>15</p></td>
 <td><p>15</p></td>
+<td><p>133</p></td>
 </tr>
 <tr class="row-odd"><td><p>14</p></td>
 <td><p>14</p></td>
+<td><p>132</p></td>
 </tr>
 <tr class="row-even"><td><p>13</p></td>
 <td><p>13</p></td>
+<td><p>131</p></td>
 </tr>
 <tr class="row-odd"><td><p>12</p></td>
 <td><p>12</p></td>
+<td><p>130</p></td>
 </tr>
 <tr class="row-even"><td><p>11</p></td>
 <td><p>11</p></td>
+<td><p>129</p></td>
 </tr>
 <tr class="row-odd"><td><p>10</p></td>
 <td><p>10</p></td>
+<td><p>128</p></td>
 </tr>
 <tr class="row-even"><td><p>9</p></td>
 <td><p>9</p></td>
+<td><p>127</p></td>
 </tr>
 <tr class="row-odd"><td><p>8</p></td>
 <td><p>8</p></td>
+<td><p>126</p></td>
 </tr>
 <tr class="row-even"><td><p>7</p></td>
 <td><p>7</p></td>
+<td><p>125</p></td>
 </tr>
 <tr class="row-odd"><td><p>6</p></td>
 <td><p>6</p></td>
+<td><p>124</p></td>
 </tr>
 <tr class="row-even"><td><p>5</p></td>
 <td><p>5</p></td>
+<td><p>123</p></td>
 </tr>
 <tr class="row-odd"><td><p>4</p></td>
 <td><p>4</p></td>
+<td><p>122</p></td>
 </tr>
 <tr class="row-even"><td><p>3</p></td>
 <td><p>3</p></td>
+<td><p>121</p></td>
 </tr>
 <tr class="row-odd"><td><p>2</p></td>
 <td><p>2</p></td>
+<td><p>120</p></td>
 </tr>
 <tr class="row-even"><td><p>1</p></td>
 <td><p>1</p></td>
+<td><p>119</p></td>
 </tr>
 <tr class="row-odd"><td><p>0</p></td>
 <td><p>0</p></td>
+<td><p>118</p></td>
 </tr>
 </tbody>
 </table>
@@ -1043,13 +1087,6 @@ might be used in the base design of the carrier!</p>
 <td><p>—</p></td>
 <td><p>3.3V/2.5V/<strong>*1.8V</strong></p></td>
 <td><p>Zynq-7000</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.latticesemi.com/en/Products/DevelopmentBoardsAndKits/CertusPro-NXEvaluationBoard" target="_blank">LFCPNX-EVN</a></p></td>
-<td><p>JTAG | SPI flash</p></td>
-<td><p>HPC</p></td>
-<td><p>—</p></td>
-<td><p>—</p></td>
-<td><p>CertusPro-NX</p></td>
 </tr>
 </tbody>
 </table>
@@ -1222,6 +1259,82 @@ both the carrier and the device(s)</p>
 </div>
 </section>
 </section>
+<section id="lattice-platforms">
+<h3>Lattice platforms<a class="headerlink" href="#lattice-platforms" title="Link to this heading"></a></h3>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 16.0%" />
+<col style="width: 16.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 16.0%" />
+<col style="width: 16.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Board name</p></th>
+<th class="head"><p>Boots from</p></th>
+<th class="head"><p>FMC connector 1</p></th>
+<th class="head"><p>FMC connector 2</p></th>
+<th class="head"><p>VADJ FMC connector</p></th>
+<th class="head"><p>Family</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.latticesemi.com/en/Products/DevelopmentBoardsAndKits/CertusPro-NXEvaluationBoard" target="_blank">LFCPNX-EVN</a></p></td>
+<td><p>JTAG | SPI flash</p></td>
+<td><p>HPC</p></td>
+<td><p>—</p></td>
+<td><p>—</p></td>
+<td><p>CertusPro-NX</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="microchip-platforms">
+<h3>Microchip platforms<a class="headerlink" href="#microchip-platforms" title="Link to this heading"></a></h3>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 16.0%" />
+<col style="width: 16.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 16.0%" />
+<col style="width: 16.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Board name</p></th>
+<th class="head"><p>Boots from</p></th>
+<th class="head"><p>FMC connector 1</p></th>
+<th class="head"><p>FMC connector 2</p></th>
+<th class="head"><p>VADJ FMC connector</p></th>
+<th class="head"><p>Family</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.microchip.com/en-us/development-tool/MPFS250-VIDEO-KIT" target="_blank">PolarFire SoC Video Kit</a></p></td>
+<td><p>SoC memory | SD card | eMMC</p></td>
+<td><p>HPC</p></td>
+<td><p>—</p></td>
+<td><p>3.3V/2.5V/1.8V/1.5V/1.2V</p></td>
+<td><p>PolarFire SoC</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>PolarFire SoC is a non-volatile FPGA: the fabric starts configured,
+without loading a bitstream. The Hart Software Services (HSS) boot loader
+is in the eNVM; it loads U-Boot and Linux from the SD card or the eMMC. The
+on-chip non-volatile memories are the eNVM (128 KB), the sNVM (56 KB) and
+the uPROM (470 Kb on MPFS250T); for their use, see the <a class="icon link reference external" href="https://ww1.microchip.com/downloads/aemDocuments/documents/FPGA/ProductDocuments/ProductBrief/PolarFire-SoC-Product-Overview-60001656.pdf" target="_blank">PolarFire SoC
+Product Overview</a>
+and the <a class="icon link reference external" href="https://ww1.microchip.com/downloads/aemDocuments/documents/FPGA/ProductDocuments/ReferenceManuals/PolarFire_SoC_FPGA_MSS_Technical_Reference_Manual_VC.pdf" target="_blank">MSS Technical Reference Manual</a>.</p>
+</div>
+</section>
 </section>
 <section id="memory-specifications">
 <h2>Memory Specifications<a class="headerlink" href="#memory-specifications" title="Link to this heading"></a></h2>
@@ -1258,7 +1371,7 @@ preloader before DDR initialisation.</p></li>
 <section id="id1">
 <h4>AMD platforms<a class="headerlink" href="#id1" title="Link to this heading"></a></h4>
 <div><div class="collapsible docutils container">
-<input class="collapsible_input" id="28616066f26a9dc580c468f43819dde6cbdba936" name="28616066f26a9dc580c468f43819dde6cbdba936" type="checkbox"></input><label for="28616066f26a9dc580c468f43819dde6cbdba936"><p>AMD platforms on-chip memory</p>
+<input class="collapsible_input" id="136151cdd8aa9f62bcff3b3c8812e471dec92e4b" name="136151cdd8aa9f62bcff3b3c8812e471dec92e4b" type="checkbox"></input><label for="136151cdd8aa9f62bcff3b3c8812e471dec92e4b"><p>AMD platforms on-chip memory</p>
 <div class="icon"></div></label><div class="collapsible_content docutils container">
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
@@ -1347,12 +1460,6 @@ preloader before DDR initialisation.</p></li>
 <tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VC709" target="_blank">VC709</a> **</p></td>
 <td><p>Virtex-7</p></td>
 <td><p>1,470 x 36 Kb (~52 Mb)</p></td>
-<td><p>—</p></td>
-<td><p>—</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.latticesemi.com/en/Products/DevelopmentBoardsAndKits/CertusPro-NXEvaluationBoard" target="_blank">LFCPNX-EVN</a></p></td>
-<td><p>CertusPro-NX (Lattice)</p></td>
-<td><p>208 x 18 Kb EBR (~3.7 Mb) + 7 x 512 Kb LRAM (~3.5 Mb)</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 </tr>
@@ -1474,6 +1581,81 @@ on-chip RAM (OCRAM) used by the preloader before external DDR is initialised.</p
 </div>
 </div>
 </div></section>
+<section id="id4">
+<h4>Lattice platforms<a class="headerlink" href="#id4" title="Link to this heading"></a></h4>
+<div><div class="collapsible docutils container">
+<input class="collapsible_input" id="b0cfda8332f47ebfb2e2e94abdc4d9c65ff0760f" name="b0cfda8332f47ebfb2e2e94abdc4d9c65ff0760f" type="checkbox"></input><label for="b0cfda8332f47ebfb2e2e94abdc4d9c65ff0760f"><p>Lattice platforms on-chip memory</p>
+<div class="icon"></div></label><div class="collapsible_content docutils container">
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 17.0%" />
+<col style="width: 18.0%" />
+<col style="width: 28.0%" />
+<col style="width: 22.0%" />
+<col style="width: 15.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Board</p></th>
+<th class="head"><p>Family</p></th>
+<th class="head"><p>BRAM (PL)</p></th>
+<th class="head"><p>UltraRAM (PL)</p></th>
+<th class="head"><p>PS OCM SRAM</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.latticesemi.com/en/Products/DevelopmentBoardsAndKits/CertusPro-NXEvaluationBoard" target="_blank">LFCPNX-EVN</a></p></td>
+<td><p>CertusPro-NX (Lattice)</p></td>
+<td><p>208 x 18 Kb EBR (~3.7 Mb) + 7 x 512 Kb LRAM (~3.5 Mb)</p></td>
+<td><p>—</p></td>
+<td><p>—</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div></section>
+<section id="id5">
+<h4>Microchip platforms<a class="headerlink" href="#id5" title="Link to this heading"></a></h4>
+<div><div class="collapsible docutils container">
+<input class="collapsible_input" id="02fd53c46cad9be32f1b632bca175c4cd458797a" name="02fd53c46cad9be32f1b632bca175c4cd458797a" type="checkbox"></input><label for="02fd53c46cad9be32f1b632bca175c4cd458797a"><p>Microchip platforms on-chip memory</p>
+<div class="icon"></div></label><div class="collapsible_content docutils container">
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 17.0%" />
+<col style="width: 18.0%" />
+<col style="width: 28.0%" />
+<col style="width: 22.0%" />
+<col style="width: 15.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Board</p></th>
+<th class="head"><p>Family</p></th>
+<th class="head"><p>BRAM (PL)</p></th>
+<th class="head"><p>UltraRAM (PL)</p></th>
+<th class="head"><p>PS OCM SRAM</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.microchip.com/en-us/development-tool/MPFS250-VIDEO-KIT" target="_blank">PolarFire SoC Video Kit</a></p></td>
+<td><p>PolarFire SoC (MPFS250T)</p></td>
+<td><p>812 x 20 Kb LSRAM (~15.9 Mb) + 2,352 x 768 b uSRAM (~1.7 Mb)</p></td>
+<td><p>—</p></td>
+<td><p>2 MB MSS L2 memory *</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>* The 2 MB L2 memory subsystem of the MSS is configurable as L2 cache,
+Loosely Integrated Memory (LIM) or scratchpad memory.</p>
+</div>
+</div>
+</div>
+</div></section>
 </section>
 <section id="external-memory">
 <h3>External Memory<a class="headerlink" href="#external-memory" title="Link to this heading"></a></h3>
@@ -1497,10 +1679,10 @@ error-correction overhead, not user payload.
 Example: a 72-bit DDR4-2666 interface =&gt; 2,666 x 8 = ~21.3 GB/s,
 not 2,666 x 9 = ~24.0 GB/s.</p>
 </div>
-<section id="id4">
-<h4>AMD Platforms<a class="headerlink" href="#id4" title="Link to this heading"></a></h4>
+<section id="id6">
+<h4>AMD Platforms<a class="headerlink" href="#id6" title="Link to this heading"></a></h4>
 <div><div class="collapsible docutils container">
-<input class="collapsible_input" id="17e373cfcd715a7f32c765bc259f4af95c8a805a" name="17e373cfcd715a7f32c765bc259f4af95c8a805a" type="checkbox"></input><label for="17e373cfcd715a7f32c765bc259f4af95c8a805a"><p>AMD platforms external memory</p>
+<input class="collapsible_input" id="9da35629b148f09c83349a7e8dfab13364504c80" name="9da35629b148f09c83349a7e8dfab13364504c80" type="checkbox"></input><label for="9da35629b148f09c83349a7e8dfab13364504c80"><p>AMD platforms external memory</p>
 <div class="icon"></div></label><div class="collapsible_content docutils container">
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
@@ -1652,27 +1834,14 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>1,600</p></td>
 <td><p>~25.6 GB/s</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.latticesemi.com/en/Products/DevelopmentBoardsAndKits/CertusPro-NXEvaluationBoard" target="_blank">LFCPNX-EVN</a></p></td>
-<td><p>—</p></td>
-<td><p>—</p></td>
-<td><p>—</p></td>
-<td><p>—</p></td>
-<td><p>—</p></td>
-<td><p>No external DRAM **</p></td>
-</tr>
 </tbody>
 </table>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>** The CertusPro-NX device itself supports LPDDR4, DDR3/3L and LPDDR2 up
-to 1,066 Mbps, but no DRAM is populated on the LFCPNX-EVN evaluation board.</p>
 </div>
 </div>
 </div>
 </div></section>
-<section id="id5">
-<h4>Discontinued AMD platforms<a class="headerlink" href="#id5" title="Link to this heading"></a></h4>
+<section id="id7">
+<h4>Discontinued AMD platforms<a class="headerlink" href="#id7" title="Link to this heading"></a></h4>
 <div><div class="collapsible docutils container">
 <input class="collapsible_input" id="8d752be1bd2db7e9311fdbb989831ba16288ea58" name="8d752be1bd2db7e9311fdbb989831ba16288ea58" type="checkbox"></input><label for="8d752be1bd2db7e9311fdbb989831ba16288ea58"><p>Discontinued AMD platforms external memory</p>
 <div class="icon"></div></label><div class="collapsible_content docutils container">
@@ -1760,8 +1929,8 @@ to 1,066 Mbps, but no DRAM is populated on the LFCPNX-EVN evaluation board.</p>
 </div>
 </div>
 </div></section>
-<section id="id6">
-<h4>Intel platforms<a class="headerlink" href="#id6" title="Link to this heading"></a></h4>
+<section id="id8">
+<h4>Intel platforms<a class="headerlink" href="#id8" title="Link to this heading"></a></h4>
 <div><div class="collapsible docutils container">
 <input class="collapsible_input" id="abfce430128ee75260e9af03c4334577dc6951e4" name="abfce430128ee75260e9af03c4334577dc6951e4" type="checkbox"></input><label for="abfce430128ee75260e9af03c4334577dc6951e4"><p>Intel platforms external memory</p>
 <div class="icon"></div></label><div class="collapsible_content docutils container">
@@ -1895,6 +2064,93 @@ on the AGF027 variant only.</p></li>
 </div>
 </div>
 </div></section>
+<section id="id9">
+<h4>Lattice platforms<a class="headerlink" href="#id9" title="Link to this heading"></a></h4>
+<div><div class="collapsible docutils container">
+<input class="collapsible_input" id="b092cfe95e0bef28cee80e470de3cde80776e937" name="b092cfe95e0bef28cee80e470de3cde80776e937" type="checkbox"></input><label for="b092cfe95e0bef28cee80e470de3cde80776e937"><p>Lattice platforms external memory</p>
+<div class="icon"></div></label><div class="collapsible_content docutils container">
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 13.9%" />
+<col style="width: 17.7%" />
+<col style="width: 11.4%" />
+<col style="width: 10.1%" />
+<col style="width: 11.4%" />
+<col style="width: 13.9%" />
+<col style="width: 21.5%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Board</p></th>
+<th class="head"><p>Interface</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Size</p></th>
+<th class="head"><p>Width</p></th>
+<th class="head"><p>Rate (MT/s)</p></th>
+<th class="head"><p>Bandwidth</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.latticesemi.com/en/Products/DevelopmentBoardsAndKits/CertusPro-NXEvaluationBoard" target="_blank">LFCPNX-EVN</a></p></td>
+<td><p>—</p></td>
+<td><p>—</p></td>
+<td><p>—</p></td>
+<td><p>—</p></td>
+<td><p>—</p></td>
+<td><p>No external DRAM **</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>** The CertusPro-NX device itself supports LPDDR4, DDR3/3L and LPDDR2 up
+to 1,066 Mbps, but no DRAM is populated on the LFCPNX-EVN evaluation board.</p>
+</div>
+</div>
+</div>
+</div></section>
+<section id="id10">
+<h4>Microchip platforms<a class="headerlink" href="#id10" title="Link to this heading"></a></h4>
+<div><div class="collapsible docutils container">
+<input class="collapsible_input" id="523d3864417d6cb794fa9c19f50102d26f16f6d2" name="523d3864417d6cb794fa9c19f50102d26f16f6d2" type="checkbox"></input><label for="523d3864417d6cb794fa9c19f50102d26f16f6d2"><p>Microchip platforms external memory</p>
+<div class="icon"></div></label><div class="collapsible_content docutils container">
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 13.9%" />
+<col style="width: 17.7%" />
+<col style="width: 11.4%" />
+<col style="width: 10.1%" />
+<col style="width: 11.4%" />
+<col style="width: 13.9%" />
+<col style="width: 21.5%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Board</p></th>
+<th class="head"><p>Interface</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Size</p></th>
+<th class="head"><p>Width</p></th>
+<th class="head"><p>Rate (MT/s)</p></th>
+<th class="head"><p>Bandwidth</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.microchip.com/en-us/development-tool/MPFS250-VIDEO-KIT" target="_blank">PolarFire SoC Video Kit</a></p></td>
+<td><p>MSS DDR</p></td>
+<td><p>LPDDR4</p></td>
+<td><p>2 GB</p></td>
+<td><p>32-bit</p></td>
+<td><p>1,600</p></td>
+<td><p>~6.4 GB/s</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div></section>
 </section>
 </section>
 <section id="file-structure-of-a-project">
@@ -2002,6 +2258,33 @@ project; it instantiates the <strong>&lt;project_name&gt;.v</strong> <code class
 I/O buffers, I/ODDRs, modules that transform signals from LVDS to single-ended,
 etc. The I/O ports of this Verilog module will be connected to actual
 I/O pads of the FPGA</p></li>
+</ul>
+</section>
+<section id="project-files-for-microchip-boards">
+<h3>Project files for Microchip boards<a class="headerlink" href="#project-files-for-microchip-boards" title="Link to this heading"></a></h3>
+<p>A project for a Microchip FPGA board should contain the following files:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Makefile</span></code> — contains the project name, all the IP dependencies needed
+for the project to be built and the project options; it includes
+project-microchip.mk</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mss_base.cfg</span></code> — configuration of the Microprocessor Subsystem (MSS) of
+the PolarFire SoC, made with the PolarFire SoC MSS Configurator; <code class="docutils literal notranslate"><span class="pre">make</span></code>
+generates the MSS from it with <code class="docutils literal notranslate"><span class="pre">pfsoc_mss</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">system_project.tcl</span></code> — used to build the Libero project; linked in
+project-microchip.mk, run by libero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">system_lb.tcl</span></code> — the SmartDesign block design; sources the base design
+of the carrier first, then the block design of the evaluation board, and
+afterwards it contains all the IP instances and connections that must be
+added on top of the sourced files, to complete the design of the project</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">system_constr.sdc</span></code> — contains clock definitions and other path
+constraints</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">system_constr.pdc</span></code> — contains the physical (I/O) constraints</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">system_top.v</span></code> — contains everything about the HDL part of the
+project; it instantiates the SmartDesign of the block design, I/O buffers,
+etc. The I/O ports of this Verilog module will be connected to actual I/O
+pads of the FPGA</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">system_project_sim.tcl</span></code> — optional; builds the simulation project
+(see <a class="reference internal" href="../build_hdl/#build-hdl-build-microchip-project"><span class="std std-ref">4d. Building a Microchip project</span></a>)</p></li>
 </ul>
 </section>
 </section>
