@@ -18,7 +18,7 @@ case "$SIMULATOR" in
 		SUCCESS=`grep 'SUCCESS' ${NAME}_${SIMULATOR}.log`
 		;;
 	icarus)
-		ERRS=`grep -i -e '# Error ' -e '# Fatal' -e '# Failed' -C 10 ${NAME}_icarus.log`
+		ERRS=`grep -i -e '# Error ' -e '# Fatal' -e '# Failed' -C 10 ${NAME}_${SIMULATOR}.log`
 		SUCCESS=`grep 'SUCCESS' ${NAME}_${SIMULATOR}.log`
 		;;
 	*)
