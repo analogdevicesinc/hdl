@@ -102,8 +102,9 @@ module axi_ltc2387_if #(
   reg      [3:0]  clk_gate_cnt = 'b0;
 
   // CLK burst: WIDTH pulses, starting CNV_TO_CLK_GATE_OFFSET cycles after each CNV
-  // rising edge. The burst is not tied to the CNV period, so a new
-  // conversion can start while the previous burst is still being read out.
+  // rising edge. A new CNV edge reloads the burst counter, so the CNV period
+  // must be at least WIDTH + 1 cycles, otherwise clk_gate stays high and
+  // adc_valid is not generated.
 
   always @(posedge clk) begin
     cnv_d <= cnv;
