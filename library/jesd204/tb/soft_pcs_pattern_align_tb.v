@@ -63,9 +63,14 @@ module soft_pcs_pattern_align_tb;
   reg [9:0] comma_unaligned;
   reg comma_sync = 1'b0;
   wire [9:0] comma_aligned;
-  reg [9:0] comma = PATTERN_P;
+  reg [9:0] comma;
 
   wire comma_match = comma == comma_aligned;
+
+  initial begin
+    comma = PATTERN_P;
+    comma_unaligned = {comma[8:0],comma[9]};
+  end
 
   always @(posedge clk) begin
     if (counter == 63) begin
@@ -92,19 +97,18 @@ module soft_pcs_pattern_align_tb;
     end
   end
 
-  always begin
-    #1;
+  always @(*) begin
     case (bitshift)
-    4'd0: comma_unaligned <= comma[9:0];
-    4'd1: comma_unaligned <= {comma[0],comma[9:1]};
-    4'd2: comma_unaligned <= {comma[1:0],comma[9:2]};
-    4'd3: comma_unaligned <= {comma[2:0],comma[9:3]};
-    4'd4: comma_unaligned <= {comma[3:0],comma[9:4]};
-    4'd5: comma_unaligned <= {comma[4:0],comma[9:5]};
-    4'd6: comma_unaligned <= {comma[5:0],comma[9:6]};
-    4'd7: comma_unaligned <= {comma[6:0],comma[9:7]};
-    4'd8: comma_unaligned <= {comma[7:0],comma[9:8]};
-    default: comma_unaligned <= {comma[8:0],comma[9]};
+      4'd0: comma_unaligned <= comma[9:0];
+      4'd1: comma_unaligned <= {comma[0],comma[9:1]};
+      4'd2: comma_unaligned <= {comma[1:0],comma[9:2]};
+      4'd3: comma_unaligned <= {comma[2:0],comma[9:3]};
+      4'd4: comma_unaligned <= {comma[3:0],comma[9:4]};
+      4'd5: comma_unaligned <= {comma[4:0],comma[9:5]};
+      4'd6: comma_unaligned <= {comma[5:0],comma[9:6]};
+      4'd7: comma_unaligned <= {comma[6:0],comma[9:7]};
+      4'd8: comma_unaligned <= {comma[7:0],comma[9:8]};
+      default: comma_unaligned <= {comma[8:0],comma[9]};
     endcase
   end
 

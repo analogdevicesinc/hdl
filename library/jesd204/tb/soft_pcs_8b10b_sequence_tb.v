@@ -134,8 +134,6 @@ module soft_pcs_8b10b_sequence_tb;
   wire charisk_mismatch = encoder_charisk != decoder_charisk;
 
   always @(posedge clk) begin
-    // $display("%0t\t%x\t%x",
-    //   $time, encoder_char, decoder_char);
     if (char_mismatch == 1'b1) begin
       $display("%0t: Char mismatch: %b",
         $time, char_mismatch);

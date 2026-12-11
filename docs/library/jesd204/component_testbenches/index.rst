@@ -20,14 +20,14 @@ Supported Simulators
 
 The simulator can be selected through the ``SIMULATOR`` environment variable:
 
-============ =====================================
-$SIMULATOR   Simulator
-============ =====================================
-modelsim     Mentor/Siemens ModelSim/QuestaSim
-xsim         AMD Xilinx Vivado Simulator
-xcelium      Cadence Xcelium
-*(default)*  Icarus Verilog (iverilog)
-============ =====================================
+================== =====================================
+$SIMULATOR         Simulator
+================== =====================================
+modelsim/questasim Mentor/Siemens ModelSim/QuestaSim
+xsim               AMD Xilinx Vivado Simulator
+xcelium            Cadence Xcelium
+icarus             Icarus Verilog (iverilog)
+================== =====================================
 
 Available Testbenches
 -------------------------------------------------------------------------------

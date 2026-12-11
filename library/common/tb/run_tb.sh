@@ -15,20 +15,21 @@ else
 		*)
 			echo "ERROR: Invalid mode option."
 			echo "Please export or re-export the MODE environment variable."
-			echo "Valid simulator options:"
+			echo "Valid mode options:"
 			echo "* batch - Command line"
 			echo "* gui - Graphical User Interface"
+			exit 1
 			;;
 	esac
 fi
-MODE="-"${MODE##*-} #remove any eventual extra dashes
+MODE="-"${MODE}
 
 case "$SIMULATOR" in
 	modelsim|questasim)
   	# ModelSim / QuestaSim flow
   	vlib work
   	vlog ${SOURCE} || exit 1
-		vsim ${NAME} -do "add log /* -r; run -a" $MODE -logfile ${NAME}_modelsim.log || exit 1
+		vsim ${NAME} -do "add log /* -r; run -a" $MODE -logfile ${NAME}_${SIMULATOR}.log || exit 1
 		;;
 
 	xsim)
@@ -38,9 +39,9 @@ case "$SIMULATOR" in
 		if [[ "$MODE" == "-gui" ]]; then
 			echo "log_wave -r *" > xsim_gui_cmd.tcl
 			echo "run all" >> xsim_gui_cmd.tcl
-			xsim work.${NAME} -gui -tclbatch xsim_gui_cmd.tcl -log ${NAME}_xsim.log
+			xsim work.${NAME} -gui -tclbatch xsim_gui_cmd.tcl -log ${NAME}_${SIMULATOR}.log
 		else
-			xsim work.${NAME} -R -log ${NAME}_xsim.log
+			xsim work.${NAME} -R -log ${NAME}_${SIMULATOR}.log
 		fi
 		;;
 
@@ -58,8 +59,8 @@ case "$SIMULATOR" in
 	icarus)
 		#Icarus flow
 		iverilog -g2005-sv -o run_${NAME} -I.. ${SOURCE} || exit 1
-		./run_${NAME} > ${NAME}_icarus.log
-		cat ${NAME}_icarus.log
+		./run_${NAME} > ${NAME}_${SIMULATOR}.log
+		cat ${NAME}_${SIMULATOR}.log
 		;;
 
 	*)
@@ -70,4 +71,6 @@ case "$SIMULATOR" in
 		echo "* xsim -> Vivado"
 		echo "* xcelium -> Cadence"
 		echo "* icarus -> Icarus Verilog"
+		exit 1
+		;;
 esac

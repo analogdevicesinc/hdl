@@ -129,3 +129,8 @@ dni/
 sm_hssi_port_rotation_param_map.json
 support_logic
 *_ioaux_*_param_table.hex
+xelab.pb
+xsim.dir
+xvlog.pb
+work.*.wdb
+run_*_tb

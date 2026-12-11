@@ -8,14 +8,14 @@
 # Depending on simulator, search for errors or 'SUCCESS' keyword in specific log
 case "$SIMULATOR" in
 	modelsim|questasim)
-		ERRS=`grep -i -e '# Error ' -e '# Fatal' -e '# Failed' -C 10 ${NAME}_modelsim.log`
+		ERRS=`grep -i -e '# Error ' -e '# Fatal' -e '# Failed' -C 10 ${NAME}_${SIMULATOR}.log`
 		SUCCESS=`grep 'SUCCESS' ${NAME}_${SIMULATOR}.log`
 		;;
 	xsim)
 		ERRS=`grep -v ^# ${NAME}_xvlog.log | grep -w -i -e error -e fatal -e fatal_error -e failed -C 10`
 		ERRS=$ERRS`grep -v ^# ${NAME}_xelab.log | grep -w -i -e error -e fatal -e fatal_error -e failed -C 10`
-		ERRS=$ERRS`grep -v ^# ${NAME}_xsim.log | grep -w -i -e error -e fatal -e fatal_error -e failed -C 10`
-		SUCCESS=`grep 'SUCCESS' ${NAME}_xsim.log`
+		ERRS=$ERRS`grep -v ^# ${NAME}_${SIMULATOR}.log | grep -w -i -e error -e fatal -e fatal_error -e failed -C 10`
+		SUCCESS=`grep 'SUCCESS' ${NAME}_${SIMULATOR}.log`
 		;;
 	icarus)
 		ERRS=`grep -i -e '# Error ' -e '# Fatal' -e '# Failed' -C 10 ${NAME}_icarus.log`

@@ -77,7 +77,7 @@ module soft_pcs_loopback_tb;
   reg [3:0] bitshift;
 
   integer clk_div;
-  reg pcs_clk;
+  wire pcs_clk = clk_div < DATA_PATH_WIDTH / 2 ? 1'b1 : 1'b0;
   reg pcs_reset;
 
   initial begin
@@ -90,7 +90,6 @@ module soft_pcs_loopback_tb;
     data_unaligned = 'h00;
     bitshift = 'h00;
     clk_div = 0;
-    pcs_clk = clk_div < DATA_PATH_WIDTH / 2 ? 1'b1 : 1'b0;
     pcs_reset = 1'b1;
   end
 
