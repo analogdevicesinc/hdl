@@ -75,6 +75,7 @@ Contents
    ADRD8012-01Z <adrd8012_01z/index>
    ADRV9001 <adrv9001/index>
    ADRV9001-DUAL <adrv9001_dual/index>
+   ADRV910X <adrv910x/index>
    ADRV9009 <adrv9009/index>
    ADRV9009-ZU11EG <adrv9009zu11eg/index>
    ADRV9026 <adrv9026/index>

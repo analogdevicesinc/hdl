@@ -286,8 +286,18 @@ Configuration Parameters
 
    * - ID
      - Core ID should be unique for each IP in the system
-   * - CMOS_LVDS_N
-     - Defines the physical interface type, set 1 for CMOS and 0 for LVDS
+   * - RX1_CMOS_LVDS_N
+     - Defines the physical interface type of the RX1 SSI, set 1 for CMOS and
+       0 for LVDS
+   * - RX2_CMOS_LVDS_N
+     - Defines the physical interface type of the RX2 SSI, set 1 for CMOS and
+       0 for LVDS
+   * - TX1_CMOS_LVDS_N
+     - Defines the physical interface type of the TX1 SSI, set 1 for CMOS and
+       0 for LVDS
+   * - TX2_CMOS_LVDS_N
+     - Defines the physical interface type of the TX2 SSI, set 1 for CMOS and
+       0 for LVDS
    * - TDD_DISABLE
      - By setting this parameter, the TDD control will not be implemented in
        the core
