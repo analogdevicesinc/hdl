@@ -55,14 +55,11 @@ The generic structure of command 0 is:
 |         |       | (0).                                             |
 +---------+-------+--------------------------------------------------+
 
-The Sr flag will be ignored if the next Command Descriptor is available at the
-correct clock cycle.
-Also, the software must ensure the next Command Descriptor is from the same branch
-of the state machine, for example, cannot jump from a Private Transfer to a
-Broadcast CCC, must always return to Start (Sr=0); Except
-:ref:`bus pattern <i3c_controller bus-patterns>` instructions.
-For a flowchart of the those paths, see Fig. 168, p.387 from MIPI I3C
-specification\ [#f1]_.
+Set Sr on a transfer descriptor to chain it to the next transfer with a
+repeated START instead of a STOP. For example, a private transfer can be
+followed by a new CCC in the same frame. If the next descriptor is a
+:ref:`bus pattern <i3c_controller bus-patterns>`, Sr instead holds the bus for
+that pattern without issuing a STOP first.
 
 The structure of command 1 depends on command 0 first bits and are defined in
 the following subsections.
@@ -121,6 +118,30 @@ transfer.
 | ID      |  6:0  |         | CCC to transfer, is the same content as the      |
 |         |       |         | payload to be sent in the bus.                   |
 +---------+-------+---------+--------------------------------------------------+
+
+To address multiple targets with a single Direct CCC, set ``Is CCC`` on
+the first descriptor and ``Sr`` on each descriptor that precedes another
+target. For each additional target, use the private transfer format with
+(``Is CCC`` unset and (``Bcast. header`` unset).
+
+For example, to disable IBIs ((bit 0 of the DISEC payload) on targets ``0x22``
+and ``0x23`` with one Direct DISEC, queue one ``0x01`` SDO FIFO word per
+target::
+
+   # SDO FIFO
+   32'h01
+   32'h01
+
+Then the command descriptors::
+
+   # CMD FIFO
+   3'b101, 12'd1,  7'h22, 1'b0  # Is CCC+Sr, Length, DA, RnW
+   32'h81                       # DISEC DIRECT
+   3'b000, 12'd1,  7'h23, 1'b0  # -, Length, DA, RnW
+
+This yields the bus sequence::
+
+   S 0x7E/W ACK 0x81 T=1 , Sr 0x22/W ACK 0x01 T=0 , Sr 0x23/W ACK 0x01 T=0 P
 
 Private Transfer
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
