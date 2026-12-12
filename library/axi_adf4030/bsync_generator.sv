@@ -36,6 +36,7 @@
 `timescale 1ns / 1ps
 
 module bsync_generator #(
+  parameter FPGA_TECHNOLOGY = 0,
   parameter SIM_DEVICE = "ULTRASCALE"
 ) (
   input logic        clk,
@@ -141,17 +142,31 @@ module bsync_generator #(
    * UltraScale+, which device_clk exceeds in some configurations. Both
    * primitives can only be placed in the pad's own bitslice and, used single
    * rate, have the same one-cycle latency as the FDRE they replace.
+   * On Intel the same one-cycle register is packed into the I/O element with
+   * FAST_INPUT_REGISTER, which fixes the pad-to-register delay per build.
    */
-  IDDRE1 #(
-    .DDR_CLK_EDGE ("SAME_EDGE"),
-    .IS_CB_INVERTED (1'b1)
-  ) i_bsync_iddr (
-    .C (clk),
-    .CB (clk),
-    .D (bsync_in),
-    .R (1'b0),
-    .Q1 (bsync_r),
-    .Q2 ());
+  generate
+    if (FPGA_TECHNOLOGY > 100) begin : g_bsync_in_intel
+      (* altera_attribute = "-name FAST_INPUT_REGISTER ON" *) logic bsync_ioreg = 1'b0;
+
+      always @(posedge clk) begin
+        bsync_ioreg <= bsync_in;
+      end
+
+      assign bsync_r = bsync_ioreg;
+    end else begin : g_bsync_in_xilinx
+      IDDRE1 #(
+        .DDR_CLK_EDGE ("SAME_EDGE"),
+        .IS_CB_INVERTED (1'b1)
+      ) i_bsync_iddr (
+        .C (clk),
+        .CB (clk),
+        .D (bsync_in),
+        .R (1'b0),
+        .Q1 (bsync_r),
+        .Q2 ());
+    end
+  endgenerate
 
   /*
    * Unfortunately setup and hold are often ignored on the bsync signal relative
@@ -275,14 +290,21 @@ module bsync_generator #(
 
   assign bsync_out_s = (curr_state == BSYNC_GEN && !disable_internal_bsync) ? bsync_buf : 1'b0;
 
-  ODDRE1 #(
-    .SIM_DEVICE (SIM_DEVICE)
-  ) i_bsync_oddr (
-    .C (clk),
-    .D1 (bsync_out_s),
-    .D2 (bsync_out_s),
-    .SR (1'b0),
-    .Q (bsync_out));
+  generate
+    if (FPGA_TECHNOLOGY > 100) begin : g_bsync_out_intel
+      // The Intel pad is input only; bsync_out is kept for the port list
+      assign bsync_out = 1'b0;
+    end else begin : g_bsync_out_xilinx
+      ODDRE1 #(
+        .SIM_DEVICE (SIM_DEVICE)
+      ) i_bsync_oddr (
+        .C (clk),
+        .D1 (bsync_out_s),
+        .D2 (bsync_out_s),
+        .SR (1'b0),
+        .Q (bsync_out));
+    end
+  endgenerate
 
   always @(posedge clk) begin
     direction_r <= direction_s;

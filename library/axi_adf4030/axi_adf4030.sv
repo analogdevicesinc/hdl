@@ -38,6 +38,8 @@
 module axi_adf4030 #(
   // Peripheral ID
   parameter ID = 0,
+  // FPGA TECHNOLOGY: 1-4 Xilinx, above 100 Intel
+  parameter FPGA_TECHNOLOGY = 0,
   // FPGA FAMILY
   parameter FPGA_FAMILY = 0,
   // Number of active trigger channels
@@ -50,6 +52,8 @@ module axi_adf4030 #(
 
   inout  logic bsync_p,
   inout  logic bsync_n,
+  // Intel only: BSYNC from a differential input buffer in the top level
+  input  logic bsync_in,
   input  logic device_clk,
   input  logic trigger,
   output logic sysref,
@@ -123,21 +127,29 @@ module axi_adf4030 #(
   logic                     disable_internal_bsync;
   logic [CHANNEL_COUNT-1:0] trig_channel_s;
 
-  IOBUFDS_DCIEN #(
-    .SIM_DEVICE      (SIM_DEVICE),
-    .USE_IBUFDISABLE ("TRUE")
-  ) IOBUFDS_inst (
-   .O              (external_bsync),
-   .DCITERMDISABLE (0),
-   .I              (internal_bsync),
-   .IBUFDISABLE    (!direction),
-   .IO             (bsync_p),
-   .IOB            (bsync_n),
-   .T              (direction));
+  generate
+    if (FPGA_TECHNOLOGY > 100) begin : g_pad_intel
+      // Input only: the FPGA can't drive BSYNC, so the direction bit has no effect
+      assign external_bsync = bsync_in;
+    end else begin : g_pad_xilinx
+      IOBUFDS_DCIEN #(
+        .SIM_DEVICE      (SIM_DEVICE),
+        .USE_IBUFDISABLE ("TRUE")
+      ) IOBUFDS_inst (
+       .O              (external_bsync),
+       .DCITERMDISABLE (0),
+       .I              (internal_bsync),
+       .IBUFDISABLE    (!direction),
+       .IO             (bsync_p),
+       .IOB            (bsync_n),
+       .T              (direction));
+    end
+  endgenerate
 
   assign sysref = SYSREF_REGEN ? bsync_sysref : external_bsync;
 
   bsync_generator #(
+    .FPGA_TECHNOLOGY (FPGA_TECHNOLOGY),
     .SIM_DEVICE (SIM_DEVICE)
   ) i_bsync_gen (
     .clk                    (device_clk),

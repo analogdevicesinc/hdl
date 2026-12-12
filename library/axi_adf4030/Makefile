@@ -21,4 +21,8 @@ XILINX_DEPS += axi_adf4030_constr.ttcl
 XILINX_DEPS += ../xilinx/common/ad_rst_constr.xdc
 XILINX_DEPS += axi_adf4030_ip.tcl
 
+INTEL_DEPS += ../intel/common/up_rst_constr.sdc
+INTEL_DEPS += axi_adf4030_constr.sdc
+INTEL_DEPS += axi_adf4030_hw.tcl
+
 include ../scripts/library.mk

@@ -47,6 +47,9 @@ ipx::infer_bus_interface s_axi_aclk xilinx.com:signal:clock_rtl:1.0 [ipx::curren
 add_reset rstn ACTIVE_LOW
 add_reset s_axi_aresetn ACTIVE_LOW
 
+adi_set_ports_dependency "bsync_in" \
+  "(spirit:decode(id('MODELPARAM_VALUE.FPGA_TECHNOLOGY')) > 100)" 0
+
 ipx::add_bus_parameter ASSOCIATED_BUSIF [ipx::get_bus_interfaces s_axi_aclk -of_objects [ipx::current_core]]
 set_property value s_axi [ipx::get_bus_parameters ASSOCIATED_BUSIF -of_objects [ipx::get_bus_interfaces s_axi_aclk -of_objects [ipx::current_core]]]
 

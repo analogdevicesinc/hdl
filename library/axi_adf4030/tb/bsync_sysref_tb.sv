@@ -16,7 +16,10 @@
  * regen must see no alignment error and the same SYSREF edges as ref; raw is
  * expected to flag errors, which shows the testbench reproduces the problem.
  */
-module bsync_sysref_tb;
+module bsync_sysref_tb #(
+  // 0: Xilinx IDDRE1/ODDRE1 stubs; above 100: the Intel I/O register
+  parameter FPGA_TECHNOLOGY = 0
+);
 
   localparam real CLK_PERIOD = 3.2;   // 312.5 MHz device_clk
   localparam int  RATIO = 16;         // BSYNC half period in device clocks
@@ -55,7 +58,9 @@ module bsync_sysref_tb;
   logic [15:0] bsync_ratio;
   logic [2:0] bsync_state;
 
-  bsync_generator i_bsync_gen (
+  bsync_generator #(
+    .FPGA_TECHNOLOGY (FPGA_TECHNOLOGY)
+  ) i_bsync_gen (
     .clk                    (clk),
     .rstn                   (rstn),
     .direction              (1'b1),

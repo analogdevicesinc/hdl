@@ -187,7 +187,7 @@ set_false_path \
 # IBUFDISABLE holds the BSYNC input low while the FPGA drives the pad, so
 # nothing launched by the output register comes back in through it.
 set_false_path -from [get_cells -hier \
-  -filter {NAME =~ *i_bsync_gen/i_bsync_oddr}]
+  -filter {NAME =~ *i_bsync_gen/*i_bsync_oddr}]
 
 <: if {$trigger_stretch} { :>
 
