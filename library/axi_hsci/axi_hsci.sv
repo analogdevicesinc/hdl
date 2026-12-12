@@ -37,6 +37,8 @@
 import hsci_master_regs_pkg::*;
 
 module axi_hsci #(
+  // 1-4 Xilinx, above 100 Intel
+  parameter FPGA_TECHNOLOGY   =     0,
   parameter AXI_ADDR_WIDTH    =    15,
   parameter AXI_DATA_WIDTH    =    32,
   parameter REGMAP_ADDR_WIDTH =    16,
@@ -104,6 +106,7 @@ module axi_hsci #(
   assign s_axi_bvalid   =  axi.bvalid;
 
   hsci_master_top #(
+    .FPGA_TECHNOLOGY     (FPGA_TECHNOLOGY),
     .AXI_ADDR_WIDTH      (AXI_ADDR_WIDTH),
     .AXI_DATA_WIDTH      (AXI_DATA_WIDTH),
     .REGMAP_ADDR_WIDTH   (REGMAP_ADDR_WIDTH),

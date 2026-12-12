@@ -37,6 +37,8 @@
 import hsci_master_regs_pkg::*;
 
 module hsci_master_top #(
+  // 1-4 Xilinx, above 100 Intel
+  parameter FPGA_TECHNOLOGY   =     0,
   parameter AXI_ADDR_WIDTH    =    16,
   parameter AXI_DATA_WIDTH    =    32,
   parameter REGMAP_ADDR_WIDTH =    16,
@@ -190,66 +192,94 @@ module hsci_master_top #(
     .mdec_data              (hsci_miso_data));
 
    //  Dual Port BRAM for the HSCI Master
-  xpm_memory_tdpram # (
-    // Common module parameters
-    .MEMORY_SIZE         (1048576),               //positive integer (32KB * 32) in bits 128K = 1048576, Test= 2048, 64K (65468 bytes) = 523776
-    .MEMORY_PRIMITIVE    ("auto"),                //string; "auto", "distributed", "block" or "ultra";
-    .CLOCKING_MODE       ("independent_clock"),   //string; "common_clock", "independent_clock"
-    .MEMORY_INIT_FILE    ("none"),                //string; "none" or "<filename>.mem"
-    .MEMORY_INIT_PARAM   (""   ),                 //string;
-    .USE_MEM_INIT        (1),                     //integer; 0,1
-    .WAKEUP_TIME         ("disable_sleep"),       //string; "disable_sleep" or "use_sleep_pin"
-    .MESSAGE_CONTROL     (0),                     //integer; 0,1
-    .ECC_MODE            ("no_ecc"),              //string; "no_ecc", "encode_only", "decode_only" or "both_encode_and_decode"
-    .AUTO_SLEEP_TIME     (0),                     //Do not Change
-    .MEMORY_OPTIMIZATION ("true"),
+  generate
+    if (FPGA_TECHNOLOGY > 100) begin : g_bram_intel
+      hsci_tdpram #(
+        .ADDR_WIDTH (15),
+        .BYTES      (4)
+      ) i_bram (
+        .clka  (axi_clk),
+        .rsta  (~axi_resetn),
+        .ena   (1'b1),
+        .wea   ({4{axi_bram_wr_en}}),
+        .addra (axi_bram_addr),
+        .dina  (axi_bram_wdata),
+        .douta (axi_bram_rdata),
+        .clkb  (hsci_pclk),
+        .rstb  (hsci_rst_sync),
+        .enb   (bram_ce),
+        .web   (bram_we),
+        .addrb (bram_addr),
+        .dinb  (bram_din),
+        .doutb (bram_dout));
 
-    // Port A module parameters
-    .WRITE_DATA_WIDTH_A  (32),                    //positive integer
-    .READ_DATA_WIDTH_A   (32),                    //positive integer
-    .BYTE_WRITE_WIDTH_A  (32),                    //integer; 8, 9, or WRITE_DATA_WIDTH_A value
-    .ADDR_WIDTH_A        (15),                    //positive integer
-    .READ_RESET_VALUE_A  ("0"),                   //string
-    .READ_LATENCY_A      (2),                     //non-negative integer
-    .WRITE_MODE_A        ("no_change"),           //string; "write_first", "read_first", "no_change"
+      assign sbiterra = 1'b0;
+      assign sbiterrb = 1'b0;
+      assign dbiterra = 1'b0;
+      assign dbiterrb = 1'b0;
+    end else begin : g_bram_xilinx
+      xpm_memory_tdpram # (
+        // Common module parameters
+        .MEMORY_SIZE         (1048576),               //positive integer (32KB * 32) in bits 128K = 1048576, Test= 2048, 64K (65468 bytes) = 523776
+        .MEMORY_PRIMITIVE    ("auto"),                //string; "auto", "distributed", "block" or "ultra";
+        .CLOCKING_MODE       ("independent_clock"),   //string; "common_clock", "independent_clock"
+        .MEMORY_INIT_FILE    ("none"),                //string; "none" or "<filename>.mem"
+        .MEMORY_INIT_PARAM   (""   ),                 //string;
+        .USE_MEM_INIT        (1),                     //integer; 0,1
+        .WAKEUP_TIME         ("disable_sleep"),       //string; "disable_sleep" or "use_sleep_pin"
+        .MESSAGE_CONTROL     (0),                     //integer; 0,1
+        .ECC_MODE            ("no_ecc"),              //string; "no_ecc", "encode_only", "decode_only" or "both_encode_and_decode"
+        .AUTO_SLEEP_TIME     (0),                     //Do not Change
+        .MEMORY_OPTIMIZATION ("true"),
 
-    // Port B module parameters
-    .WRITE_DATA_WIDTH_B  (32),                    //positive integer
-    .READ_DATA_WIDTH_B   (32),                    //positive integer
-    .BYTE_WRITE_WIDTH_B  (8),                     //integer; 8, 9, or WRITE_DATA_WIDTH_B value
-    .ADDR_WIDTH_B        (15),                    //positive integer
-    .READ_RESET_VALUE_B  ("0"),                   //vector of READ_DATA_WIDTH_B bits
-    .READ_LATENCY_B      (2),                     //non-negative integer
-    .WRITE_MODE_B        ("no_change")            //string; "write_first", "read_first", "no_change"
-  ) xpm_memory_tdpram_inst (
-    // Common module ports
-    .sleep              (1'b0),
-    // Port A module ports
-    .clka              (axi_clk),
-    .rsta              (~axi_resetn),
-    .ena               (1'b1),
-    .regcea            (1'b1),
-    .wea               (axi_bram_wr_en),
-    .addra             (axi_bram_addr),
-    .dina              (axi_bram_wdata),
-    .injectsbiterra    (1'b0),
-    .injectdbiterra    (1'b0),
-    .douta             (axi_bram_rdata),
-    .sbiterra          (sbiterra),
-    .dbiterra          (dbiterra),
-    // Port B module ports
-    .clkb              (hsci_pclk),
-    .rstb              (hsci_rst_sync),
-    .enb               (bram_ce),
-    .regceb            (1'b1),
-    .web               (bram_we),
-    .addrb             (bram_addr),
-    .dinb              (bram_din),
-    .injectsbiterrb    (1'b0),
-    .injectdbiterrb    (1'b0),
-    .doutb             (bram_dout),
-    .sbiterrb          (sbiterrb),
-    .dbiterrb          (dbiterrb));
+        // Port A module parameters
+        .WRITE_DATA_WIDTH_A  (32),                    //positive integer
+        .READ_DATA_WIDTH_A   (32),                    //positive integer
+        .BYTE_WRITE_WIDTH_A  (32),                    //integer; 8, 9, or WRITE_DATA_WIDTH_A value
+        .ADDR_WIDTH_A        (15),                    //positive integer
+        .READ_RESET_VALUE_A  ("0"),                   //string
+        .READ_LATENCY_A      (2),                     //non-negative integer
+        .WRITE_MODE_A        ("no_change"),           //string; "write_first", "read_first", "no_change"
+
+        // Port B module parameters
+        .WRITE_DATA_WIDTH_B  (32),                    //positive integer
+        .READ_DATA_WIDTH_B   (32),                    //positive integer
+        .BYTE_WRITE_WIDTH_B  (8),                     //integer; 8, 9, or WRITE_DATA_WIDTH_B value
+        .ADDR_WIDTH_B        (15),                    //positive integer
+        .READ_RESET_VALUE_B  ("0"),                   //vector of READ_DATA_WIDTH_B bits
+        .READ_LATENCY_B      (2),                     //non-negative integer
+        .WRITE_MODE_B        ("no_change")            //string; "write_first", "read_first", "no_change"
+      ) xpm_memory_tdpram_inst (
+        // Common module ports
+        .sleep              (1'b0),
+        // Port A module ports
+        .clka              (axi_clk),
+        .rsta              (~axi_resetn),
+        .ena               (1'b1),
+        .regcea            (1'b1),
+        .wea               (axi_bram_wr_en),
+        .addra             (axi_bram_addr),
+        .dina              (axi_bram_wdata),
+        .injectsbiterra    (1'b0),
+        .injectdbiterra    (1'b0),
+        .douta             (axi_bram_rdata),
+        .sbiterra          (sbiterra),
+        .dbiterra          (dbiterra),
+        // Port B module ports
+        .clkb              (hsci_pclk),
+        .rstb              (hsci_rst_sync),
+        .enb               (bram_ce),
+        .regceb            (1'b1),
+        .web               (bram_we),
+        .addrb             (bram_addr),
+        .dinb              (bram_din),
+        .injectsbiterrb    (1'b0),
+        .injectdbiterrb    (1'b0),
+        .doutb             (bram_dout),
+        .sbiterrb          (sbiterrb),
+        .dbiterrb          (dbiterrb));
+    end
+  endgenerate
 
    // Convert AXI4 Lite to Yoda register interface
   hsci_master_axi_slave #(
