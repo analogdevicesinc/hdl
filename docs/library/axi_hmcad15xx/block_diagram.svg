@@ -272,10 +272,6 @@
            style="font-size:5.97401px"
            id="tspan9">up_delay_cntrl</tspan></tspan></text>
     <path
-       d="M 91.591863,81.473996"
-       style="fill:none;stroke:#000000;stroke-width:0.529167;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#marker1216);shape-rendering:crispEdges"
-       id="path1-1" />
-    <path
        id="path3"
        style="fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:0.303073;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
        d="m 72.826271,86.133018 v 1.1117 1.1117 l 0.962773,-0.55565 0.962772,-0.55605 c 0,0 -0.641877,-0.37039 -0.962772,-0.55565 -0.320953,-0.1853 -0.962773,-0.55605 -0.962773,-0.55605 z m -21.41766,1.13719 h 21.286943 z"
