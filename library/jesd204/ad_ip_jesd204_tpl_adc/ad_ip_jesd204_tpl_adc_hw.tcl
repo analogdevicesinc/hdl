@@ -157,6 +157,10 @@ ad_ip_parameter PN15_ENABLE boolean 1 true [list \
   DISPLAY_NAME "Enable PN15" \
   GROUP $group \
 ]
+ad_ip_parameter EXT_SYNC boolean 0 true [list \
+  DISPLAY_NAME "Enable external sync" \
+  GROUP $group \
+]
 
 # axi4 slave
 
@@ -276,4 +280,10 @@ proc p_ad_ip_jesd204_tpl_adc_elab {} {
   }
 
   ad_interface signal  adc_dovf  input  1 ovf
+
+  if {[get_parameter_value EXT_SYNC]} {
+    ad_interface signal adc_sync_in             input  1 sync_in
+    ad_interface signal adc_sync_manual_req_out output 1 sync_manual_req_out
+    ad_interface signal adc_sync_manual_req_in  input  1 sync_manual_req_in
+  }
 }

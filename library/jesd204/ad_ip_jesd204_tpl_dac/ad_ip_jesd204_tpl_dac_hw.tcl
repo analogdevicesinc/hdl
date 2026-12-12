@@ -205,6 +205,11 @@ ad_ip_parameter XBAR_ENABLE boolean 0 true [list \
   GROUP $group \
 ]
 
+ad_ip_parameter EXT_SYNC boolean 0 true [list \
+  DISPLAY_NAME "Enable external sync" \
+  GROUP $group \
+]
+
 # axi4 slave
 
 ad_ip_intf_s_axi s_axi_aclk s_axi_aresetn 12
@@ -511,4 +516,10 @@ proc p_ad_ip_jesd204_tpl_dac_elab {} {
   }
 
   ad_interface signal  dac_dunf  input  1 unf
+
+  if {[get_parameter_value EXT_SYNC]} {
+    ad_interface signal dac_sync_in             input  1 sync_in
+    ad_interface signal dac_sync_manual_req_out output 1 sync_manual_req_out
+    ad_interface signal dac_sync_manual_req_in  input  1 sync_manual_req_in
+  }
 }
