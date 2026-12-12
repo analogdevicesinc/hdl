@@ -30,6 +30,10 @@ source ../../../projects/scripts/adi_project_intel.tcl
 #   [RX/TX]_JESD_NP : Number of bits per sample
 #   [RX/TX]_NUM_LINKS : Number of links - only when ASYMMETRIC_A_B_MODE = 0
 #   [RX/TX]_KS_PER_CHANNEL: Number of samples stored in internal buffers in kilosamples per converter (M)
+#   AION_ENABLE : If set, adds the AION core (axi_adf4030); it captures BSYNC on
+#     sysref_in, takes the trigger from trig_in and drives the Apollo TRIG pins
+#   MCS_ENABLE : Multi-chip sync on top of AION_ENABLE: a fifth AION channel
+#     starts the TPLs, and SYSREF is regenerated from the BSYNC counter
 #
 
 adi_project ad9084_ebz_fm87 [list \
@@ -50,7 +54,18 @@ adi_project ad9084_ebz_fm87 [list \
   TX_NUM_LINKS        [get_env_param TX_NUM_LINKS         2 ] \
   RX_KS_PER_CHANNEL   [get_env_param RX_KS_PER_CHANNEL   16 ] \
   TX_KS_PER_CHANNEL   [get_env_param TX_KS_PER_CHANNEL   16 ] \
+  AION_ENABLE         [get_env_param AION_ENABLE          0 ] \
+  MCS_ENABLE          [get_env_param MCS_ENABLE           0 ] \
 ]
+
+# The optional system_bd ports are selected with macros, as Verilog can't
+# make an instance's port list depend on a parameter
+if {[get_env_param AION_ENABLE 0]} {
+  set_global_assignment -name VERILOG_MACRO "AION_ENABLE=1"
+}
+if {[get_env_param MCS_ENABLE 0]} {
+  set_global_assignment -name VERILOG_MACRO "MCS_ENABLE=1"
+}
 
 # source common_assign.tcl
 

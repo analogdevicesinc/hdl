@@ -33,3 +33,11 @@ The overwritable parameters from the environment are:
 - [RX/TX]_JESD_NP : Number of bits per sample
 - [RX/TX]_NUM_LINKS : Number of links - only when ASYMMETRIC_A_B_MODE = 0
 - [RX/TX]_KS_PER_CHANNEL: Number of samples stored in internal buffers in kilosamples per converter (M)
+- AION_ENABLE : If set, adds the AION core (axi_adf4030, at 0x800F0000 on the HPS-to-FPGA bridge). It captures the ADF4030 BSYNC on sysref_in (FMC LA33), takes the trigger from trig_in (FMC LA01_N, J3 on the AD9084-FMCA) and drives the Apollo TRIG pins
+- MCS_ENABLE : Multi-chip sync, requires AION_ENABLE=1. A fifth AION channel starts the RX and TX TPLs, and SYSREF is regenerated from the BSYNC counter
+
+For multi-chip sync, build with:
+
+```
+make AION_ENABLE=1 MCS_ENABLE=1
+```

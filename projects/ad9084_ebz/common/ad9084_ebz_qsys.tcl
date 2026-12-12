@@ -16,6 +16,13 @@ if {$ASYMMETRIC_A_B_MODE} {
 
 set HSCI_ENABLE [ expr { [info exists ad_project_params(HSCI_ENABLE)] \
                           ? $ad_project_params(HSCI_ENABLE) : 0 } ]
+set AION_ENABLE [ expr { [info exists ad_project_params(AION_ENABLE)] \
+                          ? $ad_project_params(AION_ENABLE) : 0 } ]
+set MCS_ENABLE [ expr { [info exists ad_project_params(MCS_ENABLE)] \
+                          ? $ad_project_params(MCS_ENABLE) : 0 } ]
+if {$MCS_ENABLE && !$AION_ENABLE} {
+  error "ERROR: MCS_ENABLE requires AION_ENABLE=1!"
+}
 set adc_do_mem_type [ expr { [info exists ad_project_params(ADC_DO_MEM_TYPE)] \
                           ? $ad_project_params(ADC_DO_MEM_TYPE) : 0 } ]
 set dac_do_mem_type [ expr { [info exists ad_project_params(DAC_DO_MEM_TYPE)] \
@@ -256,6 +263,7 @@ set_instance_parameter_value apollo_rx_tpl {CONVERTER_RESOLUTION} $RX_SAMPLE_WID
 set_instance_parameter_value apollo_rx_tpl {TWOS_COMPLEMENT} {1}
 set_instance_parameter_value apollo_rx_tpl {OCTETS_PER_BEAT} $RX_DATAPATH_WIDTH
 set_instance_parameter_value apollo_rx_tpl {DMA_BITS_PER_SAMPLE} $RX_DMA_SAMPLE_WIDTH
+set_instance_parameter_value apollo_rx_tpl {EXT_SYNC} [expr {$MCS_ENABLE ? "true" : "false"}]
 
 # TX JESD204 PHY+Link
 
@@ -280,6 +288,42 @@ set_instance_parameter_value apollo_tx_tpl {BITS_PER_SAMPLE} $TX_SAMPLE_WIDTH
 set_instance_parameter_value apollo_tx_tpl {CONVERTER_RESOLUTION} $TX_SAMPLE_WIDTH
 set_instance_parameter_value apollo_tx_tpl {OCTETS_PER_BEAT} $TX_DATAPATH_WIDTH
 set_instance_parameter_value apollo_tx_tpl {DMA_BITS_PER_SAMPLE} $TX_DMA_SAMPLE_WIDTH
+set_instance_parameter_value apollo_tx_tpl {EXT_SYNC} [expr {$MCS_ENABLE ? "true" : "false"}]
+
+# AION: ADF4030 BSYNC capture and trigger alignment. With MCS_ENABLE a fifth
+# channel starts the TPLs and SYSREF is regenerated from the BSYNC counter.
+# The channel split, SYSREF select and manual-sync OR are in system_top.
+
+if {$AION_ENABLE} {
+  add_instance axi_adf4030_0 axi_adf4030
+  set_instance_parameter_value axi_adf4030_0 {CHANNEL_COUNT} [expr {$MCS_ENABLE ? 5 : 4}]
+  set_instance_parameter_value axi_adf4030_0 {SYSREF_REGEN} $MCS_ENABLE
+
+  add_connection sys_clk.clk axi_adf4030_0.s_axi_clock
+  add_connection sys_clk.clk_reset axi_adf4030_0.s_axi_reset
+  add_connection rx_device_clk.out_clk axi_adf4030_0.if_device_clk
+
+  foreach {intf port} {adf4030_bsync if_bsync_in \
+                       adf4030_trigger if_trigger \
+                       adf4030_sysref if_sysref \
+                       adf4030_trig_channel if_trig_channel \
+                       adf4030_trig_request if_trig_request_out} {
+    add_interface $intf conduit end
+    set_interface_property $intf EXPORT_OF axi_adf4030_0.$port
+  }
+}
+
+if {$MCS_ENABLE} {
+  foreach {intf port} {rx_tpl_sync_in apollo_rx_tpl.if_adc_sync_in \
+                       rx_tpl_manual_req_out apollo_rx_tpl.if_adc_sync_manual_req_out \
+                       rx_tpl_manual_req_in apollo_rx_tpl.if_adc_sync_manual_req_in \
+                       tx_tpl_sync_in apollo_tx_tpl.if_dac_sync_in \
+                       tx_tpl_manual_req_out apollo_tx_tpl.if_dac_sync_manual_req_out \
+                       tx_tpl_manual_req_in apollo_tx_tpl.if_dac_sync_manual_req_in} {
+    add_interface $intf conduit end
+    set_interface_property $intf EXPORT_OF $port
+  }
+}
 
 # pack(s) & unpack(s)
 
@@ -630,6 +674,9 @@ ad_cpu_interconnect 0x000E0000 apollo_rx_b_dma.s_axi
 ad_cpu_interconnect 0x000E4000 apollo_tx_b_dma.s_axi
 }
 ad_cpu_interconnect 0x000E8000 apollo_gpio.s1
+if {$AION_ENABLE} {
+  ad_cpu_interconnect 0x000F0000 axi_adf4030_0.s_axi
+}
 
 #
 ## interrupts

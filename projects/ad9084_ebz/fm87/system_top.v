@@ -54,6 +54,8 @@ module system_top #(
   parameter TX_NUM_LINKS = 1,
   parameter RX_KS_PER_CHANNEL = 32,
   parameter TX_KS_PER_CHANNEL = 32,
+  parameter AION_ENABLE = 0,
+  parameter MCS_ENABLE = 0,
 
   parameter RX_NO_LANES = RX_JESD_L * RX_NUM_LINKS,
   parameter TX_NO_LANES = TX_JESD_L * TX_NUM_LINKS
@@ -220,6 +222,15 @@ module system_top #(
 
   wire refclk_fgt_2;
 
+  wire          jesd_sysref;
+  wire          adf4030_sysref;
+  wire  [ 4:0]  adf4030_trig_channel;
+  wire          rx_tpl_manual_req;
+  wire          tx_tpl_manual_req;
+  wire          tpl_manual_req;
+
+  assign tpl_manual_req = rx_tpl_manual_req | tx_tpl_manual_req;
+
   assign spi2_cs[5:0] = spi_csn[5:0];
   assign spi2_sclk    = spi_clk;
 
@@ -250,10 +261,22 @@ module system_top #(
   assign gpio_i[47:32] = gpio[30:15];
   assign gpio_i[   53] = trig_in;
 
-  assign trig_a[0]  = gpio_o[58];
-  assign trig_a[1]  = gpio_o[59];
-  assign trig_b[0]  = gpio_o[60];
-  assign trig_b[1]  = gpio_o[61];
+  generate
+    if (AION_ENABLE) begin
+      // AION owns SYSREF and the Apollo TRIG pins; with MCS_ENABLE, SYSREF is
+      // regenerated from the BSYNC counter inside the IP
+      assign jesd_sysref = adf4030_sysref;
+      assign trig_a = adf4030_trig_channel[1:0];
+      assign trig_b = adf4030_trig_channel[3:2];
+    end else begin
+      assign jesd_sysref = sysref_in;
+      assign trig_a[0] = gpio_o[58];
+      assign trig_a[1] = gpio_o[59];
+      assign trig_b[0] = gpio_o[60];
+      assign trig_b[1] = gpio_o[61];
+    end
+  endgenerate
+
   assign resetb     = gpio_o[62];
 
   assign tx_fifo_bypass = gpio_o[63];
@@ -406,17 +429,32 @@ module system_top #(
     .tx_serial_data_n_tx_serial_data_n (tx_data_n),
     .tx_ref_clk_clk (refclk_fgt_2),
     .tx_sync_export (syncinb_a0),
-    .tx_sysref_export (sysref_in),
+    .tx_sysref_export (jesd_sysref),
     .tx_device_clk_clk (device_clk),
     .tx_fifo_bypass_bypass (tx_fifo_bypass),
     .rx_serial_data_rx_serial_data     (rx_data_p),
     .rx_serial_data_n_rx_serial_data_n (rx_data_n),
     .rx_ref_clk_clk (refclk_fgt_2),
     .rx_sync_export (syncoutb_a0),
-    .rx_sysref_export (sysref_in),
+    .rx_sysref_export (jesd_sysref),
     .rx_device_clk_clk (device_clk),
     .ref_clk_in_in_refclk_fgt_2 (fpga_refclk_in),
     .ref_clk_fgt_2_clk (refclk_fgt_2),
+`ifdef AION_ENABLE
+    .adf4030_bsync_export (sysref_in),
+    .adf4030_trigger_export (trig_in),
+    .adf4030_sysref_export (adf4030_sysref),
+    .adf4030_trig_channel_export (adf4030_trig_channel[MCS_ENABLE+3:0]),
+    .adf4030_trig_request_export (),
+`endif
+`ifdef MCS_ENABLE
+    .rx_tpl_sync_in_sync_in (adf4030_trig_channel[4]),
+    .rx_tpl_manual_req_out_sync_manual_req_out (rx_tpl_manual_req),
+    .rx_tpl_manual_req_in_sync_manual_req_in (tpl_manual_req),
+    .tx_tpl_sync_in_sync_in (adf4030_trig_channel[4]),
+    .tx_tpl_manual_req_out_sync_manual_req_out (tx_tpl_manual_req),
+    .tx_tpl_manual_req_in_sync_manual_req_in (tpl_manual_req),
+`endif
     .apollo_gpio_export ({syncinb_a1_n_gpio,  // 19
                           syncinb_a1_p_gpio,  // 18
                           syncoutb_a1_n_gpio, // 17
