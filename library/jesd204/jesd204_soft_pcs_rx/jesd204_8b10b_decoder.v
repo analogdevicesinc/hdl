@@ -72,8 +72,10 @@ module jesd204_8b10b_decoder (
   reg notintable3b;
   reg [1:0] disparity3b;
   reg ignore3b;
-  reg [1:0] total_disparity;
   reg notintable_disparity;
+  reg disparity_mid;
+  reg disperr5b;
+  reg disperr3b;
 
   // Only detect K28.X
   wire charisk = in_char[5:0] == 6'b000011 || in_char[5:0] == 6'b111100;
@@ -398,18 +400,29 @@ module jesd204_8b10b_decoder (
     end
   end
 
+  /*
+   * Check each sub-block against the running disparity at its start. A 6-bit
+   * block that sets the disparity is only allowed at the opposite running
+   * disparity, 111000 only at RD- and 000111 only at RD+. The same holds for
+   * the 4-bit block, with 1100 only at RD- and 0011 only at RD+.
+   */
   always @(*) begin
-    total_disparity = (ignore3b ? 2'b00 : disparity3b) ^ (ignore5b ? 2'b00 : disparity5b);
+    if (disparity5b[0] == 1'b1) begin
+      disperr5b = in_disparity ^ disparity5b[1] ^ ignore5b;
+      disparity_mid = ~disparity5b[1];
+    end else begin
+      disperr5b = 1'b0;
+      disparity_mid = in_disparity;
+    end
 
-    if (total_disparity[0] == 1'b0 || out_notintable == 1'b1) begin
+    disperr3b = disparity3b[0] & (disparity_mid ^ disparity3b[1]);
+
+    if (out_notintable == 1'b1) begin
       out_disparity = in_disparity;
       out_disperr = 1'b0;
-    end else if (total_disparity[1] == 1'b1) begin
-      out_disparity = 1'b0;
-      out_disperr = ~in_disparity;
     end else begin
-      out_disparity = 1'b1;
-      out_disperr = in_disparity;
+      out_disparity = disparity3b[0] ? ~disparity3b[1] ^ ignore3b : disparity_mid;
+      out_disperr = disperr5b | disperr3b;
     end
   end
 
