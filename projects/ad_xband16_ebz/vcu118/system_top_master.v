@@ -35,7 +35,9 @@
 
 `timescale 1ns/100ps
 
-module system_top_master (
+module system_top #(
+  parameter HSCI_BYPASS = 0
+) (
 
   input         sys_rst,
   input         sys_clk_p,
@@ -326,6 +328,8 @@ module system_top_master (
     .dio_p (gpio_bd));
 
   assign gpio_i[127:109] = gpio_o[127:109];
+  assign gpio_i[ 99:64] = gpio_o[ 99:64];
+  assign gpio_i[ 63:48] = gpio_o[ 63:48];
   assign gpio_i[ 31:17] = gpio_o[ 31:17];
 
   always @(posedge dma_start or posedge trigger_captured) begin
@@ -346,45 +350,47 @@ module system_top_master (
   assign sync_start = sync_start_edge & sysref;
   assign sync_start_debug = sync_start;
 
-  hsci_phy_top hsci_phy_top(
-    .pll_inclk        (selectio_clk_in),
-    .hsci_pll_reset   (hsci_pll_reset),
+  if (HSCI_BYPASS == 0) begin
+    hsci_phy_top hsci_phy_top(
+      .pll_inclk        (selectio_clk_in),
+      .hsci_pll_reset   (hsci_pll_reset),
 
-    .hsci_pclk        (hsci_pclk),
-    .hsci_mosi_d_p    (hsci_din_p),
-    .hsci_mosi_d_n    (hsci_din_n),
+      .hsci_pclk        (hsci_pclk),
+      .hsci_mosi_d_p    (hsci_din_p),
+      .hsci_mosi_d_n    (hsci_din_n),
 
-    .hsci_miso_d_p    (hsci_do_p),
-    .hsci_miso_d_n    (hsci_do_n),
+      .hsci_miso_d_p    (hsci_do_p),
+      .hsci_miso_d_n    (hsci_do_n),
 
-    .hsci_pll_locked  (hsci_pll_locked),
+      .hsci_pll_locked  (hsci_pll_locked),
 
-    .hsci_mosi_clk_p  (hsci_ckin_p),
-    .hsci_mosi_clk_n  (hsci_ckin_n),
+      .hsci_mosi_clk_p  (hsci_ckin_p),
+      .hsci_mosi_clk_n  (hsci_ckin_n),
 
-    .hsci_miso_clk_p  (hsci_cko_p),
-    .hsci_miso_clk_n  (hsci_cko_n),
+      .hsci_miso_clk_p  (hsci_cko_p),
+      .hsci_miso_clk_n  (hsci_cko_n),
 
-    .hsci_menc_clk_0 (hsci_menc_clk[0]),
-    .hsci_menc_clk_1 (hsci_menc_clk[1]),
-    .hsci_menc_clk_2 (hsci_menc_clk[2]),
-    .hsci_menc_clk_3 (hsci_menc_clk[3]),
+      .hsci_menc_clk_0 (hsci_menc_clk[0]),
+      .hsci_menc_clk_1 (hsci_menc_clk[1]),
+      .hsci_menc_clk_2 (hsci_menc_clk[2]),
+      .hsci_menc_clk_3 (hsci_menc_clk[3]),
 
-    .hsci_mosi_data_0 (hsci_data_out[0]),
-    .hsci_mosi_data_1 (hsci_data_out[1]),
-    .hsci_mosi_data_2 (hsci_data_out[2]),
-    .hsci_mosi_data_3 (hsci_data_out[3]),
+      .hsci_mosi_data_0 (hsci_data_out[0]),
+      .hsci_mosi_data_1 (hsci_data_out[1]),
+      .hsci_mosi_data_2 (hsci_data_out[2]),
+      .hsci_mosi_data_3 (hsci_data_out[3]),
 
-    .hsci_miso_data_0 (hsci_data_in[0]),
-    .hsci_miso_data_1 (hsci_data_in[1]),
-    .hsci_miso_data_2 (hsci_data_in[2]),
-    .hsci_miso_data_3 (hsci_data_in[3]),
+      .hsci_miso_data_0 (hsci_data_in[0]),
+      .hsci_miso_data_1 (hsci_data_in[1]),
+      .hsci_miso_data_2 (hsci_data_in[2]),
+      .hsci_miso_data_3 (hsci_data_in[3]),
 
-    .vtc_rdy_bsc_tx   (hsci_vtc_rdy_bsc_tx),
-    .dly_rdy_bsc_tx   (hsci_dly_rdy_bsc_tx),
-    .vtc_rdy_bsc_rx   (hsci_vtc_rdy_bsc_rx),
-    .dly_rdy_bsc_rx   (hsci_dly_rdy_bsc_rx),
-    .rst_seq_done     (hsci_rst_seq_done));
+      .vtc_rdy_bsc_tx   (hsci_vtc_rdy_bsc_tx),
+      .dly_rdy_bsc_tx   (hsci_dly_rdy_bsc_tx),
+      .vtc_rdy_bsc_rx   (hsci_vtc_rdy_bsc_rx),
+      .dly_rdy_bsc_rx   (hsci_dly_rdy_bsc_rx),
+      .rst_seq_done     (hsci_rst_seq_done));
+  end
 
   system_wrapper i_system_wrapper (
     .sys_rst (sys_rst),

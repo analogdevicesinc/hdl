@@ -175,8 +175,8 @@ set_property  -dict {PACKAGE_PIN AP38 IOSTANDARD LVDS     DIFF_TERM_ADV TERM_100
 set_property  -dict {PACKAGE_PIN AR38 IOSTANDARD LVDS     DIFF_TERM_ADV TERM_100              } [get_ports hsci_cko_n[3]    ]; ## LA05_N          D12  IO_L1N_T0L_N1_DBC_43
 set_property  -dict {PACKAGE_PIN N32  IOSTANDARD LVDS     DIFF_TERM_ADV TERM_100              } [get_ports hsci_do_p[0]     ]; ## LA20_P          G21  IO_L23P_T3U_N8_45
 set_property  -dict {PACKAGE_PIN M32  IOSTANDARD LVDS     DIFF_TERM_ADV TERM_100              } [get_ports hsci_do_n[0]     ]; ## LA20_N          G22  IO_L23N_T3U_N9_45
-set_property  -dict {PACKAGE_PIN V34  IOSTANDARD LVDS     DIFF_TERM_ADV TERM_100              } [get_ports hsci_do_n[1]     ]; ## LA27_N          C27  IO_L5P_T0U_N8_AD14P_45
-set_property  -dict {PACKAGE_PIN V33  IOSTANDARD LVDS     DIFF_TERM_ADV TERM_100              } [get_ports hsci_do_p[1]     ]; ## LA27_P          C26  IO_L5N_T0U_N9_AD14N_45
+set_property  -dict {PACKAGE_PIN V33  IOSTANDARD LVDS     DIFF_TERM_ADV TERM_100              } [get_ports hsci_do_p[1]     ]; ## LA27_P          C26  IO_L5P_T0U_N8_AD14P_45
+set_property  -dict {PACKAGE_PIN V34  IOSTANDARD LVDS     DIFF_TERM_ADV TERM_100              } [get_ports hsci_do_n[1]     ]; ## LA27_N          C27  IO_L5N_T0U_N9_AD14N_45
 set_property  -dict {PACKAGE_PIN AJ35 IOSTANDARD LVDS     DIFF_TERM_ADV TERM_100              } [get_ports hsci_do_p[2]     ]; ## LA13_P          D17  IO_L20P_T3L_N2_AD1P_43
 set_property  -dict {PACKAGE_PIN AJ36 IOSTANDARD LVDS     DIFF_TERM_ADV TERM_100              } [get_ports hsci_do_n[2]     ]; ## LA13_N          D18  IO_L20N_T3L_N3_AD1N_43
 set_property  -dict {PACKAGE_PIN AT35 IOSTANDARD LVDS     DIFF_TERM_ADV TERM_100              } [get_ports hsci_do_p[3]     ]; ## LA06_P          C10  IO_L2P_T0L_N2_43
@@ -241,7 +241,6 @@ set_property  -dict {PACKAGE_PIN K12  IOSTANDARD LVCMOS18                       
 set_property  -dict {PACKAGE_PIN J12  IOSTANDARD LVCMOS18                                     } [get_ports lpf_b[3]         ]; ## HA22_N          J22  IO_L24N_T3U_N11_70
 set_property  -dict {PACKAGE_PIN N15  IOSTANDARD LVCMOS18                                     } [get_ports admv8913_cs_n    ]; ## HA18_N          J19  IO_L15N_T2L_N5_AD11N_70
 
-set_property  -dict {PACKAGE_PIN AK29 IOSTANDARD LVCMOS18                                     } [get_ports hpf_b[0]         ]; ## LA08_P          G12  IO_L18P_T2U_N10_AD2P_43
 ## Syncin
 # set_property  -dict {PACKAGE_PIN AN34 IOSTANDARD LVCMOS18                                     } [get_ports syncin_c2m_p     ]; ## SYNC_C2M_P      L16  IO_L8P_T1L_N2_AD5P_43
 # set_property  -dict {PACKAGE_PIN AN35 IOSTANDARD LVCMOS18                                     } [get_ports syncin_c2m_n     ]; ## SYNC_C2M_N      L17  IO_L8N_T1L_N3_AD5N_43
