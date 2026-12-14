@@ -187,7 +187,7 @@ module axi_pwm_gen_1 #(
                   align_pulse == 1'b1 ||
                   pulse_enable == 1'b0 ||
                   pulse_width_d == 32'd0 ||
-                  end_of_pulse ? !end_of_period : 1'b0;
+                  end_of_pulse & !end_of_period;
   end
 
   // generate pulse with a specified width
