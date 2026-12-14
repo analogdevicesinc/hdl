@@ -54,10 +54,12 @@ module soft_pcs_8b10b_table_tb;
   `include "tb_base.v"
 
   // Build a table of all valid 8b10b words using the encoder and then check
-  // for every possible 10-bit value that the decoder correctly reports the
-  // not-in-table flag
+  // for every possible 10-bit value and both running disparities that the
+  // decoder correctly reports the not-in-table and the disparity error flags
 
   reg [1023:0] valid_table = 'h00;
+  reg [1023:0] valid_table_rd_n = 'h00;
+  reg [1023:0] valid_table_rd_p = 'h00;
 
   reg [8:0] counter = 10'h00;
 
@@ -68,6 +70,7 @@ module soft_pcs_8b10b_table_tb;
 
   wire [7:0] decoder_char;
   wire decoder_notintable;
+  wire decoder_disperr;
   wire decoder_charisk;
   reg [9:0] decoder_raw = 10'h00;
 
@@ -114,6 +117,11 @@ module soft_pcs_8b10b_table_tb;
   always @(posedge clk) begin
     if (build_table == 1'b1) begin
       valid_table[encoder_raw] <= 1'b1;
+      if (encoder_disparity == 1'b0) begin
+        valid_table_rd_n[encoder_raw] <= 1'b1;
+      end else begin
+        valid_table_rd_p[encoder_raw] <= 1'b1;
+      end
     end
   end
 
@@ -137,15 +145,24 @@ module soft_pcs_8b10b_table_tb;
 
     .in_disparity(decoder_disparity),
     .out_disparity(decoder_disparity_s),
-    .out_disperr());
+    .out_disperr(decoder_disperr));
 
   wire decoder_should_be_in_table = valid_table[decoder_raw];
+  wire decoder_should_be_in_column = decoder_disparity ?
+    valid_table_rd_p[decoder_raw] : valid_table_rd_n[decoder_raw];
 
   always @(posedge clk) begin
     if (build_table == 1'b0) begin
       if (decoder_notintable == decoder_should_be_in_table) begin
         $display("%b.%b, %d", decoder_raw[9:6], decoder_raw[5:0],
           decoder_should_be_in_table);
+        failed <= 1'b1;
+      end
+      // A valid word from the other running disparity column is a disparity error
+      if (decoder_should_be_in_table == 1'b1 &&
+          decoder_disperr == decoder_should_be_in_column) begin
+        $display("%b.%b, disparity %d, disperr %d", decoder_raw[9:6],
+          decoder_raw[5:0], decoder_disparity, decoder_disperr);
         failed <= 1'b1;
       end
      end
