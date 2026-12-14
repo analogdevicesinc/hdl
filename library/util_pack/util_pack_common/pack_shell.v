@@ -689,7 +689,9 @@ module pack_shell #(
         localparam MASK_WIDTH = NUM_OF_SAMPLES + PREV_VALID_WIDTH;
 
         always @(posedge clk) begin
-          if (ce_ctrl == 1'b1) begin
+          if (reset_ctrl == 1'b1) begin
+            prev_valid <= 'h00;
+          end else if (ce_ctrl == 1'b1) begin
             {prev_valid,valid} <= ({{PREV_VALID_WIDTH{1'b0}}, {NUM_OF_SAMPLES{1'b1}} >> ~enable_count} << rotate) | {{PREV_VALID_WIDTH{1'b0}}, prev_valid};
           end
         end
