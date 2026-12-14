@@ -33,6 +33,7 @@ The overwritable parameters from the environment are:
 - [RX/TX]_NUM_LINKS : Number of links
 - [RX/TX]_KS_PER_CHANNEL: Number of samples stored in internal buffers in kilosamples per converter (M)
 - DO_HAS_BYPASS : If set, the data offload IPs are built with the bypass path enabled
+- HSCI_BYPASS : If set, the axi_hsci interfaces to the Apollo are not instantiated anymore
 
 ### Example configurations
 
@@ -41,11 +42,11 @@ The overwritable parameters from the environment are:
 This specific command is equivalent to running `make` only:
 
 ```
-make HW_REV=OLD_REV
-MCS_MODE=MASTER
+make HW_REV=OLD_REV \
+MCS_MODE=MASTER \
 JESD_MODE=64B66B \
-RX_LANE_RATE=26.4 \
-TX_LANE_RATE=26.4 \
+RX_LANE_RATE=13.2 \
+TX_LANE_RATE=13.2 \
 RX_JESD_M=8 \
 RX_JESD_L=4 \
 RX_JESD_S=1 \
@@ -56,7 +57,8 @@ TX_JESD_L=4 \
 TX_JESD_S=1 \
 TX_JESD_NP=16 \
 TX_NUM_LINKS=4 \
-RX_KS_PER_CHANNEL=8 \
-TX_KS_PER_CHANNEL=8 \
-DO_HAS_BYPASS=0
+RX_KS_PER_CHANNEL=16 \
+TX_KS_PER_CHANNEL=16 \
+DO_HAS_BYPASS=0 \
+HSCI_BYPASS=0
 ```

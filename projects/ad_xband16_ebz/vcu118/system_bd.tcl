@@ -220,7 +220,9 @@ ad_cpu_interrupt ps-9 mb-16 axi_spi_3/ip2intc_irpt
 
 ad_cpu_interconnect 0x44B80000 axi_spi_3
 
-set_property range 256K [get_bd_addr_segs {sys_mb/Data/SEG_data_axi_hsci_0}]
-set_property range 256K [get_bd_addr_segs {sys_mb/Data/SEG_data_axi_hsci_1}]
-set_property range 256K [get_bd_addr_segs {sys_mb/Data/SEG_data_axi_hsci_2}]
-set_property range 256K [get_bd_addr_segs {sys_mb/Data/SEG_data_axi_hsci_3}]
+if {$ad_project_params(HSCI_BYPASS) == "0"} {
+  set_property range 256K [get_bd_addr_segs {sys_mb/Data/SEG_data_axi_hsci_0}]
+  set_property range 256K [get_bd_addr_segs {sys_mb/Data/SEG_data_axi_hsci_1}]
+  set_property range 256K [get_bd_addr_segs {sys_mb/Data/SEG_data_axi_hsci_2}]
+  set_property range 256K [get_bd_addr_segs {sys_mb/Data/SEG_data_axi_hsci_3}]
+}

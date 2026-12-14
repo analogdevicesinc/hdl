@@ -86,6 +86,7 @@ adi_project ad_xband16_ebz_vcu118 0 [list \
   RX_KS_PER_CHANNEL [get_env_param RX_KS_PER_CHANNEL      16 ] \
   TX_KS_PER_CHANNEL [get_env_param TX_KS_PER_CHANNEL      16 ] \
   DO_HAS_BYPASS     [get_env_param DO_HAS_BYPASS           0 ] \
+  HSCI_BYPASS       [get_env_param HSCI_BYPASS             0 ] \
 ]
 
 adi_project_files ad_xband16_ebz_vcu118 [list \

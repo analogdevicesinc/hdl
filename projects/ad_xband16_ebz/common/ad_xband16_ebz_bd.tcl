@@ -42,18 +42,10 @@ set TX_LANE_RATE $ad_project_params(TX_LANE_RATE)
 
 set HSCI_BYPASS [ expr { [info exists ad_project_params(HSCI_BYPASS)] \
                           ? $ad_project_params(HSCI_BYPASS) : 0 } ]
-set TDD_SUPPORT [ expr { [info exists ad_project_params(TDD_SUPPORT)] \
-                          ? $ad_project_params(TDD_SUPPORT) : 0 } ]
-set SHARED_DEVCLK [ expr { [info exists ad_project_params(SHARED_DEVCLK)] \
-                            ? $ad_project_params(SHARED_DEVCLK) : 0 } ]
 set DO_HAS_BYPASS [ expr { [info exists ad_project_params(DO_HAS_BYPASS)] \
                           ? $ad_project_params(DO_HAS_BYPASS) : 1 } ]
 set MCS_MODE [ expr { [info exists ad_project_params(MCS_MODE)] \
                           ? $ad_project_params(MCS_MODE) : "MASTER" } ]
-
-if {$TDD_SUPPORT && !$SHARED_DEVCLK} {
-  error "ERROR: Cannot enable TDD support without shared deviceclocks!"
-}
 
 set adc_do_mem_type [ expr { [info exists ad_project_params(ADC_DO_MEM_TYPE)] \
                           ? $ad_project_params(ADC_DO_MEM_TYPE) : 0 } ]
@@ -144,7 +136,7 @@ create_bd_port -dir IO adf4030_bsync_n
 create_bd_port -dir I adf4030_clk
 create_bd_port -dir I adf4030_trigger
 create_bd_port -dir O adf4030_sysref
-create_bd_port -dir O -from 5 -to 0 adf4030_trig_channel
+create_bd_port -dir O -from 4 -to 0 adf4030_trig_channel
 create_bd_port -dir O adf4030_trig_request_out
 
 ad_ip_instance axi_adf4030 axi_adf4030_0
@@ -194,7 +186,7 @@ if {!$HSCI_BYPASS} {
   }
 
   ad_ip_instance  ilvector_logic hsci_pll_reset_logic_0
-  ad_ip_parameter hsci_pll_reset_logic_0 config.c_operation {and}
+  ad_ip_parameter hsci_pll_reset_logic_0 config.c_operation {or}
   ad_ip_parameter hsci_pll_reset_logic_0 config.c_size {1}
 
   ad_connect axi_hsci_0/hsci_pll_reset hsci_pll_reset_logic_0/Op1
@@ -202,7 +194,7 @@ if {!$HSCI_BYPASS} {
   ad_connect hsci_pll_reset_logic_0/Res hsci_pll_reset_0
 
   ad_ip_instance  ilvector_logic hsci_pll_reset_logic_1
-  ad_ip_parameter hsci_pll_reset_logic_1 config.c_operation {and}
+  ad_ip_parameter hsci_pll_reset_logic_1 config.c_operation {or}
   ad_ip_parameter hsci_pll_reset_logic_1 config.c_size {1}
 
   ad_connect axi_hsci_2/hsci_pll_reset hsci_pll_reset_logic_1/Op1
@@ -280,8 +272,7 @@ ad_data_offload_create $adc_data_offload_name \
                        $adc_data_offload_size \
                        $adc_data_width \
                        $adc_data_width \
-                       $do_axi_data_width \
-                       $SHARED_DEVCLK
+                       $do_axi_data_width
 
 ad_ip_parameter $adc_data_offload_name/i_data_offload CONFIG.HAS_BYPASS $DO_HAS_BYPASS
 
@@ -348,8 +339,7 @@ ad_data_offload_create $dac_data_offload_name \
                        $dac_data_offload_size \
                        $dac_data_width \
                        $dac_data_width \
-                       $do_axi_data_width \
-                       $SHARED_DEVCLK
+                       $do_axi_data_width
 
 ad_ip_parameter $dac_data_offload_name/i_data_offload CONFIG.HAS_BYPASS $DO_HAS_BYPASS
 
@@ -589,29 +579,5 @@ ad_connect tx_apollo_tpl_core/dac_tpl_core/dac_rst upack_reset_sources/in1
 ad_connect upack_reset_sources/dout upack_rst_logic/op1
 ad_connect upack_rst_logic/res util_apollo_upack/reset
 
-if {$TDD_SUPPORT} {
-  ad_ip_instance util_tdd_sync tdd_sync_0
-  ad_connect tx_device_clk tdd_sync_0/clk
-  ad_connect tx_device_clk_rstgen/peripheral_aresetn tdd_sync_0/rstn
-  ad_connect tdd_sync_0/sync_in GND
-  ad_connect tdd_sync_0/sync_mode GND
-  ad_ip_parameter tdd_sync_0 CONFIG.TDD_SYNC_PERIOD 250000000; # More or less 1 PPS ;)
-
-  ad_ip_instance axi_tdd axi_tdd_0 [list ASYNC_TDD_SYNC 0]
-  ad_connect tx_device_clk axi_tdd_0/clk
-  ad_connect tx_device_clk_rstgen/peripheral_reset axi_tdd_0/rst
-  ad_connect $sys_cpu_clk axi_tdd_0/s_axi_aclk
-  ad_connect $sys_cpu_resetn axi_tdd_0/s_axi_aresetn
-  ad_cpu_interconnect 0x7c460000 axi_tdd_0
-
-  ad_connect tdd_sync_0/sync_out axi_tdd_0/tdd_sync
-
-  delete_bd_objs [get_bd_nets apollo_adc_fifo_dma_wr]
-
-  ad_connect axi_tdd_0/tdd_tx_valid $dac_data_offload_name/sync_ext
-  ad_connect axi_tdd_0/tdd_rx_valid $adc_data_offload_name/sync_ext
-
-} else {
-  ad_connect GND $dac_data_offload_name/sync_ext
-  ad_connect GND $adc_data_offload_name/sync_ext
-}
+ad_connect GND $dac_data_offload_name/sync_ext
+ad_connect GND $adc_data_offload_name/sync_ext
