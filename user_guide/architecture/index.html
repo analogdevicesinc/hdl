@@ -8,8 +8,8 @@
 
     <title>HDL Architecture &#8212; HDL  documentation</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../_static/app.min.css?v=ee5f9556" />
-    <script async="async" src="../../_static/app.umd.js?v=caf7608a"></script>
+    <link rel="stylesheet" type="text/css" href="../../_static/app.min.css?v=081d7bdb" />
+    <script async="async" src="../../_static/app.umd.js?v=6d6e615b"></script>
     <link rel="icon" href="../../_static/icon.svg"/>
     <link rel="index" title="Index" href="../../genindex/" />
     <link rel="search" title="Search" href="../../search/" />
@@ -523,7 +523,7 @@ evaluation board (#2).</p>
 <section id="example">
 <h3>Example<a class="headerlink" href="#example" title="Link to this heading"></a></h3>
 <p>Take <a class="icon adi reference external" href="https://www.analog.com/AD-FMCOMMS2-EBZ" target="_blank">FMCOMMS2</a> with
-<a class="icon link reference external" href="https://digilent.com/shop/zedboard-zynq-7000-arm-fpga-soc-development-board" target="_blank">ZedBoard</a>;
+<a class="icon digilent reference external" href="https://digilent.com/shop/zedboard-zynq-7000-arm-fpga-soc-development-board" target="_blank">ZedBoard</a>;
 the <code class="docutils literal notranslate"><span class="pre">system_bd.tcl</span></code> file will have the following designs sourced to be used:</p>
 <div class="highlight-tcl notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span><span class="nv">$ad_hdl_dir</span><span class="o">/</span>projects<span class="o">/</span>common<span class="o">/</span>zed<span class="o">/</span>zed_system_bd.tcl
 <span class="nb">source</span><span class="w"> </span>..<span class="o">/</span>common<span class="o">/</span>fmcomms2_bd.tcl
@@ -533,7 +533,7 @@ the <code class="docutils literal notranslate"><span class="pre">system_bd.tcl</
 </section>
 <section id="typical-project-diagram">
 <h2>Typical project diagram<a class="headerlink" href="#typical-project-diagram" title="Link to this heading"></a></h2>
-<img alt="../../_images/base_platform.svg" src="../../_images/base_platform.svg" />
+<img alt="../../_images/base_platform1.svg" src="../../_images/base_platform1.svg" />
 </section>
 <section id="base-design">
 <h2>Base Design<a class="headerlink" href="#base-design" title="Link to this heading"></a></h2>
@@ -565,18 +565,18 @@ vendor.</p>
 <th class="head"><p><strong>FPGA</strong></p></th>
 <th class="head"><p><strong>SoC</strong></p></th>
 <th class="head"><p><strong>FPGA</strong></p></th>
-<th class="head"><p><a class="icon link reference external" href="https://www.xilinx.com/an/adaptive-compute-acceleration-platforms.html" target="_blank">ACAP</a></p></th>
+<th class="head"><p><a class="icon xilinx reference external" href="https://www.xilinx.com/an/adaptive-compute-acceleration-platforms.html" target="_blank">ACAP</a></p></th>
 <th class="head"><p><strong>FPGA</strong></p></th>
 <th class="head"><p><strong>SoC</strong></p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/docs/programmable/683458/current/hard-processor-system-hps.html" target="_blank">HPS</a></p></td>
-<td><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/sku/148615/nios-ii-processor/specifications.html" target="_blank">NIOS II</a></p></td>
-<td><p><a class="icon link reference external" href="https://www.xilinx.com/products/intellectual-property/processing_system7.html" target="_blank">PS7</a>
-<a class="icon link reference external" href="https://www.xilinx.com/products/intellectual-property/zynq-ultra-ps-e.html" target="_blank">PS8</a></p></td>
-<td><p><a class="icon link reference external" href="https://www.xilinx.com/products/design-tools/microblaze.html" target="_blank">MicroBlaze</a></p></td>
-<td><p><a class="icon link reference external" href="https://www.xilinx.com/products/silicon-devices/acap/versal.html" target="_blank">Versal</a></p></td>
+<tr class="row-odd"><td><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/docs/programmable/683458/current/hard-processor-system-hps.html" target="_blank">HPS</a></p></td>
+<td><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/products/sku/148615/nios-ii-processor/specifications.html" target="_blank">NIOS II</a></p></td>
+<td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/products/intellectual-property/processing_system7.html" target="_blank">PS7</a>
+<a class="icon xilinx reference external" href="https://www.xilinx.com/products/intellectual-property/zynq-ultra-ps-e.html" target="_blank">PS8</a></p></td>
+<td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/products/design-tools/microblaze.html" target="_blank">MicroBlaze</a></p></td>
+<td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/products/silicon-devices/acap/versal.html" target="_blank">Versal</a></p></td>
 <td><p><a class="icon link reference external" href="https://www.latticesemi.com/products/designsoftwareandip/intellectualproperty/ipcore/ipcores04/risc-v-rx-cpu" target="_blank">riscv-rx</a></p></td>
 <td><p><a class="icon link reference external" href="https://ww1.microchip.com/downloads/aemDocuments/documents/FPGA/ProductDocuments/ReferenceManuals/PolarFire_SoC_FPGA_MSS_Technical_Reference_Manual_VC.pdf" target="_blank">MSS</a></p></td>
 </tr>
@@ -589,13 +589,13 @@ ARM® Cortex® - A9 MPCore™ processor, they also have other integrated
 peripherals and memory interfaces. For more information please visit
 the manufacturer’s website, listed in the table above.</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">PS7</span></code> — <a class="icon link reference external" href="https://docs.xilinx.com/v/u/en-US/pg082-processing-system7" target="_blank">Zynq-7000 SoC Processing
+<li><p><code class="docutils literal notranslate"><span class="pre">PS7</span></code> — <a class="icon xilinx reference external" href="https://docs.xilinx.com/v/u/en-US/pg082-processing-system7" target="_blank">Zynq-7000 SoC Processing
 System</a>
 (<code class="docutils literal notranslate"><span class="pre">processing_system7</span></code>)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">PS8</span></code> — <a class="icon link reference external" href="https://docs.xilinx.com/viewer/book-attachment/xFC3qkokxbD~75kj6nPLuw/2o4flzqn5OqWHaMHwpG3Qg" target="_blank">Zynq UltraScale+ MPSoC Processing
+<li><p><code class="docutils literal notranslate"><span class="pre">PS8</span></code> — <a class="icon xilinx reference external" href="https://docs.xilinx.com/viewer/book-attachment/xFC3qkokxbD~75kj6nPLuw/2o4flzqn5OqWHaMHwpG3Qg" target="_blank">Zynq UltraScale+ MPSoC Processing
 System</a>
 (<code class="docutils literal notranslate"><span class="pre">zynq_ultra_ps_e</span></code>)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">Versal</span></code> — <a class="icon link reference external" href="https://docs.xilinx.com/r/en-US/pg352-cips/Overview" target="_blank">Versal ACAP
+<li><p><code class="docutils literal notranslate"><span class="pre">Versal</span></code> — <a class="icon xilinx reference external" href="https://docs.xilinx.com/r/en-US/pg352-cips/Overview" target="_blank">Versal ACAP
 CIPS</a>
 (<code class="docutils literal notranslate"><span class="pre">versal_cips</span></code>)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">MSS</span></code> — PolarFire SoC Microprocessor Subsystem, with the RISC-V cores
@@ -616,9 +616,9 @@ data throughput).</p>
 memory solutions of the vendors:</p>
 <ul class="simple">
 <li><p>Intel’s memory interfaces:
-<a class="icon link reference external" href="https://www.intel.com/content/www/us/en/programmable/support/support-resources/external-memory.html" target="_blank">https://www.intel.com/content/www/us/en/programmable/support/support-resources/external-memory.html</a></p></li>
+<a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/programmable/support/support-resources/external-memory.html" target="_blank">https://www.intel.com/content/www/us/en/programmable/support/support-resources/external-memory.html</a></p></li>
 <li><p>AMD’s memory interfaces:
-<a class="icon link reference external" href="https://www.xilinx.com/products/intellectual-property/mig.html#documentation" target="_blank">https://www.xilinx.com/products/intellectual-property/mig.html#documentation</a></p></li>
+<a class="icon xilinx reference external" href="https://www.xilinx.com/products/intellectual-property/mig.html#documentation" target="_blank">https://www.xilinx.com/products/intellectual-property/mig.html#documentation</a></p></li>
 <li><p>Microchip’s memory controllers (PolarFire SoC MSS DDR and fabric):
 <a class="icon link reference external" href="https://ww1.microchip.com/downloads/aemDocuments/documents/FPGA/ProductDocuments/UserGuides/PolarFire_PolarFire_SoC_FPGA_Memory_Controller_User_Guide_VA.pdf" target="_blank">https://ww1.microchip.com/downloads/aemDocuments/documents/FPGA/ProductDocuments/UserGuides/PolarFire_PolarFire_SoC_FPGA_Memory_Controller_User_Guide_VA.pdf</a></p></li>
 </ul>
@@ -700,7 +700,7 @@ can be found on the FMC board;</p></li>
 </ul>
 <p>When some of these GPIOs are not used, the input pins should have the
 output pins driven to them, so that the tools (e.g.
-<a class="icon link reference external" href="https://www.xilinx.com/products/design-tools/vivado.html" target="_blank">Vivado</a>) will not complain about
+<a class="icon xilinx reference external" href="https://www.xilinx.com/products/design-tools/vivado.html" target="_blank">Vivado</a>) will not complain about
 inputs not being assigned to.</p>
 <p>Depending on the processor type, add these values to the GPIO number
 from the HDL project to obtain the final number used in software:</p>
@@ -1004,21 +1004,21 @@ bit + 118):</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/AC701" target="_blank">AC701</a> **</p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/AC701" target="_blank">AC701</a> **</p></td>
 <td><p>JTAG</p></td>
 <td><p>HPC (2 GTP &#64; 6.6 Gbps)</p></td>
 <td><p>—</p></td>
 <td><p>3.3V/<strong>*2.5V</strong>/1.8V</p></td>
 <td><p>Artix-7</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://digilent.com/shop/cora-z7-zynq-7000-single-core-for-arm-fpga-soc-development" target="_blank">Cora Z7S</a></p></td>
+<tr class="row-odd"><td><p><a class="icon digilent reference external" href="https://digilent.com/shop/cora-z7-zynq-7000-single-core-for-arm-fpga-soc-development" target="_blank">Cora Z7S</a></p></td>
 <td><p>SD card</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 <td><p>Zynq-7000</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/KCU105" target="_blank">KCU105</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/KCU105" target="_blank">KCU105</a></p></td>
 <td><p>JTAG</p></td>
 <td><p>HPC (8 GTH &#64; 16.3 Gbps)</p></td>
 <td><p>LPC (1 GTH &#64; 16.3 Gbps)</p></td>
@@ -1032,56 +1032,56 @@ bit + 118):</p>
 <td><p>—</p></td>
 <td><p>Zynq-7000</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VC709" target="_blank">VC709</a> **</p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VC709" target="_blank">VC709</a> **</p></td>
 <td><p>JTAG</p></td>
 <td><p>HPC (10 GTH &#64; 13.1 Gbps)</p></td>
 <td><p>—</p></td>
 <td><p><strong>*1.8V</strong></p></td>
 <td><p>Virtex-7</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VCK190" target="_blank">VCK190</a></p></td>
+<tr class="row-odd"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VCK190" target="_blank">VCK190</a></p></td>
 <td><p>SD card</p></td>
 <td><p>FMC+ (12 GTY &#64; 28.21 Gbps)</p></td>
 <td><p>FMC+ (12 GTY &#64; 28.21 Gbps)</p></td>
 <td><p><strong>*1.5V</strong>/1.2V</p></td>
 <td><p>Versal AI Core</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VCU118" target="_blank">VCU118</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VCU118" target="_blank">VCU118</a></p></td>
 <td><p>JTAG</p></td>
 <td><p>FMC+ (24 GTY &#64; 28.21 Gbps)</p></td>
 <td><p>LPC</p></td>
 <td><p><strong>*1.8V</strong>/1.5V/1.2V</p></td>
 <td><p>Virtex UltraScale+</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VMK180" target="_blank">VMK180</a></p></td>
+<tr class="row-odd"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VMK180" target="_blank">VMK180</a></p></td>
 <td><p>SD card</p></td>
 <td><p>FMC+ (12 GTY &#64; 28.21 Gbps)</p></td>
 <td><p>FMC+ (12 GTY &#64; 28.21 Gbps)</p></td>
 <td><p><strong>*1.5V</strong>/1.2V</p></td>
 <td><p>Versal Prime Series</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VPK180" target="_blank">VPK180</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VPK180" target="_blank">VPK180</a></p></td>
 <td><p>SD card</p></td>
 <td><p>FMC+ (8 GTYP &#64; 32.75 Gbps)</p></td>
 <td><p>—</p></td>
 <td><p><strong>*1.5V</strong>/1.2V</p></td>
 <td><p>Versal Premium</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/ZC702" target="_blank">ZC702</a></p></td>
+<tr class="row-odd"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/ZC702" target="_blank">ZC702</a></p></td>
 <td><p>SD card</p></td>
 <td><p>LPC</p></td>
 <td><p>LPC</p></td>
 <td><p>3.3V/<strong>*2.5V</strong>/1.8V</p></td>
 <td><p>Zynq-7000</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/ZCU102" target="_blank">ZCU102</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/ZCU102" target="_blank">ZCU102</a></p></td>
 <td><p>SD card</p></td>
 <td><p>HPC (8 GTH &#64; 16.3 Gbps)</p></td>
 <td><p>HPC (8 GTH &#64; 16.3 Gbps)</p></td>
 <td><p><strong>*1.8V</strong>/1.5V/1.2V</p></td>
 <td><p>Zynq UltraScale+ MP SoC</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://digilent.com/shop/zedboard-zynq-7000-arm-fpga-soc-development-board" target="_blank">ZedBoard</a></p></td>
+<tr class="row-odd"><td><p><a class="icon digilent reference external" href="https://digilent.com/shop/zedboard-zynq-7000-arm-fpga-soc-development-board" target="_blank">ZedBoard</a></p></td>
 <td><p>SD card</p></td>
 <td><p>LPC</p></td>
 <td><p>—</p></td>
@@ -1135,28 +1135,28 @@ their <a class="icon git reference external" href="https://github.com/analogdevi
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/KC705" target="_blank">KC705</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/KC705" target="_blank">KC705</a></p></td>
 <td><p>JTAG</p></td>
 <td><p>HPC (4 GTX &#64; 10.3125 Gbps)</p></td>
 <td><p>LPC (1 GTX &#64; 10.3125 Gbps)</p></td>
 <td><p>3.3V/<strong>*2.5V</strong>/1.8V</p></td>
 <td><p>Kintex-7</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VC707" target="_blank">VC707</a></p></td>
+<tr class="row-odd"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VC707" target="_blank">VC707</a></p></td>
 <td><p>JTAG</p></td>
 <td><p>HPC (8 GTX &#64; 12.5 Gbps)</p></td>
 <td><p>HPC (8 GTX &#64; 12.5 Gbps)</p></td>
 <td><p><strong>*1.8V</strong>/1.5V/1.2V</p></td>
 <td><p>Virtex-7</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VCU128" target="_blank">VCU128</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VCU128" target="_blank">VCU128</a></p></td>
 <td><p>JTAG</p></td>
 <td><p>FMC+ (24 GTY &#64; 28.21 Gbps)</p></td>
 <td><p>—</p></td>
 <td><p><strong>*1.8V</strong>/1.5V/1.2V</p></td>
 <td><p>Virtex UltraScale+ HBM</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/ZC706" target="_blank">ZC706</a></p></td>
+<tr class="row-odd"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/ZC706" target="_blank">ZC706</a></p></td>
 <td><p>SD card</p></td>
 <td><p>HPC (8 GTX &#64; 10.3125 Gbps)</p></td>
 <td><p>LPC (1 GTX &#64; 10.3125 Gbps)</p></td>
@@ -1183,27 +1183,27 @@ their <a class="icon git reference external" href="https://github.com/analogdevi
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.altera.com/products/devkit/po-3320/arria-10-gx-fpga-development-kit" target="_blank">A10GX</a> ** (Arria 10 GX)</p></td>
+<tr class="row-even"><td><p><a class="icon altera reference external" href="https://www.altera.com/products/devkit/po-3320/arria-10-gx-fpga-development-kit" target="_blank">A10GX</a> ** (Arria 10 GX)</p></td>
 <td><p>FMC LPC ()</p></td>
 <td><p>FMC HPC (8 x 17.4 Gbps)</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.altera.com/products/devkit/po-3006/arria-10-sx-soc-development-kit" target="_blank">A10SoC</a> (Arria 10 SoC)</p></td>
+<tr class="row-odd"><td><p><a class="icon altera reference external" href="https://www.altera.com/products/devkit/po-3006/arria-10-sx-soc-development-kit" target="_blank">A10SoC</a> (Arria 10 SoC)</p></td>
 <td><p>FMC HPC (8)</p></td>
 <td><p>FMC LPC (8)</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.altera.com/products/devkit/po-3031/stratix-10-sx-soc-development-kit" target="_blank">S10SoC</a> (Stratix 10 SoC)</p></td>
+<tr class="row-even"><td><p><a class="icon altera reference external" href="https://www.altera.com/products/devkit/po-3031/stratix-10-sx-soc-development-kit" target="_blank">S10SoC</a> (Stratix 10 SoC)</p></td>
 <td><p>FMC+ (24 &#64; 28.3 Gbps)</p></td>
 <td><p>FMC+ (24 &#64; 28.3 Gbps)</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.altera.com/products/devkit/po-3010/cyclone-v-sx-soc-development-kit" target="_blank">C5SoC</a> (Cyclone V SoC)</p></td>
+<tr class="row-odd"><td><p><a class="icon altera reference external" href="https://www.altera.com/products/devkit/po-3010/cyclone-v-sx-soc-development-kit" target="_blank">C5SoC</a> (Cyclone V SoC)</p></td>
 <td><p>HSMC</p></td>
 <td><p>—</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/developer/topic-technology/edge-5g/hardware/fpga-de10-nano.html" target="_blank">DE10-Nano</a></p></td>
+<tr class="row-even"><td><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/developer/topic-technology/edge-5g/hardware/fpga-de10-nano.html" target="_blank">DE10-Nano</a></p></td>
 <td><p>Arduino shield</p></td>
 <td><p>—</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.altera.com/products/devkit/po-3248/agilex-7-fpga-i-series-transceiver-soc-development-kit-4x-f-tile" target="_blank">FM87</a> (Agilex 7 I-Series)</p></td>
+<tr class="row-odd"><td><p><a class="icon altera reference external" href="https://www.altera.com/products/devkit/po-3248/agilex-7-fpga-i-series-transceiver-soc-development-kit-4x-f-tile" target="_blank">FM87</a> (Agilex 7 I-Series)</p></td>
 <td><p>FMC+ (16 &#64; 32 Gbps)</p></td>
 <td><p>FMC+ (16 &#64; 32 Gbps)</p></td>
 </tr>
@@ -1231,19 +1231,19 @@ in older releases</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/arria/10-gx.html" target="_blank">A10GX</a></p></td>
+<tr class="row-even"><td><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/arria/10-gx.html" target="_blank">A10GX</a></p></td>
 <td><p><strong>*1.8V</strong>/1.5V/1.35V/1.2V</p></td>
 <td><p><strong>*1.8V</strong>/1.5V/1.35V/1.2V</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/arria/10-sx.html" target="_blank">A10SoC</a></p></td>
+<tr class="row-odd"><td><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/arria/10-sx.html" target="_blank">A10SoC</a></p></td>
 <td><p><strong>*1.8V</strong>/1.5V/1.35V/1.25V/1.2V/1.1V</p></td>
 <td><p><strong>*1.8V</strong>/1.5V/1.35V/1.2V/1.1V</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.intel.com//content/www/us/en/products/details/fpga/development-kits/stratix/10-sx.html" target="_blank">S10SoC</a></p></td>
+<tr class="row-even"><td><p><a class="icon intel reference external" href="https://www.intel.com//content/www/us/en/products/details/fpga/development-kits/stratix/10-sx.html" target="_blank">S10SoC</a></p></td>
 <td><p><strong>*3.3V</strong>/1.8V/1.2V</p></td>
 <td><p><strong>*3.3V</strong>/1.8V/1.2V</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/agilex/si-agi027.html" target="_blank">FM87</a></p></td>
+<tr class="row-odd"><td><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/agilex/si-agi027.html" target="_blank">FM87</a></p></td>
 <td><p><strong>*1.2V</strong></p></td>
 <td><p><strong>*1.2V</strong></p></td>
 </tr>
@@ -1391,61 +1391,61 @@ preloader before DDR initialisation.</p></li>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/ZCU102" target="_blank">ZCU102</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/ZCU102" target="_blank">ZCU102</a></p></td>
 <td><p>Zynq UltraScale+ MPSoC</p></td>
 <td><p>912 x 36 Kb (~32 Mb)</p></td>
 <td><p>—</p></td>
 <td><p>256 KB</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VCK190" target="_blank">VCK190</a></p></td>
+<tr class="row-odd"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VCK190" target="_blank">VCK190</a></p></td>
 <td><p>Versal AI Core</p></td>
 <td><p>967 x 36 Kb (~34 Mb)</p></td>
 <td><p>463 x 288 Kb (~130 Mb)</p></td>
 <td><p>256 KB</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VMK180" target="_blank">VMK180</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VMK180" target="_blank">VMK180</a></p></td>
 <td><p>Versal Prime</p></td>
 <td><p>967 x 36 Kb (~34 Mb)</p></td>
 <td><p>463 x 288 Kb (~130 Mb)</p></td>
 <td><p>256 KB</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VPK180" target="_blank">VPK180</a></p></td>
+<tr class="row-odd"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VPK180" target="_blank">VPK180</a></p></td>
 <td><p>Versal Premium</p></td>
 <td><p>4,941 x 36 Kb (~174 Mb)</p></td>
 <td><p>2,549 x 288 Kb (~717 Mb)</p></td>
 <td><p>256 KB</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VCU118" target="_blank">VCU118</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VCU118" target="_blank">VCU118</a></p></td>
 <td><p>Virtex UltraScale+</p></td>
 <td><p>2,160 x 36 Kb (~76 Mb)</p></td>
 <td><p>960 x 288 Kb (~270 Mb)</p></td>
 <td><p>—</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/KCU105" target="_blank">KCU105</a></p></td>
+<tr class="row-odd"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/KCU105" target="_blank">KCU105</a></p></td>
 <td><p>Kintex UltraScale</p></td>
 <td><p>600 x 36 Kb (~21 Mb)</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/ZC702" target="_blank">ZC702</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/ZC702" target="_blank">ZC702</a></p></td>
 <td><p>Zynq-7000</p></td>
 <td><p>140 x 36 Kb (~5 Mb)</p></td>
 <td><p>—</p></td>
 <td><p>256 KB</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://digilent.com/shop/zedboard-zynq-7000-arm-fpga-soc-development-board" target="_blank">ZedBoard</a></p></td>
+<tr class="row-odd"><td><p><a class="icon digilent reference external" href="https://digilent.com/shop/zedboard-zynq-7000-arm-fpga-soc-development-board" target="_blank">ZedBoard</a></p></td>
 <td><p>Zynq-7000</p></td>
 <td><p>140 x 36 Kb (~5 Mb)</p></td>
 <td><p>—</p></td>
 <td><p>256 KB</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/AC701" target="_blank">AC701</a> **</p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/AC701" target="_blank">AC701</a> **</p></td>
 <td><p>Artix-7</p></td>
 <td><p>365 x 36 Kb (~13 Mb)</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://digilent.com/shop/cora-z7-zynq-7000-single-core-for-arm-fpga-soc-development" target="_blank">Cora Z7S</a></p></td>
+<tr class="row-odd"><td><p><a class="icon digilent reference external" href="https://digilent.com/shop/cora-z7-zynq-7000-single-core-for-arm-fpga-soc-development" target="_blank">Cora Z7S</a></p></td>
 <td><p>Zynq-7000</p></td>
 <td><p>60 x 36 Kb (Z7-10) / 50 x 36 Kb (Z7-07S)</p></td>
 <td><p>—</p></td>
@@ -1457,7 +1457,7 @@ preloader before DDR initialisation.</p></li>
 <td><p>—</p></td>
 <td><p>256 KB</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VC709" target="_blank">VC709</a> **</p></td>
+<tr class="row-odd"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VC709" target="_blank">VC709</a> **</p></td>
 <td><p>Virtex-7</p></td>
 <td><p>1,470 x 36 Kb (~52 Mb)</p></td>
 <td><p>—</p></td>
@@ -1492,25 +1492,25 @@ preloader before DDR initialisation.</p></li>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/KC705" target="_blank">KC705</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/KC705" target="_blank">KC705</a></p></td>
 <td><p>Kintex-7</p></td>
 <td><p>445 x 36 Kb (~16 Mb)</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VC707" target="_blank">VC707</a></p></td>
+<tr class="row-odd"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VC707" target="_blank">VC707</a></p></td>
 <td><p>Virtex-7</p></td>
 <td><p>1,030 x 36 Kb (~37 Mb)</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VCU128" target="_blank">VCU128</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VCU128" target="_blank">VCU128</a></p></td>
 <td><p>Virtex UltraScale+ HBM</p></td>
 <td><p>2,016 x 36 Kb (~71 Mb)</p></td>
 <td><p>960 x 288 Kb (~270 Mb) + HBM2 8 GB</p></td>
 <td><p>—</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/ZC706" target="_blank">ZC706</a></p></td>
+<tr class="row-odd"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/ZC706" target="_blank">ZC706</a></p></td>
 <td><p>Zynq-7000</p></td>
 <td><p>545 x 36 Kb (~19.2 Mb)</p></td>
 <td><p>—</p></td>
@@ -1545,32 +1545,32 @@ on-chip RAM (OCRAM) used by the preloader before external DDR is initialised.</p
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/arria/10-gx.html" target="_blank">A10GX</a> **</p></td>
+<tr class="row-even"><td><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/arria/10-gx.html" target="_blank">A10GX</a> **</p></td>
 <td><p>Arria 10 GX</p></td>
 <td><p>2,713 M20K blocks (~53 Mb)</p></td>
 <td><p>—</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/arria/10-sx.html" target="_blank">A10SoC</a></p></td>
+<tr class="row-odd"><td><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/arria/10-sx.html" target="_blank">A10SoC</a></p></td>
 <td><p>Arria 10 SoC</p></td>
 <td><p>2,131 M20K blocks (~42 Mb) + 9,260 MLAB blocks (~6 Mb)</p></td>
 <td><p>256 KB</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.intel.com//content/www/us/en/products/details/fpga/development-kits/stratix/10-sx.html" target="_blank">S10SoC</a></p></td>
+<tr class="row-even"><td><p><a class="icon intel reference external" href="https://www.intel.com//content/www/us/en/products/details/fpga/development-kits/stratix/10-sx.html" target="_blank">S10SoC</a></p></td>
 <td><p>Stratix 10 SX SoC</p></td>
 <td><p>11,721 M20K blocks (~229 Mb) + 45 Mbit eSRAM</p></td>
 <td><p>256 KB</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/cyclone/v-sx.html" target="_blank">C5SoC</a></p></td>
+<tr class="row-odd"><td><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/cyclone/v-sx.html" target="_blank">C5SoC</a></p></td>
 <td><p>Cyclone V SX SoC</p></td>
 <td><p>553 M10K blocks (~5.4 Mb) + 994 MLAB blocks (~0.6 Mb)</p></td>
 <td><p>64 KB</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/developer/topic-technology/edge-5g/hardware/fpga-de10-nano.html" target="_blank">DE10-Nano</a></p></td>
+<tr class="row-even"><td><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/developer/topic-technology/edge-5g/hardware/fpga-de10-nano.html" target="_blank">DE10-Nano</a></p></td>
 <td><p>Cyclone V SE SoC</p></td>
 <td><p>553 M10K blocks (~5.4 Mb) + 994 MLAB blocks (~0.6 Mb)</p></td>
 <td><p>64 KB</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/agilex/si-agi027.html" target="_blank">FM87</a></p></td>
+<tr class="row-odd"><td><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/agilex/si-agi027.html" target="_blank">FM87</a></p></td>
 <td><p>Agilex 7 F-Series</p></td>
 <td><p>10,464 M20K (AGF023) / 13,272 M20K (AGF027)</p></td>
 <td><p>256 KB</p></td>
@@ -1706,7 +1706,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/ZCU102" target="_blank">ZCU102</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/ZCU102" target="_blank">ZCU102</a></p></td>
 <td><p>PS DDR4 SODIMM (J1)</p></td>
 <td><p>DDR4</p></td>
 <td><p>4 GB</p></td>
@@ -1714,7 +1714,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>2,666</p></td>
 <td><p>~21.3 GB/s</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/ZCU102" target="_blank">ZCU102</a></p></td>
+<tr class="row-odd"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/ZCU102" target="_blank">ZCU102</a></p></td>
 <td><p>PL DDR4 component (U2)</p></td>
 <td><p>DDR4</p></td>
 <td><p>512 MB</p></td>
@@ -1722,7 +1722,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>2,666</p></td>
 <td><p>~5.3 GB/s</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VCK190" target="_blank">VCK190</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VCK190" target="_blank">VCK190</a></p></td>
 <td><p>DDR4 ECC UDIMM (J45)</p></td>
 <td><p>DDR4</p></td>
 <td><p>8 GB</p></td>
@@ -1730,7 +1730,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>3,200</p></td>
 <td><p>~25.6 GB/s</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VCK190" target="_blank">VCK190</a></p></td>
+<tr class="row-odd"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VCK190" target="_blank">VCK190</a></p></td>
 <td><p>LPDDR4 Interfaces A+B (2x)</p></td>
 <td><p>LPDDR4</p></td>
 <td><p>2 x 4 GB</p></td>
@@ -1738,7 +1738,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>4,266</p></td>
 <td><p>~68.3 GB/s</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VMK180" target="_blank">VMK180</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VMK180" target="_blank">VMK180</a></p></td>
 <td><p>DDR4 ECC UDIMM (J45)</p></td>
 <td><p>DDR4</p></td>
 <td><p>8 GB</p></td>
@@ -1746,7 +1746,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>3,200</p></td>
 <td><p>~25.6 GB/s</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VMK180" target="_blank">VMK180</a></p></td>
+<tr class="row-odd"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VMK180" target="_blank">VMK180</a></p></td>
 <td><p>LPDDR4 Interfaces A+B (2x)</p></td>
 <td><p>LPDDR4</p></td>
 <td><p>2 x 4 GB</p></td>
@@ -1754,7 +1754,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>4,266</p></td>
 <td><p>~68.3 GB/s</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VPK180" target="_blank">VPK180</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VPK180" target="_blank">VPK180</a></p></td>
 <td><p>LPDDR4 Triplets 1-3 (3x)</p></td>
 <td><p>LPDDR4</p></td>
 <td><p>3 x 4 GB</p></td>
@@ -1762,7 +1762,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>2,133</p></td>
 <td><p>~51.3 GB/s</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VCU118" target="_blank">VCU118</a></p></td>
+<tr class="row-odd"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VCU118" target="_blank">VCU118</a></p></td>
 <td><p>PL DDR4 C1+C2 (U60-U64, U135-U139) (2x)</p></td>
 <td><p>DDR4</p></td>
 <td><p>2 x 2.5 GB</p></td>
@@ -1770,7 +1770,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>2,400</p></td>
 <td><p>~48.0 GB/s</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VCU118" target="_blank">VCU118</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VCU118" target="_blank">VCU118</a></p></td>
 <td><p>PL RLD3 C3 (U141/U142)</p></td>
 <td><p>RLDRAM3</p></td>
 <td><p>288 MB</p></td>
@@ -1778,7 +1778,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>2,133</p></td>
 <td><p>~19.2 GB/s</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/KCU105" target="_blank">KCU105</a></p></td>
+<tr class="row-odd"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/KCU105" target="_blank">KCU105</a></p></td>
 <td><p>PL DDR4 (U60-U63)</p></td>
 <td><p>DDR4</p></td>
 <td><p>2 GB</p></td>
@@ -1786,7 +1786,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>2,400</p></td>
 <td><p>~19.2 GB/s</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/ZC702" target="_blank">ZC702</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/ZC702" target="_blank">ZC702</a></p></td>
 <td><p>PS DDR3 (U66-U69)</p></td>
 <td><p>DDR3</p></td>
 <td><p>1 GB</p></td>
@@ -1794,7 +1794,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>1,333</p></td>
 <td><p>~5.3 GB/s</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://digilent.com/shop/zedboard-zynq-7000-arm-fpga-soc-development-board" target="_blank">ZedBoard</a></p></td>
+<tr class="row-odd"><td><p><a class="icon digilent reference external" href="https://digilent.com/shop/zedboard-zynq-7000-arm-fpga-soc-development-board" target="_blank">ZedBoard</a></p></td>
 <td><p>PS DDR3</p></td>
 <td><p>DDR3</p></td>
 <td><p>512 MB</p></td>
@@ -1802,7 +1802,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>1,066</p></td>
 <td><p>~4.3 GB/s</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/AC701" target="_blank">AC701</a> **</p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/AC701" target="_blank">AC701</a> **</p></td>
 <td><p>PL DDR3 SODIMM (J1)</p></td>
 <td><p>DDR3</p></td>
 <td><p>1 GB</p></td>
@@ -1810,7 +1810,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>1,600</p></td>
 <td><p>~12.8 GB/s</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://digilent.com/shop/cora-z7-zynq-7000-single-core-for-arm-fpga-soc-development" target="_blank">Cora Z7S</a></p></td>
+<tr class="row-odd"><td><p><a class="icon digilent reference external" href="https://digilent.com/shop/cora-z7-zynq-7000-single-core-for-arm-fpga-soc-development" target="_blank">Cora Z7S</a></p></td>
 <td><p>PS DDR3L</p></td>
 <td><p>DDR3L</p></td>
 <td><p>512 MB</p></td>
@@ -1826,7 +1826,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>1,066</p></td>
 <td><p>~4.3 GB/s</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VC709" target="_blank">VC709</a> **</p></td>
+<tr class="row-odd"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VC709" target="_blank">VC709</a> **</p></td>
 <td><p>PL DDR3 SODIMM J1+J3 (2x)</p></td>
 <td><p>DDR3</p></td>
 <td><p>2 x 4 GB</p></td>
@@ -1867,7 +1867,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/KC705" target="_blank">KC705</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/KC705" target="_blank">KC705</a></p></td>
 <td><p>PL DDR3 SODIMM (J1)</p></td>
 <td><p>DDR3</p></td>
 <td><p>1 GB</p></td>
@@ -1875,7 +1875,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>1,600</p></td>
 <td><p>~12.8 GB/s</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VC707" target="_blank">VC707</a></p></td>
+<tr class="row-odd"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VC707" target="_blank">VC707</a></p></td>
 <td><p>PL DDR3 SODIMM (J1)</p></td>
 <td><p>DDR3</p></td>
 <td><p>1 GB</p></td>
@@ -1883,7 +1883,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>1,600</p></td>
 <td><p>~12.8 GB/s</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VCU128" target="_blank">VCU128</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VCU128" target="_blank">VCU128</a></p></td>
 <td><p>PL DDR4 (U17-U19/U73/U74)</p></td>
 <td><p>DDR4</p></td>
 <td><p>4.5 GB</p></td>
@@ -1891,7 +1891,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>2,666</p></td>
 <td><p>~24.0 GB/s</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VCU128" target="_blank">VCU128</a></p></td>
+<tr class="row-odd"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VCU128" target="_blank">VCU128</a></p></td>
 <td><p>PL RLD3 (U37/U39)</p></td>
 <td><p>RLDRAM3</p></td>
 <td><p>288 MB</p></td>
@@ -1899,7 +1899,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>1,866</p></td>
 <td><p>~16.8 GB/s</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/VCU128" target="_blank">VCU128</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/VCU128" target="_blank">VCU128</a></p></td>
 <td><p>HBM2 (on-die, 2 stacks)</p></td>
 <td><p>HBM2</p></td>
 <td><p>8 GB</p></td>
@@ -1907,7 +1907,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>1,800</p></td>
 <td><p>~460.8 GB/s</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.xilinx.com/ZC706" target="_blank">ZC706</a></p></td>
+<tr class="row-odd"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/ZC706" target="_blank">ZC706</a></p></td>
 <td><p>PS DDR3 (U2-U5)</p></td>
 <td><p>DDR3</p></td>
 <td><p>1 GB</p></td>
@@ -1915,7 +1915,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>1,333</p></td>
 <td><p>~5.3 GB/s</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.xilinx.com/ZC706" target="_blank">ZC706</a></p></td>
+<tr class="row-even"><td><p><a class="icon xilinx reference external" href="https://www.xilinx.com/ZC706" target="_blank">ZC706</a></p></td>
 <td><p>PL DDR3 SODIMM (J1)</p></td>
 <td><p>DDR3</p></td>
 <td><p>1 GB</p></td>
@@ -1956,7 +1956,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/arria/10-gx.html" target="_blank">A10GX</a> **</p></td>
+<tr class="row-even"><td><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/arria/10-gx.html" target="_blank">A10GX</a> **</p></td>
 <td><p>via HiLo daughter card</p></td>
 <td><p>DDR3L / DDR4</p></td>
 <td><p>up to 4 GB</p></td>
@@ -1964,7 +1964,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>2,133 / 2,666</p></td>
 <td><p>~19.2 / ~24.0 GB/s</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/arria/10-sx.html" target="_blank">A10SoC</a></p></td>
+<tr class="row-odd"><td><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/arria/10-sx.html" target="_blank">A10SoC</a></p></td>
 <td><p>HPS DDR4 (HiLo)</p></td>
 <td><p>DDR4</p></td>
 <td><p>1 GB</p></td>
@@ -1972,7 +1972,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>2,400</p></td>
 <td><p>~12.0 GB/s</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/arria/10-sx.html" target="_blank">A10SoC</a></p></td>
+<tr class="row-even"><td><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/arria/10-sx.html" target="_blank">A10SoC</a></p></td>
 <td><p>Fabric DDR4 (HiLo)</p></td>
 <td><p>DDR4</p></td>
 <td><p>2 GB</p></td>
@@ -1980,7 +1980,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>2,400</p></td>
 <td><p>~19.2 GB/s</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.intel.com//content/www/us/en/products/details/fpga/development-kits/stratix/10-sx.html" target="_blank">S10SoC</a></p></td>
+<tr class="row-odd"><td><p><a class="icon intel reference external" href="https://www.intel.com//content/www/us/en/products/details/fpga/development-kits/stratix/10-sx.html" target="_blank">S10SoC</a></p></td>
 <td><p>Fabric DDR4 SO-DIMM (J28)</p></td>
 <td><p>DDR4</p></td>
 <td><p>16 GB</p></td>
@@ -1988,7 +1988,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>2,400</p></td>
 <td><p>~19.2 GB/s</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.intel.com//content/www/us/en/products/details/fpga/development-kits/stratix/10-sx.html" target="_blank">S10SoC</a></p></td>
+<tr class="row-even"><td><p><a class="icon intel reference external" href="https://www.intel.com//content/www/us/en/products/details/fpga/development-kits/stratix/10-sx.html" target="_blank">S10SoC</a></p></td>
 <td><p>HPS DDR4 (HiLo J13)</p></td>
 <td><p>DDR4</p></td>
 <td><p>4 GB</p></td>
@@ -1996,7 +1996,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>2,133</p></td>
 <td><p>~17.1 GB/s</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/cyclone/v-sx.html" target="_blank">C5SoC</a></p></td>
+<tr class="row-odd"><td><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/cyclone/v-sx.html" target="_blank">C5SoC</a></p></td>
 <td><p>HPS DDR3</p></td>
 <td><p>DDR3</p></td>
 <td><p>1 GB</p></td>
@@ -2004,7 +2004,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>800</p></td>
 <td><p>~3.2 GB/s</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/cyclone/v-sx.html" target="_blank">C5SoC</a></p></td>
+<tr class="row-even"><td><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/cyclone/v-sx.html" target="_blank">C5SoC</a></p></td>
 <td><p>Fabric DDR3</p></td>
 <td><p>DDR3</p></td>
 <td><p>1 GB</p></td>
@@ -2012,7 +2012,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>533</p></td>
 <td><p>~2.1 GB/s</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/developer/topic-technology/edge-5g/hardware/fpga-de10-nano.html" target="_blank">DE10-Nano</a></p></td>
+<tr class="row-odd"><td><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/developer/topic-technology/edge-5g/hardware/fpga-de10-nano.html" target="_blank">DE10-Nano</a></p></td>
 <td><p>HPS DDR3</p></td>
 <td><p>DDR3</p></td>
 <td><p>1 GB</p></td>
@@ -2020,7 +2020,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>800</p></td>
 <td><p>~3.2 GB/s</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/agilex/si-agi027.html" target="_blank">FM87</a></p></td>
+<tr class="row-even"><td><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/agilex/si-agi027.html" target="_blank">FM87</a></p></td>
 <td><p>HPS DDR4 (U15-U19)</p></td>
 <td><p>DDR4</p></td>
 <td><p>1 GB (5 x x8 chips)</p></td>
@@ -2028,7 +2028,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>1,600</p></td>
 <td><p>~6.4 GB/s</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/agilex/si-agi027.html" target="_blank">FM87</a></p></td>
+<tr class="row-odd"><td><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/agilex/si-agi027.html" target="_blank">FM87</a></p></td>
 <td><p>Fabric DDR4 DIMM1 (J4)</p></td>
 <td><p>DDR4 RDIMM</p></td>
 <td><p>16 GB</p></td>
@@ -2036,7 +2036,7 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <td><p>2,666</p></td>
 <td><p>~21.3 GB/s</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/agilex/si-agi027.html" target="_blank">FM87</a></p></td>
+<tr class="row-even"><td><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/agilex/si-agi027.html" target="_blank">FM87</a></p></td>
 <td><p>Fabric DDR4 DIMM2 (J5)</p></td>
 <td><p>DDR4 RDIMM</p></td>
 <td><p>16 GB</p></td>
@@ -2050,13 +2050,13 @@ not 2,666 x 9 = ~24.0 GB/s.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <ul class="simple">
-<li><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/arria/10-gx.html" target="_blank">A10GX</a>:
+<li><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/arria/10-gx.html" target="_blank">A10GX</a>:
 <strong>no DDR soldered on-board</strong> - all DDR interfaces require an optional
 HiLo memory daughter card.</p></li>
-<li><p><a class="icon link reference external" href="https://www.intel.com//content/www/us/en/products/details/fpga/development-kits/stratix/10-sx.html" target="_blank">S10SoC</a>:
+<li><p><a class="icon intel reference external" href="https://www.intel.com//content/www/us/en/products/details/fpga/development-kits/stratix/10-sx.html" target="_blank">S10SoC</a>:
 the <strong>HPS DDR4 HiLo card (J13) is not included</strong> with the H-Tile kit
 and must be purchased separately.</p></li>
-<li><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/agilex/si-agi027.html" target="_blank">FM87</a>:
+<li><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/agilex/si-agi027.html" target="_blank">FM87</a>:
 <strong>DIMM2 (J5) is unpopulated</strong> at the factory - socket only, available
 on the AGF027 variant only.</p></li>
 </ul>

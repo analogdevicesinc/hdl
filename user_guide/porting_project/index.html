@@ -8,8 +8,8 @@
 
     <title>Porting ADI’s HDL reference designs &#8212; HDL  documentation</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../_static/app.min.css?v=ee5f9556" />
-    <script async="async" src="../../_static/app.umd.js?v=caf7608a"></script>
+    <link rel="stylesheet" type="text/css" href="../../_static/app.min.css?v=081d7bdb" />
+    <script async="async" src="../../_static/app.umd.js?v=6d6e615b"></script>
     <link rel="icon" href="../../_static/icon.svg"/>
     <link rel="index" title="Index" href="../../genindex/" />
     <link rel="search" title="Search" href="../../search/" />
@@ -444,8 +444,8 @@ are supported in ADI’s HDL repository. The simple reason behind this practice 
 that it would create a tremendous maintenance workload, that would require a lot
 of human resources, and would increase the required time for testing.</p>
 <p>The general rule of thumb is to support a given project with a fairly popular
-carrier (e.g. <a class="icon link reference external" href="https://www.xilinx.com/ZC706" target="_blank">ZC706</a> or
-<a class="icon link reference external" href="https://www.altera.com/products/devkit/po-3006/arria-10-sx-soc-development-kit" target="_blank">A10SoC</a>),
+carrier (e.g. <a class="icon xilinx reference external" href="https://www.xilinx.com/ZC706" target="_blank">ZC706</a> or
+<a class="icon altera reference external" href="https://www.altera.com/products/devkit/po-3006/arria-10-sx-soc-development-kit" target="_blank">A10SoC</a>),
 which is powerful enough to showcase the board
 features and maximum performance.</p>
 <p>All the HDL projects were designed to maximize source code reuse, minimize
@@ -530,7 +530,7 @@ The constraint files and custom modules instantiated directly in the
 <section id="example-with-an-amd-xilinx-board">
 <h3>Example with an AMD Xilinx board<a class="headerlink" href="#example-with-an-amd-xilinx-board" title="Link to this heading"></a></h3>
 <p>In this section, we are presenting all the necessary steps to create a base
-design for the AMD <a class="icon link reference external" href="https://www.xilinx.com/ZCU102" target="_blank">ZCU102</a> development board.</p>
+design for the AMD <a class="icon xilinx reference external" href="https://www.xilinx.com/ZCU102" target="_blank">ZCU102</a> development board.</p>
 <p>First, you need to create a new directory in <code class="docutils literal notranslate"><span class="pre">hdl/projects/common</span></code> with the
 name of the carrier.</p>
 <p>The <strong>zcu102</strong> directory must contain the following files:</p>
@@ -646,7 +646,7 @@ scripts should be sourced instead:</p>
 <p>The following parameters will define the FIFO’s depth. Note, if the FIFO
 is using the PL side DDR interface, the address width parameter can be
 ignored, and the FIFO will have an equal depth with the DDR memory
-(e.g. in case of the <a class="icon link reference external" href="https://www.xilinx.com/ZC706" target="_blank">ZC706</a> board is 1Gbyte).</p>
+(e.g. in case of the <a class="icon xilinx reference external" href="https://www.xilinx.com/ZC706" target="_blank">ZC706</a> board is 1Gbyte).</p>
 <div class="highlight-tcl notranslate"><div class="highlight"><pre><span></span><span class="c"># the DAC FIFO has a 500KSMP depth - 1 Mbyte</span>
 <span class="k">set</span><span class="w"> </span>dac_fifo_address_width<span class="w"> </span><span class="mi">15</span>
 
@@ -692,7 +692,7 @@ In this script, several procedures which simplify the design are defined.</p>
 <h3>Example with an Intel board<a class="headerlink" href="#example-with-an-intel-board" title="Link to this heading"></a></h3>
 <p>In this section, we are presenting all the necessary steps to create a base
 design for the Intel Arria 10 SoC development board (abbreviated,
-<a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/arria/10-sx.html" target="_blank">A10SoC</a>).</p>
+<a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-kits/arria/10-sx.html" target="_blank">A10SoC</a>).</p>
 <p>First, you need to create a new directory in <code class="docutils literal notranslate"><span class="pre">hdl/projects/common</span></code> with the
 name of the carrier.</p>
 <p>The <strong>a10soc</strong> directory must contain the following files:</p>

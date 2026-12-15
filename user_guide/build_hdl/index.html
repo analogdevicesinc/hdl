@@ -8,8 +8,8 @@
 
     <title>Build an HDL project &#8212; HDL  documentation</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../_static/app.min.css?v=ee5f9556" />
-    <script async="async" src="../../_static/app.umd.js?v=caf7608a"></script>
+    <link rel="stylesheet" type="text/css" href="../../_static/app.min.css?v=081d7bdb" />
+    <script async="async" src="../../_static/app.umd.js?v=6d6e615b"></script>
     <link rel="icon" href="../../_static/icon.svg"/>
     <link rel="index" title="Index" href="../../genindex/" />
     <link rel="search" title="Search" href="../../search/" />
@@ -507,8 +507,8 @@ be described:</p>
 from AMD Xilinx, from Intel, from Lattice and from Microchip.</p>
 <p>Each one of these platforms has their own FPGA design suites:</p>
 <ul class="simple">
-<li><p>AMD Xilinx with <a class="icon link reference external" href="https://www.xilinx.com/support/download.html" target="_blank">AMD Xilinx Vivado and Vitis</a> (HDL and software)</p></li>
-<li><p>Intel with <a class="icon link reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-tools/quartus-prime/resource.html" target="_blank">Intel Quartus Prime Pro and Standard</a></p></li>
+<li><p>AMD Xilinx with <a class="icon xilinx reference external" href="https://www.xilinx.com/support/download.html" target="_blank">AMD Xilinx Vivado and Vitis</a> (HDL and software)</p></li>
+<li><p>Intel with <a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/products/details/fpga/development-tools/quartus-prime/resource.html" target="_blank">Intel Quartus Prime Pro and Standard</a></p></li>
 <li><p>Lattice with <a class="icon link reference external" href="https://www.latticesemi.com/Products/DesignSoftwareAndIP/FPGAandLDS/Radiant" target="_blank">Lattice Radiant</a> and <a class="icon link reference external" href="https://www.latticesemi.com/Products/DesignSoftwareAndIP/FPGAandLDS/LatticePropel" target="_blank">Lattice Propel</a></p></li>
 <li><p>Microchip with <a class="icon link reference external" href="https://www.microchip.com/en-us/products/fpgas-and-plds/fpga-and-soc-design-tools/fpga/libero-software-later-versions" target="_blank">Microchip Libero SoC</a> (and <a class="icon link reference external" href="https://www.microchip.com/en-us/products/fpgas-and-plds/fpga-and-soc-design-tools/soc-fpga/softconsole" target="_blank">Microchip SoftConsole</a> for the
 PolarFire SoC boot loader)</p></li>
@@ -517,7 +517,7 @@ PolarFire SoC boot loader)</p></li>
 <p class="admonition-title">Warning</p>
 <p>The <strong>required</strong> tool versions change with every release and are <strong>not</strong>
 maintained on this page. Always check the
-<a class="icon link reference external" href="https://github.com/analogdevicesinc/hdl/releases" target="_blank">Releases page</a>
+<a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/releases" target="_blank">Releases page</a>
 or <a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/scripts/adi_env.tcl" target="_blank">scripts/adi_env.tcl</a> for the exact versions to use.</p>
 <p>More details can be found at <a class="reference internal" href="#build-hdl-tool-versions"><span class="std std-ref">Tool versions</span></a>.
 Make sure that you’re always using the latest release.</p>
@@ -526,11 +526,11 @@ Make sure that you’re always using the latest release.</p>
 <li><p>Download and install the <strong>Linux version</strong> of the FPGA design suite that
 you want to use, from the following links:</p>
 <ul class="simple">
-<li><p><a class="icon link reference external" href="https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/vivado-design-tools.html" target="_blank">AMD tools</a> *
+<li><p><a class="icon xilinx reference external" href="https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/vivado-design-tools.html" target="_blank">AMD tools</a> *
 (make sure you’re downloading the proper installer.
 For full installation, it is better to choose the one that downloads
 and installs <strong>both Vivado and Vitis</strong> at the same time)</p></li>
-<li><p><a class="icon link reference external" href="https://www.intel.com/content/www/us/en/programmable/downloads/download-center.html" target="_blank">Intel tools</a></p></li>
+<li><p><a class="icon intel reference external" href="https://www.intel.com/content/www/us/en/programmable/downloads/download-center.html" target="_blank">Intel tools</a></p></li>
 <li><p><a class="icon link reference external" href="https://www.latticesemi.com/en/Products/DesignSoftwareAndIP" target="_blank">Lattice tools</a></p></li>
 <li><p><a class="icon link reference external" href="https://www.microchip.com/en-us/products/fpgas-and-plds/fpga-and-soc-design-tools" target="_blank">Microchip tools</a></p></li>
 </ul>
@@ -554,7 +554,7 @@ Subsystem for Linux).</p>
 <div class="admonition caution">
 <p class="admonition-title">Caution</p>
 <p>We offer support only for
-<a class="icon link reference external" href="https://github.com/analogdevicesinc/hdl/releases" target="_blank">the latest 2 releases</a>
+<a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/releases" target="_blank">the latest 2 releases</a>
 from our repository, and the <a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/" target="_blank">main</a> branch.</p>
 </div>
 <p>These designs are built upon ADI’s generic HDL reference designs framework.
@@ -569,7 +569,7 @@ file system.
 Please refer to the <a class="reference internal" href="../git_repository/#git-repository"><span class="std std-ref">HDL Git repository</span></a> section for more details.</p>
 <p>Cloning is now done using HTTPS and a classic PAT (Personal Access Token).
 More details on how to do this,
-<a class="icon link reference external" href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens" target="_blank">here</a>.</p>
+<a class="icon git reference external" href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens" target="_blank">here</a>.</p>
 <div class="code-shell"><div><div class="no-select float-left highlight-default notranslate"><div class="highlight"><pre><span></span>~/$
 </pre></div>
 </div>
@@ -949,7 +949,7 @@ JTAG cable connected to your PC won’t be visible:</p>
 </pre></div>
 </div>
 <div class="clear-left"></div></div></div><p>If the above information is not working, please take a look at this article:
-<a class="icon link reference external" href="https://digilent.com/reference/programmable-logic/guides/install-cable-drivers" target="_blank">Install Cable Drivers</a>
+<a class="icon digilent reference external" href="https://digilent.com/reference/programmable-logic/guides/install-cable-drivers" target="_blank">Install Cable Drivers</a>
 and know that we do not offer support for these non-ADI related issues.</p>
 </div>
 </div>
@@ -1448,7 +1448,7 @@ RAM memory to build your FPGA design.</p>
 (XCVU9P device) requires 20GB (typical memory) and a peak of 32GB RAM
 memory. The following link shows the typical and peak Vivado memory usage
 per target device:
-<a class="icon link reference external" href="https://www.xilinx.com/products/design-tools/vivado/vivado-ml.html#memory" target="_blank">MemoryUsage</a>.</p>
+<a class="icon xilinx reference external" href="https://www.xilinx.com/products/design-tools/vivado/vivado-ml.html#memory" target="_blank">MemoryUsage</a>.</p>
 <p>This problem can be solved if a linux Swap file is created. You can
 find more information about what a swap file is at this link:
 <a class="icon link reference external" href="https://linuxize.com/post/create-a-linux-swap-file/" target="_blank">SwapFile</a></p>
@@ -1740,7 +1740,7 @@ version of library infrastructure support.</p>
 <p>Currently, we are supporting the
 <a class="icon link reference external" href="https://analogdevicesinc.github.io/hdl/projects/ad738x_fmc/index.html" target="_blank">ad738x_fmc</a>
 project for the <strong>LFCPNX-EVN</strong> carrier board, in the
-<a class="icon link reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/projects/ad738x_fmc/lfcpnx" target="_blank">hdl/projects/ad738x_fmc/lfcpnx</a> folder.
+<a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/projects/ad738x_fmc/lfcpnx" target="_blank">hdl/projects/ad738x_fmc/lfcpnx</a> folder.
 For Lattice, there are separate tools for creating
 a block design <strong>(Propel Builder)</strong> and building an HDL design <strong>(Radiant)</strong>.</p>
 </div>
@@ -1867,13 +1867,13 @@ make sure you add a $finish criterion for PASS or $error + $stop for
 FAIL in one of the simulation source files (.sv) in one of the VIPs
 (Verification IPs) to end the simulation for the design.</p></li>
 </ul>
-<p>These make rules require a <a class="icon link reference external" href="https://github.com/analogdevicesinc/hdl/blob/main/projects/ad738x_fmc/lfcpnx/system_v_pb.tcl" target="_blank">system_v_pb.tcl</a>
+<p>These make rules require a <a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/blob/main/projects/ad738x_fmc/lfcpnx/system_v_pb.tcl" target="_blank">system_v_pb.tcl</a>
 simulation block-design file in the project directory. The file
 must instantiate the DUT together with any VIPs or simulation-only helper IPs
 so Propel Builder can emit the corresponding Questasim setup. Package those
 helpers as described in <a class="reference internal" href="../ip_cores/creating_new_ip/#ip-sim-models"><span class="std std-ref">Simulation IPs (Lattice Propel Builder / QuestaSim)</span></a> to ensure their VLNV uses the
 <code class="docutils literal notranslate"><span class="pre">sim_model</span></code> library; the SPI Engine VIP under
-<a class="icon link reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/library/spi_engine/sim/spi_sdo_sin_tb" target="_blank">library/spi_engine/sim/spi_sdo_sin_tb</a>
+<a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/library/spi_engine/sim/spi_sdo_sin_tb" target="_blank">library/spi_engine/sim/spi_sdo_sin_tb</a>
 shows the expected structure and naming.</p>
 <p>In addition, most systems need a generated
 <code class="docutils literal notranslate"><span class="pre">SYSMEM_INIT_FILE</span></code> (custom make parameter) for memory initialization
@@ -1881,7 +1881,7 @@ shows the expected structure and naming.</p>
 (<code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">SIMULATION=y</span></code>) if the project is a RISC-V based system. The
 SIMULATION=y flag sets a NO_OS_LATTICE_SIMULATION define which currently is
 used to reduce/limit the software delays for faster simulation.</p>
-<p>The <a class="icon link reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/projects/ad738x_fmc/lfcpnx" target="_blank">hdl/projects/ad738x_fmc/lfcpnx</a>
+<p>The <a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/projects/ad738x_fmc/lfcpnx" target="_blank">hdl/projects/ad738x_fmc/lfcpnx</a>
 project contains a complete reference setup (including <code class="docutils literal notranslate"><span class="pre">system_v_pb.tcl</span></code> and
 the exported simulation IPs) that you can reuse for new Lattice/Questasim flows.</p>
 <p>For Lattice simulation (Questasim), ensure that the <code class="docutils literal notranslate"><span class="pre">SALT_LICENSE_SERVER</span></code>
@@ -1913,7 +1913,7 @@ builds via <code class="docutils literal notranslate"><span class="pre">LM_LICEN
 <li><p>Copy the generated SGE folder from
 <code class="docutils literal notranslate"><span class="pre">hdl/projects/ad738x_fmc/lfcpnx/_bld/ad738x_fmc_lfcpnx/</span></code>
 to the corresponding no-OS project root (for example,
-<a class="icon link reference external" href="https://github.com/analogdevicesinc/no-OS/tree/ad738x_fmcz_lattice/projects/ad738x_fmcz" target="_blank">no-OS/projects/ad738x_fmcz</a>).</p></li>
+<a class="icon git reference external" href="https://github.com/analogdevicesinc/no-OS/tree/ad738x_fmcz_lattice/projects/ad738x_fmcz" target="_blank">no-OS/projects/ad738x_fmcz</a>).</p></li>
 <li><p>Build the no-OS project with simulation enabled:</p>
 <div class="code-shell"><div><div class="no-select float-left highlight-default notranslate"><div class="highlight"><pre><span></span>~$
 </pre></div>
@@ -1996,7 +1996,7 @@ XML (for the boot loader and bare-metal software) and <strong>build_info.txt</st
 <p>If the timing is not met, the job is exported as <strong>system_top_bad_timing.job</strong>
 and the build fails.</p>
 <p>The PolarFire SoC boot loader, the
-<a class="icon link reference external" href="https://github.com/polarfire-soc/hart-software-services" target="_blank">Hart Software Services</a>
+<a class="icon git reference external" href="https://github.com/polarfire-soc/hart-software-services" target="_blank">Hart Software Services</a>
 (HSS), is built with the MSS configuration of the project by <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">hss</span></code>, into
 <code class="docutils literal notranslate"><span class="pre">_bld/hss</span></code>.
 <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">hss-job</span></code> also exports the programming job with the HSS in the eNVM
@@ -2308,14 +2308,14 @@ may or may not work across versions. We can only assure you that they are
 tested and <strong>work only for the versions we specify</strong>.</p>
 <p>The projects are usually upgraded to the latest tools after they are
 publicly released. The used tool versions can be found in the
-<a class="icon link reference external" href="https://github.com/analogdevicesinc/hdl/releases" target="_blank">release notes</a>
+<a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/releases" target="_blank">release notes</a>
 for each branch. The script, which builds the project always double
 checks the used tools version, and notifies the user if he or she is trying
 to use an unsupported version of tools.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>There are several ways to find out which tool version you should use.
-The easiest way is to check the <a class="icon link reference external" href="https://github.com/analogdevicesinc/hdl/releases" target="_blank">release
+The easiest way is to check the <a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/releases" target="_blank">release
 notes</a>. You may
 also check out or browse the desired branch, and verify the tool version
 in the base Tcl script or in hdl/scripts/adi_env.tcl

@@ -8,8 +8,8 @@
 
     <title>FMCOMMS11 HDL project &#8212; HDL  documentation</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../_static/app.min.css?v=ee5f9556" />
-    <script async="async" src="../../_static/app.umd.js?v=caf7608a"></script>
+    <link rel="stylesheet" type="text/css" href="../../_static/app.min.css?v=081d7bdb" />
+    <script async="async" src="../../_static/app.umd.js?v=6d6e615b"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <link rel="icon" href="../../_static/icon.svg"/>
     <link rel="index" title="Index" href="../../genindex/" />
@@ -449,10 +449,10 @@ push data using high data rates. In case of the ZC706 carrier board, the
 RX buffer depth is 1Gbyte, and TX buffer depth is 1Mbyte. This depths can
 be swapped if required.</p>
 <p>By default, the <a class="icon adi reference external" href="https://www.analog.com/AD9162" target="_blank">AD9162</a> is configured in complex mode with 8 lanes (see
-<a class="icon link reference external" href="https://www.analog.com/media/en/technical-documentation/data-sheets/AD9161-9162.pdf" target="_blank">Table 16</a>
+<a class="icon adi reference external" href="https://www.analog.com/media/en/technical-documentation/data-sheets/AD9161-9162.pdf" target="_blank">Table 16</a>
 in data sheet), and the <a class="icon adi reference external" href="https://www.analog.com/AD9625" target="_blank">AD9625</a> is configured in generic operation mode
 with 8 lanes (see
-<a class="icon link reference external" href="https://www.analog.com/media/en/technical-documentation/data-sheets/AD9625.pdf" target="_blank">Table 16</a>
+<a class="icon adi reference external" href="https://www.analog.com/media/en/technical-documentation/data-sheets/AD9625.pdf" target="_blank">Table 16</a>
 in data sheet). Both JESD204 interfaces run in Subclass 0.</p>
 <p>Other configurations can be used too, but the user needs to make sure that
 all the parties (clock chip, converters and FPGA JESD204 IPs) of the interface
@@ -473,7 +473,7 @@ are reconfigured accordingly.</p>
 <section id="supported-carriers">
 <h2>Supported carriers<a class="headerlink" href="#supported-carriers" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><a class="icon link reference external" href="https://www.xilinx.com/ZC706" target="_blank">ZC706</a> on FMC HPC</p></li>
+<li><p><a class="icon xilinx reference external" href="https://www.xilinx.com/ZC706" target="_blank">ZC706</a> on FMC HPC</p></li>
 </ul>
 </section>
 <section id="block-design">
@@ -692,7 +692,7 @@ the project, the carrier board is automatically detected. The constraint files
 and custom modules instantiated directly in the <em>system_top</em> module must be added
 to the project files list.</p>
 <p>These will be explained further on an example, <a class="icon adi reference external" href="https://www.analog.com/AD-FMCOMMS11-EBZ" target="_blank">FMCOMMS11</a>
-on <a class="icon link reference external" href="https://www.xilinx.com/ZC706" target="_blank">ZC706</a> FPGA carrier.</p>
+on <a class="icon xilinx reference external" href="https://www.xilinx.com/ZC706" target="_blank">ZC706</a> FPGA carrier.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>source ../../scripts/adi_env.tcl
 source $ad_hdl_dir/projects/scripts/adi_project.tcl
 source $ad_hdl_dir/projects/scripts/adi_board.tcl
@@ -724,7 +724,7 @@ in the <em>system_top</em> module.</p>
 width of the PL DDR Offload. Note, if the FIFO is using the PL side DDR
 interface, the address width parameter can be ignored, and the FIFO will
 have an equal depth with the DDR memory. (e.g. in case of the
-<a class="icon link reference external" href="https://www.xilinx.com/ZC706" target="_blank">ZC706</a> board is 1Gbyte).</p>
+<a class="icon xilinx reference external" href="https://www.xilinx.com/ZC706" target="_blank">ZC706</a> board is 1Gbyte).</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1">## Offload attributes</span>
 <span class="nb">set</span> <span class="n">adc_offload_type</span> <span class="mi">1</span>                      <span class="p">;</span> <span class="c1">## PL_DDR</span>
 <span class="nb">set</span> <span class="n">adc_offload_size</span> <span class="p">[</span><span class="n">expr</span> <span class="mi">1024</span><span class="o">*</span><span class="mi">1024</span><span class="o">*</span><span class="mi">1024</span><span class="p">]</span>  <span class="p">;</span> <span class="c1">## 1 GB</span>
@@ -817,7 +817,7 @@ second <a class="reference internal" href="../../library/axi_adxcvr/#axi-adxcvr"
 <a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/tree/main/projects/fmcomms11/common/fmcomms11_bd.tcl" target="_blank">projects/fmcomms11/common/fmcomms11_bd.tcl</a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p><a class="icon link reference external" href="https://www.xilinx.com/products/intellectual-property/ef-di-jesd204-phy.html" target="_blank">AMD Xilinx JESD204 PHY</a> IP can be used as an alternative to
+<p><a class="icon xilinx reference external" href="https://www.xilinx.com/products/intellectual-property/ef-di-jesd204-phy.html" target="_blank">AMD Xilinx JESD204 PHY</a> IP can be used as an alternative to
 implementing the physical layer, as it’s part of Vivado without
 additional licensing. We currently don’t provide software support for
 the AMD Xilinx IP. The drawback when using the Xilinx IP is that it
@@ -1236,17 +1236,17 @@ the HDL repository.</p>
 </section>
 <section id="support">
 <h2>Support<a class="headerlink" href="#support" title="Link to this heading"></a></h2>
-<p><a class="icon link reference external" href="https://www.analog.com/en/index.html" target="_blank">Analog Devices, Inc.</a> will provide <strong>limited</strong> online support for anyone
-using the <a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/" target="_blank">reference design</a> with <a class="icon link reference external" href="https://www.analog.com/en/index.html" target="_blank">ADI</a> components via the
+<p><a class="icon adi reference external" href="https://www.analog.com/en/index.html" target="_blank">Analog Devices, Inc.</a> will provide <strong>limited</strong> online support for anyone
+using the <a class="icon git reference external" href="https://github.com/analogdevicesinc/hdl/" target="_blank">reference design</a> with <a class="icon adi reference external" href="https://www.analog.com/en/index.html" target="_blank">ADI</a> components via the
 <a class="icon ez reference external" href="https://ez.analog.com/fpga" target="_blank">EngineerZone</a> FPGA reference designs forum.</p>
-<p>For questions regarding the <a class="icon link reference external" href="https://www.analog.com/en/index.html" target="_blank">ADI</a> Linux device drivers, device trees, etc.
+<p>For questions regarding the <a class="icon adi reference external" href="https://www.analog.com/en/index.html" target="_blank">ADI</a> Linux device drivers, device trees, etc.
 from our <a class="icon git reference external" href="https://github.com/analogdevicesinc/linux/" target="_blank">Linux GitHub repository</a>, the team will offer support
 on the <a class="icon ez reference external" href="https://ez.analog.com/linux-software-drivers" target="_blank">EngineerZone</a> Linux software drivers forum.</p>
-<p>For questions concerning the <a class="icon link reference external" href="https://www.analog.com/en/index.html" target="_blank">ADI</a> No-OS drivers, from our
+<p>For questions concerning the <a class="icon adi reference external" href="https://www.analog.com/en/index.html" target="_blank">ADI</a> No-OS drivers, from our
 <a class="icon git reference external" href="https://github.com/analogdevicesinc/no-OS/" target="_blank">No-OS GitHub repository</a>, the team will offer support on the
 <a class="icon ez reference external" href="https://ez.analog.com/microcontroller-no-os-drivers" target="_blank">EngineerZone</a> microcontroller No-OS drivers forum.</p>
 <p>It should be noted, that the older the tools’ versions and release branches
-are, the lower the chances to receive support from <a class="icon link reference external" href="https://www.analog.com/en/index.html" target="_blank">ADI</a> engineers.</p>
+are, the lower the chances to receive support from <a class="icon adi reference external" href="https://www.analog.com/en/index.html" target="_blank">ADI</a> engineers.</p>
 </section>
 </section>
 
