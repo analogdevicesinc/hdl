@@ -46,7 +46,10 @@ module spi_engine_execution #(
   parameter ECHO_SCLK = 0,
   parameter [1:0] SDI_DELAY = 2'b00,
   parameter DDR_EN = 0,
-  parameter FPGA_TECHNOLOGY = 0
+  parameter FPGA_TECHNOLOGY = 0,
+  parameter FPGA_FAMILY = 0,
+  parameter SPEED_GRADE = 0,
+  parameter DEV_PACKAGE = 0
 ) (
   input clk,
   input resetn,

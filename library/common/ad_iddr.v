@@ -84,8 +84,8 @@ module ad_iddr #(
 
     // ALTDDIO_IN is the legacy DDR input megafunction for older Intel
     // device families (Cyclone IV/V, Arria II/V, Stratix IV/V).
-    // For newer Intel families (Arria 10+), the GPIO Intel FPGA IP
-    // (altera_gpio) is used instead - instantiated via _hw.tcl, not here.
+    // For newer Intel families (Cyclone 10 GX, Arria 10+), the GPIO Intel
+    // FPGA IP (altera_gpio) is used instead, see g_altera_gpio.
 
     altddio_in #(
       .width                  (1),
@@ -117,9 +117,24 @@ module ad_iddr #(
 
   end else begin : g_behavioral
 
-    // Behavioral fallback for simulation (FPGA_TECHNOLOGY == 0) and for
-    // Intel Arria 10+ families (102-105) where the actual DDIO is handled
-    // by the altera_gpio IP instantiated in spi_engine_execution_hw.tcl.
+    // Behavioral fallback for simulation (FPGA_TECHNOLOGY == 0), for unknown
+    // technologies and, for now, for the Intel Arria 10, Stratix 10, Agilex 7
+    // and Agilex 5 families (FPGA_TECHNOLOGY 103-106).
+    //
+    // TODO: use the GPIO Intel FPGA IP (altera_gpio) in DDIO input mode with
+    // asynchronous clear for the Intel families above (keep the condition in
+    // sync with spi_engine_execution_hw.tcl), i.e. a branch like
+    //   else if (FPGA_TECHNOLOGY >= 103)   // Arria 10 and newer
+    // instantiating spi_engine_iddr_gpio (created by add_hdl_instance in
+    // spi_engine_execution_hw.tcl) with
+    //   .ck (clk), .aclr (rst), .pad_in (data_in), .dout ({data_n, data_p}).
+    // It is not enabled yet because the altera_gpio has no OPPOSITE_EDGE
+    // mode: both outputs update on the falling edge (GPIO IP user guide,
+    // Figure 41), so data_p reaches the fabric half a clock period later than
+    // with the Xilinx IDDR, and the half-cycle path to the rising edge
+    // registers is not constrained. The consumer logic in
+    // spi_engine_execution_shiftreg.v must be checked against this timing.
+    // Cyclone 10 (FPGA_TECHNOLOGY 102) is excluded: GX and LP share the code.
     // OPPOSITE_EDGE: Q1 on posedge, Q2 on negedge - no pipeline latency.
 
     reg data_p_r;
