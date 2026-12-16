@@ -10,8 +10,9 @@ evaluation boards.
 
 This documentation explains the HDL resources of these reference designs.
 
-Contents
--------------------------------------------------------------------------------
+.. rubric:: Contents
+   :heading-level: 2
+   :class: only-screen
 
 .. toctree::
    :hidden:

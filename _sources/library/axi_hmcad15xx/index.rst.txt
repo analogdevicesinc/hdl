@@ -52,17 +52,6 @@ Configuration Parameters
      - Used to select between FPGA devices, auto set in project.
    * - NUM_CHANNELS
      - Used when selecting channel mode Single/Dual/Quad.
-   * - FPGA_FAMILY
-     - Used to select the family variant of the FPGA device, auto set
-       in project.
-   * - SPEED_GRADE
-     - Used to set the FPGA’s speed-grade
-   * - DEV_PACKAGE
-     - Value describing the device package. The package might affect high-speed
-       interfaces
-   * - ADC_DATAPATH_DISABLE
-     - If set, the datapath processing is not generated and output data is
-       taken directly from the HMCAD15XX
    * - IO_DELAY_GROUP
      - The delay group name which is set for the delay controller
    * - IODELAY_CTRL
