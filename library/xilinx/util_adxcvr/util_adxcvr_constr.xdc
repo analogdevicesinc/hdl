@@ -32,51 +32,73 @@
 ## THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ###############################################################################
 
-set_property ASYNC_REG TRUE -quiet [get_cells -hier -filter {name =~ *up_rx_rst_done*}]
-set_property ASYNC_REG TRUE -quiet [get_cells -hier -filter {name =~ *up_tx_rst_done*}]
-set_property ASYNC_REG TRUE -quiet [get_cells -hier -filter {name =~ *rx_rate*}]
-set_property ASYNC_REG TRUE -quiet [get_cells -hier -filter {name =~ *tx_rate*}]
+set_property ASYNC_REG TRUE -quiet [get_cells -quiet -hier -filter {name =~ *up_rx_rst_done*}]
+set_property ASYNC_REG TRUE -quiet [get_cells -quiet -hier -filter {name =~ *up_tx_rst_done*}]
+set_property ASYNC_REG TRUE -quiet [get_cells -quiet -hier -filter {name =~ *rx_rate*}]
+set_property ASYNC_REG TRUE -quiet [get_cells -quiet -hier -filter {name =~ *tx_rate*}]
 
-set_false_path -to [get_cells -hier -filter {name =~ *up_rx_rst_done_m1_reg && IS_SEQUENTIAL}]
-set_false_path -to [get_cells -hier -filter {name =~ *up_tx_rst_done_m1_reg && IS_SEQUENTIAL}]
-set_false_path -to [get_cells -hier -filter {name =~ *rx_rate_m1_reg* && IS_SEQUENTIAL}]
-set_false_path -to [get_cells -hier -filter {name =~ *tx_rate_m1_reg* && IS_SEQUENTIAL}]
+set_false_path -quiet -to [get_cells -quiet -hier -filter {name =~ *up_rx_rst_done_m1_reg && IS_SEQUENTIAL}]
+set_false_path -quiet -to [get_cells -quiet -hier -filter {name =~ *up_tx_rst_done_m1_reg && IS_SEQUENTIAL}]
+set_false_path -quiet -to [get_cells -quiet -hier -filter {name =~ *rx_rate_m1_reg* && IS_SEQUENTIAL}]
+set_false_path -quiet -to [get_cells -quiet -hier -filter {name =~ *tx_rate_m1_reg* && IS_SEQUENTIAL}]
 
-set_multicycle_path 2 -setup \
+set_multicycle_path 2 -setup -quiet \
   -from [get_cells -quiet -hier -filter {name =~ *rx_rate_m2_reg* && IS_SEQUENTIAL}]
-set_multicycle_path 1 -hold \
+set_multicycle_path 1 -hold -quiet \
   -from [get_cells -quiet -hier -filter {name =~ *rx_rate_m2_reg* && IS_SEQUENTIAL}]
 
-set_multicycle_path 2 -setup \
+set_multicycle_path 2 -setup -quiet \
   -from [get_cells -quiet -hier -filter {name =~ *tx_rate_m2_reg* && IS_SEQUENTIAL}]
-set_multicycle_path 1 -hold \
+set_multicycle_path 1 -hold -quiet \
   -from [get_cells -quiet -hier -filter {name =~ *tx_rate_m2_reg* && IS_SEQUENTIAL}]
 
 # sync bits i_sync_bits_tx_prbs_in
-set_false_path \
+set_false_path -quiet \
   -to [get_cells -quiet -hier *cdc_sync_stage1_reg* \
     -filter {NAME =~ *i_sync_bits_tx_prbs_in* && IS_SEQUENTIAL}
     ]
 
 # sync bits i_sync_bits_rx_prbs_in
-set_false_path \
+set_false_path -quiet \
   -to [get_cells -quiet -hier *cdc_sync_stage1_reg* \
     -filter {NAME =~ *i_sync_bits_rx_prbs_in* && IS_SEQUENTIAL}
     ]
 
 # sync bits i_sync_bits_rx_prbs_out
-set_false_path \
+set_false_path -quiet \
   -to [get_cells -quiet -hier *cdc_sync_stage1_reg* \
     -filter {NAME =~ *i_sync_bits_rx_prbs_out* && IS_SEQUENTIAL}
     ]
 
 # sync bits i_sync_bits_rx_bufstatus_in
-set_false_path \
+set_false_path -quiet \
   -to [get_cells -quiet -hier *cdc_sync_stage1_reg* \
     -filter {NAME =~ *i_sync_bits_rx_bufstatus_in* && IS_SEQUENTIAL}
     ]
 
 # sync bits i_sync_bits_bufstatus_out
-set_false_path \
+set_false_path -quiet \
   -to [get_cells -quiet -hier *cdc_sync_stage1_reg* \
     -filter {NAME =~ *i_sync_bits_bufstatus_out* && IS_SEQUENTIAL}]
+
+# Versal: the up_ch_* registers drive asynchronous Wizard and GT ports or a
+# synchronizer, and the status inputs are synchronized here
+set_false_path -quiet \
+  -from [get_cells -quiet -hier -filter {NAME =~ *i_versal/*up_ch_* && IS_SEQUENTIAL}]
+
+set_false_path -quiet \
+  -to [get_cells -quiet -hier *cdc_sync_stage1_reg* \
+    -filter {NAME =~ *i_versal/*i_up_sync_* && IS_SEQUENTIAL}]
+
+set_property ASYNC_REG TRUE -quiet \
+  [get_cells -quiet -hier *cdc_sync_stage*_reg* \
+    -filter {(NAME =~ *i_versal/*i_up_sync_* || NAME =~ *i_versal/*i_rx_sync_*) && IS_SEQUENTIAL}]
+
+# Versal GTM: the GT adapters synchronize the asynchronous link reset done
+set_false_path -quiet \
+  -to [get_cells -quiet -hier *cdc_sync_stage1_reg* \
+    -filter {(NAME =~ *i_versal/*i_sync_i_reset* || NAME =~ *i_versal/*i_sync_o_reset*) && IS_SEQUENTIAL}]
+
+set_property ASYNC_REG TRUE -quiet \
+  [get_cells -quiet -hier *cdc_sync_stage*_reg* \
+    -filter {(NAME =~ *i_versal/*i_sync_i_reset* || NAME =~ *i_versal/*i_sync_o_reset*) && IS_SEQUENTIAL}]

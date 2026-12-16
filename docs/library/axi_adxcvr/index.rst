@@ -118,7 +118,8 @@ Parameters
    * - NUM_OF_LANES
      - The number of lanes (primitives) used in this link
    * - XCVR_TYPE
-     - Define the current GT type, GTXE2(2), GTHE3(5), GTHE4(7)
+     - Define the current GT type, GTXE2(2), GTHE3(5), GTHE4(7); on Versal
+       GTYE5(11), GTYP(12), GTME5(13)
    * - FPGA_TECHNOLOGY
      - Encoded value describing the technology/generation of the FPGA device
        (7series/ultrascale)
@@ -171,6 +172,17 @@ Register Map
    :name: XCVR
    :no-type-info:
 
+On Versal the map also has the quad register window, the built lane rates
+(RATE_TABLE_n, REF_CLK_KHZ) and the lane to quad slots (LANE_SLOT_n); the
+SYNTH_VERSAL register reports the synthesized Versal configuration. RATE selects one of the
+built lane rates and applies on the next RESETN release. See
+:ref:`UTIL_ADXCVR <util_adxcvr>` for how the Versal transceivers are built.
+
+SYNTH_VERSAL bits 18:16 report what the core supports on Versal. On GTYE5 and
+GTYP an RX instance sets all three: eye scan through the quad registers (16),
+LPM/DFE selection through CONTROL.LPM_DFE_N (17) and PRBS through PRBS_CNTRL and
+PRBS_STATUS (18). A TX instance sets only bit 18. GTME5 sets none of them.
+
 .. _software-guidelines-1:
 
 Software Guidelines
@@ -181,6 +193,14 @@ The software is expected to write necessary control parameters to LPM_DFE_N,
 RATE, SYSCLK_SEL, OUTCLK_SEL register bits and then set RESETN bit to 0x1.
 After that, monitor the STATUS bit to be set. There are no other requirements
 for initialization.
+
+On Versal GTYE5 and GTYP, LPM_DFE_N drives the RXLPMEN port of every RX lane.
+The Wizard generates the GT attributes for DFE, so the block design sets
+LPM_OR_DFE_N to 0 on these RX instances and the lanes start in DFE. Software may
+select LPM; the attributes stay the DFE ones (AMD recommends a Wizard line rate
+configuration, selected through RATE, for an LPM attribute set). Change
+LPM_DFE_N while RESETN is 0x0, so that the following RESETN release resets the
+lanes in the new mode.
 
 The DRP access is identical for common and channel interfaces. The SEL bits may
 be set to a specific transceiver lane or 0xff to broadcast. A write to the
@@ -317,6 +337,42 @@ RX link procedure
    the PRBSERR alone is sufficient. If PRBSERR is set, check with DRP accesses
    the internal error counter to get the number of errors received. See the
    transceiver guide for details.
+
+Versal GTYE5 and GTYP
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The registers work as on UltraScale and SYNTH_VERSAL bit 18 is set. PRBSSEL
+uses the UltraScale GTY encoding: 1 PRBS-7, 2 PRBS-9, 3 PRBS-15, 4 PRBS-23,
+5 PRBS-31; the TX generator also has 8 (user pattern) and 9, 10 (square waves).
+PRBS_STATUS combines all lanes: PRBSLOCKED is set when every lane is locked,
+PRBSERR when any lane saw an error since the last PRBSCNTRESET. PRBSCNTRESET
+reaches a lane's RXPRBSCNTRESET only while the lane is out of reset and its
+reset is done, as AM002 requires the port to be Low during a GTRXRESET; it
+always clears PRBSERR.
+
+There is no DRP. The 64-bit error counter of a lane is in the quad registers,
+PRBSERR_LSB at 0x085C and PRBSERR_MSB at 0x085D for channel 0 (add 0x100 per
+channel); read the LSB first. PRBSCNTRESET clears it. The quad and channel of a
+lane come from LANE_SLOT_n.
+
+With 64B/66B the TX generator runs with the asynchronous gearbox left on:
+setting PRBSSEL is enough, no reset is needed. The gearbox bypass steps of
+AM002 (Using TX Pattern Generator: USE_GB, TXBUF_BYPASS_MODE and TXOUTCLKCTL)
+make the lanes send a 2 UI square wave whatever PRBSSEL is, as measured on
+GTYE5.
+
+PRBSFORCEERR has no effect on Versal, where AM002 reserves the TXPRBSFORCEERR
+port. Errors are injected through the QREG attribute A_TXPRBSFORCEERR
+(CH*_TX_CRC_CFG0[7] on GTY, CH*_CHL_RSV_CFG1[5] on GTYP); TX_PRBS_FORCE_MODE
+(CH*_TX_PCS_CFG1[31]) selects one error per cycle or per rising edge.
+
+ES_RESET bit n drives the EYESCANRESET port of lane n.
+
+STATUS.BUFSTATUS reports the GT buffers. On an RX instance bit 5 is set when a
+lane's RXBUFSTATUS reported an underflow (3'b101) and bit 6 an overflow
+(3'b110); both stay set until BUFSTATUS_RST. On a TX instance both bits follow
+TXBUFSTATUS[1], the TX FIFO over- or underflow, which the GT holds until the
+next TX reset.
 
 Software Support
 --------------------------------------------------------------------------------

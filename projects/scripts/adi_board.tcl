@@ -32,6 +32,10 @@
 ## THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ###############################################################################
 
+if {[info exists ad_hdl_dir]} {
+  source $ad_hdl_dir/library/xilinx/scripts/adi_xcvr_versal.tcl
+}
+
 ## Global variables for interconnect interface indexing
 #
 set sys_hpc0_interconnect_index -1
@@ -365,6 +369,10 @@ proc ad_xcvrcon {u_xcvr a_xcvr a_jesd {lane_map {}} {link_clk {}} {device_clk {}
   }
   set link_mode $link_mode_u
 
+  if {$xcvr_type == 0 && [regexp {^xcv[ecmph]} [get_property PART [current_project]]]} {
+    error "ERROR: ad_xcvrcon: $u_xcvr has no XCVR_TYPE on a Versal part; set its CONFIG.XCVR_TYPE to 11 (GTY), 12 (GTYP) or 13 (GTM)"
+  }
+
   set jesd204_bd_type [get_property TYPE [get_bd_cells $a_jesd]]
 
   if {$jesd204_bd_type == "hier"} {
@@ -415,6 +423,24 @@ proc ad_xcvrcon {u_xcvr a_xcvr a_jesd {lane_map {}} {link_clk {}} {device_clk {}
 
   if {$num_of_max_lanes != -1} {
     set max_no_of_lanes $num_of_max_lanes
+  }
+
+  if {$xcvr_type >= 11} {
+    if {$partial_lane_map != {}} {
+      error "ERROR: ad_xcvrcon: partial_lane_map is not supported on Versal ($u_xcvr)"
+    }
+    if {$link_mode_u != $link_mode_a} {
+      error "ERROR: LINK_MODE mismatch between $u_xcvr ($link_mode_u) and $a_xcvr ($link_mode_a)"
+    }
+    set slots {}
+    for {set n 0} {$n < $no_of_lanes} {incr n} {
+      if {$lane_map != {}} {
+        lappend slots [lindex $lane_map $n]
+      } else {
+        lappend slots [expr {$n + $index}]
+      }
+    }
+    ad_xcvr_versal_prepare $u_xcvr $a_xcvr $tx_or_rx_n $qpll_enable $slots $index
   }
   create_bd_port -dir I $m_sysref
   create_bd_port -from [expr $num_of_links - 1] -to 0 -dir ${ctrl_dir} $m_sync
@@ -535,7 +561,7 @@ proc ad_xcvrcon {u_xcvr a_xcvr a_jesd {lane_map {}} {link_clk {}} {device_clk {}
         }
       }
 
-      if {(($n%4) == 0) && ($qpll_enable == 1)} {
+      if {($xcvr_type < 11) && (($n%4) == 0) && ($qpll_enable == 1)} {
         ad_connect  ${a_xcvr}/up_cm_${n} ${u_xcvr}/up_cm_${m}
       }
       ad_connect  ${a_xcvr}/up_ch_${n} ${u_xcvr}/up_${txrx}_${phys_lane}
@@ -580,6 +606,13 @@ proc ad_xcvrcon {u_xcvr a_xcvr a_jesd {lane_map {}} {link_clk {}} {device_clk {}
           }
 	}
       }
+    }
+  }
+
+  if {$xcvr_type >= 11} {
+    set quads [get_property CONFIG.NUM_OF_QUADS [get_bd_cells $a_xcvr]]
+    for {set w 0} {$w < $quads} {incr w} {
+      ad_connect  ${a_xcvr}/up_qm_$w ${u_xcvr}/up_qm_${txrx}_[expr {$index / 4 + $w}]
     }
   }
 

@@ -32,12 +32,8 @@
 ## THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ###############################################################################
 
-if {![info exists ADI_PHY_SEL]} {
-  set ADI_PHY_SEL 1
-}
-
-if {![info exists EXTERNAL_LINK_CLK]} {
-  set EXTERNAL_LINK_CLK 0
+if {![info exists XCVR_NON_CONSECUTIVE_QUADS]} {
+  set XCVR_NON_CONSECUTIVE_QUADS 0
 }
 
 source $ad_hdl_dir/projects/common/xilinx/data_offload_bd.tcl
@@ -115,13 +111,19 @@ proc ad_next_pow2 {value} {
 }
 
 # These are max values specific to the board
-set MAX_RX_LANES_PER_LINK 12
-set MAX_TX_LANES_PER_LINK 12
+if {![info exists MAX_RX_LANES_PER_LINK]} {
+  set MAX_RX_LANES_PER_LINK 12
+}
+if {![info exists MAX_TX_LANES_PER_LINK]} {
+  set MAX_TX_LANES_PER_LINK 12
+}
 set MAX_RX_LINKS [expr $ASYMMETRIC_A_B_MODE ? 1 : 2]
 set MAX_TX_LINKS [expr $ASYMMETRIC_A_B_MODE ? 1 : 2]
 set MAX_RX_LANES [expr $MAX_RX_LANES_PER_LINK*$MAX_RX_LINKS]
 set MAX_TX_LANES [expr $MAX_TX_LANES_PER_LINK*$MAX_TX_LINKS]
-set MAX_APOLLO_LANES 24
+if {![info exists MAX_APOLLO_LANES]} {
+  set MAX_APOLLO_LANES 24
+}
 
 # RX parameters
 set RX_NUM_LINKS $ad_project_params(RX_NUM_LINKS)
@@ -289,7 +291,7 @@ create_bd_port -dir O -from 3 -to 0 adf4030_trig_channel
 
 ##AXI_HSCI IP
 if {$HSCI_ENABLE} {
-  if {$ADI_PHY_SEL} {
+  if {$sys_zynq != 3} {
     create_bd_port -dir O selectio_clk_in
     create_bd_port -dir O hsci_pll_reset
     create_bd_port -dir O -from 7 -to 0 hsci_menc_clk
@@ -441,143 +443,61 @@ if {$ASYMMETRIC_A_B_MODE} {
   set MAX_TX_LANE_RATE $TX_LANE_RATE
 }
 
-if {$ADI_PHY_SEL} {
-  source $ad_hdl_dir/library/xilinx/scripts/xcvr_automation.tcl
-  global xcvr_config_paths
+source $ad_hdl_dir/library/xilinx/scripts/xcvr_automation.tcl
+global xcvr_config_paths
 
-  set util_adxcvr_parameters [adi_xcvr_parameters $xcvr_config_paths [list \
-    RX_NUM_OF_LANES $MAX_APOLLO_LANES \
-    TX_NUM_OF_LANES $MAX_APOLLO_LANES \
-    RX_LANE_RATE $MAX_RX_LANE_RATE \
-    TX_LANE_RATE $MAX_TX_LANE_RATE \
-    LINK_MODE $ENCODER_SEL \
-  ]]
-  ad_ip_instance util_adxcvr util_apollo_xcvr $util_adxcvr_parameters
-
-  ad_ip_instance axi_adxcvr axi_apollo_rx_xcvr
-  ad_ip_parameter axi_apollo_rx_xcvr CONFIG.ID 0
-  ad_ip_parameter axi_apollo_rx_xcvr CONFIG.LINK_MODE $ENCODER_SEL
-  ad_ip_parameter axi_apollo_rx_xcvr CONFIG.NUM_OF_LANES $RX_NUM_OF_LANES
-  ad_ip_parameter axi_apollo_rx_xcvr CONFIG.TX_OR_RX_N 0
-  ad_ip_parameter axi_apollo_rx_xcvr CONFIG.QPLL_ENABLE 0
-  ad_ip_parameter axi_apollo_rx_xcvr CONFIG.LPM_OR_DFE_N 1
-  ad_ip_parameter axi_apollo_rx_xcvr CONFIG.SYS_CLK_SEL 0x3 ; # QPLL0
-
-  ad_ip_instance axi_adxcvr axi_apollo_tx_xcvr
-  ad_ip_parameter axi_apollo_tx_xcvr CONFIG.ID 0
-  ad_ip_parameter axi_apollo_tx_xcvr CONFIG.LINK_MODE $ENCODER_SEL
-  ad_ip_parameter axi_apollo_tx_xcvr CONFIG.NUM_OF_LANES $TX_XCVR_NUM_OF_LANES
-  ad_ip_parameter axi_apollo_tx_xcvr CONFIG.TX_OR_RX_N 1
-  ad_ip_parameter axi_apollo_tx_xcvr CONFIG.QPLL_ENABLE 1
-  ad_ip_parameter axi_apollo_tx_xcvr CONFIG.SYS_CLK_SEL 0x3 ; # QPLL0
-} else {
-  source $ad_hdl_dir/library/xilinx/scripts/versal_xcvr_subsystem.tcl
-
-  # Reset gpios
-  create_bd_port -dir O gt_powergood
-  create_bd_port -dir I gt_reset
-  create_bd_port -dir I gt_reset_rx_datapath
-  create_bd_port -dir I gt_reset_rx_pll_and_datapath
-  create_bd_port -dir I gt_reset_tx_datapath
-  create_bd_port -dir I gt_reset_tx_pll_and_datapath
-  create_bd_port -dir O rx_resetdone
-  create_bd_port -dir O tx_resetdone
-
-  create_bd_port -dir I gt_b_reset
-  create_bd_port -dir I gt_b_reset_rx_datapath
-  create_bd_port -dir I gt_b_reset_rx_pll_and_datapath
-  create_bd_port -dir I gt_b_reset_tx_datapath
-  create_bd_port -dir I gt_b_reset_tx_pll_and_datapath
-  create_bd_port -dir O rx_b_resetdone
-  create_bd_port -dir O tx_b_resetdone
-
-  create_bd_port -dir I ref_clk_a
-  create_bd_port -dir I ref_clk_b
-  create_bd_port -dir I rx_sysref_0
-  create_bd_port -dir I tx_sysref_0
-  create_bd_port -dir I rx_sysref_12
-  create_bd_port -dir I tx_sysref_12
-  create_bd_port -dir O rx_sync_12
-  create_bd_port -dir I tx_sync_12
-  create_bd_port -dir O -from [expr $RX_NUM_LINKS - 1] -to 0 rx_sync_0
-  create_bd_port -dir I -from [expr $RX_NUM_LINKS - 1] -to 0 tx_sync_0
-
-  set REF_CLK_RATE $ad_project_params(REF_CLK_RATE)
-  set CONSECUTIVE_QUAD_MODE [expr { $ASYMMETRIC_A_B_MODE == 1 ? true : false }]
-  # instantiate versal phy
-  create_versal_jesd_xcvr_subsystem jesd204_phy $JESD_MODE $RX_NUM_OF_LANES $TX_NUM_OF_LANES $MAX_RX_LANE_RATE $MAX_TX_LANE_RATE $REF_CLK_RATE $TRANSCEIVER_TYPE RXTX $CONSECUTIVE_QUAD_MODE $EXTERNAL_LINK_CLK
-  # reset generator
-  ad_ip_instance proc_sys_reset rx_device_clk_rstgen
-  ad_connect rx_device_clk rx_device_clk_rstgen/slowest_sync_clk
-  ad_connect $sys_cpu_resetn rx_device_clk_rstgen/ext_reset_in
-
-  ad_ip_instance proc_sys_reset tx_device_clk_rstgen
-  ad_connect tx_device_clk tx_device_clk_rstgen/slowest_sync_clk
-  ad_connect $sys_cpu_resetn tx_device_clk_rstgen/ext_reset_in
-
-  ad_connect gt_reset jesd204_phy/gtreset_in
-  ad_connect gt_reset_rx_datapath jesd204_phy/gtreset_rx_datapath
-  ad_connect gt_reset_rx_pll_and_datapath jesd204_phy/gtreset_rx_pll_and_datapath
-  ad_connect gt_reset_tx_datapath jesd204_phy/gtreset_tx_datapath
-  ad_connect gt_reset_tx_pll_and_datapath jesd204_phy/gtreset_tx_pll_and_datapath
-  ad_connect rx_resetdone jesd204_phy/rx_resetdone
-  ad_connect tx_resetdone jesd204_phy/tx_resetdone
-
-  # gt powergood
-  ad_ip_instance ilconcat gt_powergood_concat [list \
-   NUM_PORTS 2 \
-  ]
-  ad_ip_instance ilreduced_logic gt_powergood_and [list \
-     C_SIZE 2 \
-  ]
-  ad_connect jesd204_phy/gtpowergood gt_powergood_concat/In0
-  if {!$ASYMMETRIC_A_B_MODE} {
-    ad_connect VCC gt_powergood_concat/In1
-  }
-  ad_connect gt_powergood_concat/dout gt_powergood_and/Op1
-  ad_connect gt_powergood_and/Res gt_powergood
+set util_adxcvr_parameters [list \
+  RX_NUM_OF_LANES $MAX_APOLLO_LANES \
+  TX_NUM_OF_LANES $MAX_APOLLO_LANES \
+  RX_LANE_RATE $MAX_RX_LANE_RATE \
+  TX_LANE_RATE $MAX_TX_LANE_RATE \
+  LINK_MODE $ENCODER_SEL \
+  NON_CONSECUTIVE_QUADS $XCVR_NON_CONSECUTIVE_QUADS \
+]
+if {[info exists ad_project_params(REF_CLK_RATE)]} {
+  lappend util_adxcvr_parameters REF_CLK_RATE $ad_project_params(REF_CLK_RATE)
 }
+# Set by the carrier when its part has more than one GT type, which
+# util_adxcvr cannot detect
+if {[info exists XCVR_TYPE]} {
+  lappend util_adxcvr_parameters XCVR_TYPE $XCVR_TYPE
+}
+ad_ip_instance util_adxcvr util_apollo_xcvr [adi_xcvr_parameters $xcvr_config_paths $util_adxcvr_parameters]
+
+ad_ip_instance axi_adxcvr axi_apollo_rx_xcvr
+ad_ip_parameter axi_apollo_rx_xcvr CONFIG.ID 0
+ad_ip_parameter axi_apollo_rx_xcvr CONFIG.LINK_MODE $ENCODER_SEL
+ad_ip_parameter axi_apollo_rx_xcvr CONFIG.NUM_OF_LANES $RX_NUM_OF_LANES
+ad_ip_parameter axi_apollo_rx_xcvr CONFIG.TX_OR_RX_N 0
+ad_ip_parameter axi_apollo_rx_xcvr CONFIG.QPLL_ENABLE 0
+ad_ip_parameter axi_apollo_rx_xcvr CONFIG.LPM_OR_DFE_N 1
+ad_ip_parameter axi_apollo_rx_xcvr CONFIG.SYS_CLK_SEL 0x3 ; # QPLL0
+
+ad_ip_instance axi_adxcvr axi_apollo_tx_xcvr
+ad_ip_parameter axi_apollo_tx_xcvr CONFIG.ID 0
+ad_ip_parameter axi_apollo_tx_xcvr CONFIG.LINK_MODE $ENCODER_SEL
+ad_ip_parameter axi_apollo_tx_xcvr CONFIG.NUM_OF_LANES [expr {$sys_zynq == 3 ? $TX_NUM_OF_LANES : $TX_XCVR_NUM_OF_LANES}]
+ad_ip_parameter axi_apollo_tx_xcvr CONFIG.TX_OR_RX_N 1
+ad_ip_parameter axi_apollo_tx_xcvr CONFIG.QPLL_ENABLE 1
+ad_ip_parameter axi_apollo_tx_xcvr CONFIG.SYS_CLK_SEL 0x3 ; # QPLL0
 
 if {$ASYMMETRIC_A_B_MODE} {
-  if ($ADI_PHY_SEL) {
-    ad_ip_instance axi_adxcvr axi_apollo_rx_b_xcvr
-    ad_ip_parameter axi_apollo_rx_b_xcvr CONFIG.ID 0
-    ad_ip_parameter axi_apollo_rx_b_xcvr CONFIG.LINK_MODE $ENCODER_SEL
-    ad_ip_parameter axi_apollo_rx_b_xcvr CONFIG.NUM_OF_LANES $RX_B_NUM_OF_LANES
-    ad_ip_parameter axi_apollo_rx_b_xcvr CONFIG.TX_OR_RX_N 0
-    ad_ip_parameter axi_apollo_rx_b_xcvr CONFIG.QPLL_ENABLE 0
-    ad_ip_parameter axi_apollo_rx_b_xcvr CONFIG.LPM_OR_DFE_N 1
-    ad_ip_parameter axi_apollo_rx_b_xcvr CONFIG.SYS_CLK_SEL 0x2 ; # QPLL1
+  ad_ip_instance axi_adxcvr axi_apollo_rx_b_xcvr
+  ad_ip_parameter axi_apollo_rx_b_xcvr CONFIG.ID 0
+  ad_ip_parameter axi_apollo_rx_b_xcvr CONFIG.LINK_MODE $ENCODER_SEL
+  ad_ip_parameter axi_apollo_rx_b_xcvr CONFIG.NUM_OF_LANES $RX_B_NUM_OF_LANES
+  ad_ip_parameter axi_apollo_rx_b_xcvr CONFIG.TX_OR_RX_N 0
+  ad_ip_parameter axi_apollo_rx_b_xcvr CONFIG.QPLL_ENABLE 0
+  ad_ip_parameter axi_apollo_rx_b_xcvr CONFIG.LPM_OR_DFE_N 1
+  ad_ip_parameter axi_apollo_rx_b_xcvr CONFIG.SYS_CLK_SEL 0x2 ; # QPLL1
 
-    ad_ip_instance axi_adxcvr axi_apollo_tx_b_xcvr
-    ad_ip_parameter axi_apollo_tx_b_xcvr CONFIG.ID 0
-    ad_ip_parameter axi_apollo_tx_b_xcvr CONFIG.LINK_MODE $ENCODER_SEL
-    ad_ip_parameter axi_apollo_tx_b_xcvr CONFIG.NUM_OF_LANES $TX_B_NUM_OF_LANES
-    ad_ip_parameter axi_apollo_tx_b_xcvr CONFIG.TX_OR_RX_N 1
-    ad_ip_parameter axi_apollo_tx_b_xcvr CONFIG.QPLL_ENABLE 1
-    ad_ip_parameter axi_apollo_tx_b_xcvr CONFIG.SYS_CLK_SEL 0x2 ; # QPLL1
-  } else {
-    # instantiate versal phy
-    create_versal_jesd_xcvr_subsystem jesd204_phy_b $JESD_MODE $RX_B_NUM_OF_LANES $TX_B_NUM_OF_LANES $MAX_RX_LANE_RATE $MAX_TX_LANE_RATE $REF_CLK_RATE $TRANSCEIVER_TYPE RXTX $CONSECUTIVE_QUAD_MODE $EXTERNAL_LINK_CLK
-
-    ad_connect gt_b_reset jesd204_phy_b/gtreset_in
-    ad_connect gt_b_reset_rx_datapath jesd204_phy_b/gtreset_rx_datapath
-    ad_connect gt_b_reset_rx_pll_and_datapath jesd204_phy_b/gtreset_rx_pll_and_datapath
-    ad_connect gt_b_reset_tx_datapath jesd204_phy_b/gtreset_tx_datapath
-    ad_connect gt_b_reset_tx_pll_and_datapath jesd204_phy_b/gtreset_tx_pll_and_datapath
-    ad_connect rx_b_resetdone jesd204_phy_b/rx_resetdone
-    ad_connect tx_b_resetdone jesd204_phy_b/tx_resetdone
-
-    ad_connect jesd204_phy_b/gtpowergood gt_powergood_concat/In1
-    # reset generator
-    ad_ip_instance proc_sys_reset rx_b_device_clk_rstgen
-    ad_connect rx_b_device_clk rx_b_device_clk_rstgen/slowest_sync_clk
-    ad_connect $sys_cpu_resetn rx_b_device_clk_rstgen/ext_reset_in
-
-    ad_ip_instance proc_sys_reset tx_b_device_clk_rstgen
-    ad_connect tx_b_device_clk tx_b_device_clk_rstgen/slowest_sync_clk
-    ad_connect $sys_cpu_resetn tx_b_device_clk_rstgen/ext_reset_in
-  }
+  ad_ip_instance axi_adxcvr axi_apollo_tx_b_xcvr
+  ad_ip_parameter axi_apollo_tx_b_xcvr CONFIG.ID 0
+  ad_ip_parameter axi_apollo_tx_b_xcvr CONFIG.LINK_MODE $ENCODER_SEL
+  ad_ip_parameter axi_apollo_tx_b_xcvr CONFIG.NUM_OF_LANES $TX_B_NUM_OF_LANES
+  ad_ip_parameter axi_apollo_tx_b_xcvr CONFIG.TX_OR_RX_N 1
+  ad_ip_parameter axi_apollo_tx_b_xcvr CONFIG.QPLL_ENABLE 1
+  ad_ip_parameter axi_apollo_tx_b_xcvr CONFIG.SYS_CLK_SEL 0x2 ; # QPLL1
 }
 
 # adc peripherals
@@ -776,128 +696,25 @@ if {$ASYMMETRIC_A_B_MODE} {
 
 # reference clocks & resets
 
-if {$ADI_PHY_SEL} {
-  for {set i 0} {$i < $MAX_APOLLO_LANES} {incr i} {
-    set quad_index [expr int($i / 4)]
-    if {[expr $i % 4] == 0} {
-      create_bd_port -dir I ref_clk_q$quad_index
-      ad_xcvrpll  ref_clk_q$quad_index  util_apollo_xcvr/qpll_ref_clk_$i
-    }
-    ad_xcvrpll  ref_clk_q$quad_index  util_apollo_xcvr/cpll_ref_clk_$i
+for {set i 0} {$i < $MAX_APOLLO_LANES} {incr i} {
+  set quad_index [expr int($i / 4)]
+  if {[expr $i % 4] == 0} {
+    create_bd_port -dir I ref_clk_q$quad_index
+    ad_xcvrpll  ref_clk_q$quad_index  util_apollo_xcvr/qpll_ref_clk_$i
   }
-
-  for {set i 0} {$i < [expr max($MAX_TX_LANES,$MAX_RX_LANES)]} {incr i} {
-    set j [expr $i + [expr max($MAX_TX_LANES,$MAX_RX_LANES)]]
-    ad_xcvrpll  axi_apollo_tx_xcvr/up_pll_rst util_apollo_xcvr/up_qpll_rst_${i}
-    ad_xcvrpll  axi_apollo_rx_xcvr/up_pll_rst util_apollo_xcvr/up_cpll_rst_${i}
-    ad_xcvrpll  axi_apollo_tx_b_xcvr/up_pll_rst util_apollo_xcvr/up_qpll_rst_${j}
-    ad_xcvrpll  axi_apollo_rx_b_xcvr/up_pll_rst util_apollo_xcvr/up_cpll_rst_${j}
-  }
-
-  ad_connect  $sys_cpu_resetn util_apollo_xcvr/up_rstn
-  ad_connect  $sys_cpu_clk util_apollo_xcvr/up_clk
-} else {
-  ad_connect ref_clk_a jesd204_phy/GT_REFCLK
-
-  for {set j 0} {$j < $RX_NUM_OF_LANES} {incr j} {
-    ad_connect axi_apollo_rx_jesd/rx_phy${j} jesd204_phy/rx${j}
-    ad_connect axi_apollo_tx_jesd/tx_phy${j} jesd204_phy/tx${j}
-  }
-
-  ad_connect jesd204_phy/rxusrclk_out /axi_apollo_rx_jesd/link_clk
-  ad_connect rx_device_clk /axi_apollo_rx_jesd/device_clk
-
-  ad_connect jesd204_phy/txusrclk_out /axi_apollo_tx_jesd/link_clk
-  ad_connect tx_device_clk /axi_apollo_tx_jesd/device_clk
-
-  ad_connect axi_apollo_rx_jesd/sysref rx_sysref_0
-  ad_connect axi_apollo_tx_jesd/sysref tx_sysref_0
-
-  ad_connect $sys_cpu_clk jesd204_phy/s_axi_clk
-  ad_connect $sys_cpu_resetn jesd204_phy/s_axi_resetn
-
-  if {$JESD_MODE == "8B10B"} {
-    ad_connect axi_apollo_rx_jesd/phy_en_char_align jesd204_phy/en_char_align
-    ad_connect axi_apollo_rx_jesd/sync rx_sync_0
-    ad_connect axi_apollo_tx_jesd/sync tx_sync_0
-  }
-
-  if {$ASYMMETRIC_A_B_MODE} {
-    ad_connect ref_clk_b jesd204_phy_b/GT_REFCLK
-
-    for {set j 0} {$j < $RX_B_NUM_OF_LANES} {incr j} {
-      ad_connect axi_apollo_rx_b_jesd/rx_phy${j} jesd204_phy_b/rx${j}
-      ad_connect axi_apollo_tx_b_jesd/tx_phy${j} jesd204_phy_b/tx${j}
-    }
-
-    ad_connect jesd204_phy_b/rxusrclk_out /axi_apollo_rx_b_jesd/link_clk
-    ad_connect rx_b_device_clk /axi_apollo_rx_b_jesd/device_clk
-
-    ad_connect jesd204_phy_b/txusrclk_out /axi_apollo_tx_b_jesd/link_clk
-    ad_connect tx_b_device_clk /axi_apollo_tx_b_jesd/device_clk
-
-    ad_connect axi_apollo_rx_b_jesd/sysref rx_sysref_12
-    ad_connect axi_apollo_tx_b_jesd/sysref tx_sysref_12
-
-    ad_connect $sys_cpu_clk jesd204_phy_b/s_axi_clk
-    ad_connect $sys_cpu_resetn jesd204_phy_b/s_axi_resetn
-    if {$JESD_MODE == "8B10B"} {
-    ad_connect axi_apollo_rx_b_jesd/phy_en_char_align jesd204_phy_b/en_char_align
-    ad_connect axi_apollo_rx_b_jesd/sync rx_sync_12
-    ad_connect axi_apollo_tx_b_jesd/sync tx_sync_0
-    }
-  }
-
-  # Export serial interfaces
-  for {set j 0} {$j < $MAX_NUMBER_OF_QUADS} {incr j} {
-    create_bd_port -dir I -from 3 -to 0 rx_${j}_p
-    create_bd_port -dir I -from 3 -to 0 rx_${j}_n
-    create_bd_port -dir O -from 3 -to 0 tx_${j}_p
-    create_bd_port -dir O -from 3 -to 0 tx_${j}_n
-  }
-
-  if {!$SIDE_B_ONLY} {
-    if {!$ASYMMETRIC_A_B_MODE} {
-      set half_lanes [expr max($RX_NUM_OF_LANES, $TX_NUM_OF_LANES) / 2]
-      set half_quads [expr int(ceil($half_lanes / 4.0))]
-      for {set j 0} {$j < $half_quads} {incr j} {
-        set jj [expr $j + 1]
-        ad_connect rx_${j}_p jesd204_phy/rx_${j}_p
-        ad_connect rx_${j}_n jesd204_phy/rx_${j}_n
-        ad_connect tx_${j}_p jesd204_phy/tx_${j}_p
-        ad_connect tx_${j}_n jesd204_phy/tx_${j}_n
-
-        ad_connect rx_${jj}_p jesd204_phy/rx_${jj}_p
-        ad_connect rx_${jj}_n jesd204_phy/rx_${jj}_n
-        ad_connect tx_${jj}_p jesd204_phy/tx_${jj}_p
-        ad_connect tx_${jj}_n jesd204_phy/tx_${jj}_n
-      }
-    } else {
-      for {set j 0} {$j < $num_quads_a} {incr j} {
-        ad_connect rx_${j}_p jesd204_phy/rx_${j}_p
-        ad_connect rx_${j}_n jesd204_phy/rx_${j}_n
-        ad_connect tx_${j}_p jesd204_phy/tx_${j}_p
-        ad_connect tx_${j}_n jesd204_phy/tx_${j}_n
-      }
-      for {set j $num_quads_a} {$j < $num_quads} {incr j} {
-        set jj [expr $j - $num_quads_a]
-        ad_connect rx_${j}_p jesd204_phy_b/rx_${jj}_p
-        ad_connect rx_${j}_n jesd204_phy_b/rx_${jj}_n
-        ad_connect tx_${j}_p jesd204_phy_b/tx_${jj}_p
-        ad_connect tx_${j}_n jesd204_phy_b/tx_${jj}_n
-      }
-    }
-  } else {
-    # Map the serial lanes to side B only
-    for {set j 0} {$j < $num_quads} {incr j} {
-      set idx [expr $j + 1]
-      ad_connect rx_${idx}_p jesd204_phy/rx_${j}_p
-      ad_connect rx_${idx}_n jesd204_phy/rx_${j}_n
-      ad_connect tx_${idx}_p jesd204_phy/tx_${j}_p
-      ad_connect tx_${idx}_n jesd204_phy/tx_${j}_n
-    }
-  }
+  ad_xcvrpll  ref_clk_q$quad_index  util_apollo_xcvr/cpll_ref_clk_$i
 }
+
+for {set i 0} {$i < [expr max($MAX_TX_LANES,$MAX_RX_LANES)]} {incr i} {
+  set j [expr $i + [expr max($MAX_TX_LANES,$MAX_RX_LANES)]]
+  ad_xcvrpll  axi_apollo_tx_xcvr/up_pll_rst util_apollo_xcvr/up_qpll_rst_${i}
+  ad_xcvrpll  axi_apollo_rx_xcvr/up_pll_rst util_apollo_xcvr/up_cpll_rst_${i}
+  ad_xcvrpll  axi_apollo_tx_b_xcvr/up_pll_rst util_apollo_xcvr/up_qpll_rst_${j}
+  ad_xcvrpll  axi_apollo_rx_b_xcvr/up_pll_rst util_apollo_xcvr/up_cpll_rst_${j}
+}
+
+ad_connect  $sys_cpu_resetn util_apollo_xcvr/up_rstn
+ad_connect  $sys_cpu_clk util_apollo_xcvr/up_clk
 
 # connections (adc)
 #  map the logical lane $n onto the physical lane  $lane_map[$n]
@@ -906,13 +723,18 @@ if {$ADI_PHY_SEL} {
 #
 
 if {$ASYMMETRIC_A_B_MODE} {
-  if {$ADI_PHY_SEL} {
-    # set lane_map {11 2 3 5 10 1 9 0 6 7 8 4}
-    ad_xcvrcon  util_apollo_xcvr axi_apollo_rx_xcvr axi_apollo_rx_jesd {0 1 2 3 4 5 6 7 8 9 10 11} {} rx_device_clk $MAX_RX_LANES
-
-    # set lane_map {15 21 17 16 14 18 13 19 20 23 12 22}
-    ad_xcvrcon  util_apollo_xcvr axi_apollo_rx_b_xcvr axi_apollo_rx_b_jesd {12 13 14 15 16 17 18 19 20 21 22 23} {} rx_b_device_clk $MAX_RX_LANES
+  set lane_map_a {}
+  set lane_map_b {}
+  for {set i 0} {$i < $MAX_RX_LANES_PER_LINK} {incr i} {
+    lappend lane_map_a $i
+    lappend lane_map_b [expr $MAX_RX_LANES_PER_LINK + $i]
   }
+
+  # set lane_map {11 2 3 5 10 1 9 0 6 7 8 4}
+  ad_xcvrcon  util_apollo_xcvr axi_apollo_rx_xcvr axi_apollo_rx_jesd $lane_map_a {} rx_device_clk $MAX_RX_LANES
+
+  # set lane_map {15 21 17 16 14 18 13 19 20 23 12 22}
+  ad_xcvrcon  util_apollo_xcvr axi_apollo_rx_b_xcvr axi_apollo_rx_b_jesd $lane_map_b {} rx_b_device_clk $MAX_RX_LANES
 } else {
   set max_lane_map {0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23}
   set lane_map {}
@@ -936,11 +758,11 @@ if {$ASYMMETRIC_A_B_MODE} {
     }
   }
 
-  if {$ADI_PHY_SEL} {
-    ad_xcvrcon  util_apollo_xcvr axi_apollo_rx_xcvr axi_apollo_rx_jesd $lane_map {} rx_device_clk $MAX_RX_LANES
-    create_bd_port -dir I rx_sysref_12
-    create_bd_port -dir O rx_sync_12
-  }
+  ad_xcvrcon  util_apollo_xcvr axi_apollo_rx_xcvr axi_apollo_rx_jesd $lane_map {} rx_device_clk $MAX_RX_LANES
+  # Same names as the side B ports of ASYMMETRIC_A_B_MODE, which ad_xcvrcon
+  # numbers after the first lane of side B
+  create_bd_port -dir I rx_sysref_$MAX_RX_LANES_PER_LINK
+  create_bd_port -dir O rx_sync_$MAX_RX_LANES_PER_LINK
 }
 
 # connections (dac)
@@ -950,13 +772,18 @@ if {$ASYMMETRIC_A_B_MODE} {
 #
 
 if {$ASYMMETRIC_A_B_MODE} {
-  if {$ADI_PHY_SEL} {
-    # set lane_map {11 5 10 6 8 4 9 7 1 2 0 3}
-    ad_xcvrcon  util_apollo_xcvr axi_apollo_tx_xcvr axi_apollo_tx_jesd {0 1 2 3 4 5 6 7 8 9 10 11} {} tx_device_clk $MAX_TX_LANES
-
-    # set lane_map {15 16 14 19 12 20 13 17 21 22 18 23}
-    ad_xcvrcon  util_apollo_xcvr axi_apollo_tx_b_xcvr axi_apollo_tx_b_jesd {12 13 14 15 16 17 18 19 20 21 22 23} {} tx_b_device_clk $MAX_TX_LANES
+  set lane_map_a {}
+  set lane_map_b {}
+  for {set i 0} {$i < $MAX_TX_LANES_PER_LINK} {incr i} {
+    lappend lane_map_a $i
+    lappend lane_map_b [expr $MAX_TX_LANES_PER_LINK + $i]
   }
+
+  # set lane_map {11 5 10 6 8 4 9 7 1 2 0 3}
+  ad_xcvrcon  util_apollo_xcvr axi_apollo_tx_xcvr axi_apollo_tx_jesd $lane_map_a {} tx_device_clk $MAX_TX_LANES
+
+  # set lane_map {15 16 14 19 12 20 13 17 21 22 18 23}
+  ad_xcvrcon  util_apollo_xcvr axi_apollo_tx_b_xcvr axi_apollo_tx_b_jesd $lane_map_b {} tx_b_device_clk $MAX_TX_LANES
 } else {
   set max_lane_map {0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23}
   set lane_map {}
@@ -980,9 +807,11 @@ if {$ASYMMETRIC_A_B_MODE} {
     }
   }
 
-  if {$ADI_PHY_SEL} {
-    ad_xcvrcon  util_apollo_xcvr axi_apollo_tx_xcvr axi_apollo_tx_jesd $lane_map {} tx_device_clk $MAX_TX_LANES
+  ad_xcvrcon  util_apollo_xcvr axi_apollo_tx_xcvr axi_apollo_tx_jesd $lane_map {} tx_device_clk $MAX_TX_LANES
 
+  # Not on Versal: it has no up_cm ports, and its Wizard lanes and the
+  # axi_adxcvr LANE_SLOTS follow ad_xcvrcon's up_ch wiring.
+  if {$sys_zynq != 3} {
     # ad_xcvrcon pairs up_ch_n with JESD lane n and up_cm_n with the n-th
     # logical quad. Rewire both so xcvr lane n sits in the physical quad of
     # its link; the padding lanes take the spare channels of those quads.
@@ -1005,9 +834,9 @@ if {$ASYMMETRIC_A_B_MODE} {
         ad_connect axi_apollo_tx_xcvr/up_cm_$n util_apollo_xcvr/up_cm_$phys_lane
       }
     }
-    create_bd_port -dir I tx_sysref_12
-    create_bd_port -dir I tx_sync_12
   }
+  create_bd_port -dir I tx_sysref_$MAX_TX_LANES_PER_LINK
+  create_bd_port -dir I tx_sync_$MAX_TX_LANES_PER_LINK
 }
 
 proc ad_pack_clkgen_create {name device_clk resetn lane_rate jesd_mode samples
@@ -1044,7 +873,7 @@ proc ad_pack_clkgen_create {name device_clk resetn lane_rate jesd_mode samples
   ad_connect $resetn ${name}_rstgen/ext_reset_in
 }
 
-set VERSAL [expr $ADI_PHY_SEL == 0]
+set VERSAL [expr {$sys_zynq == 3}]
 
 if {$RX_GEARBOX} {
   ad_pack_clkgen_create rx_pack rx_device_clk $sys_cpu_resetn $RX_LANE_RATE \
@@ -1622,15 +1451,8 @@ if {$ASYMMETRIC_A_B_MODE} {
 
 # interconnect (cpu)
 
-if {$ADI_PHY_SEL} {
-  ad_cpu_interconnect 0x44a60000 axi_apollo_rx_xcvr
-  ad_cpu_interconnect 0x44b60000 axi_apollo_tx_xcvr
-} else {
-  for {set i 0} {$i < $num_quads_a} {incr i} {
-    set addr [expr 0x44040000 + $i * 0x40000]
-    ad_cpu_interconnect $addr jesd204_phy s_axi_${i}
-  }
-}
+ad_cpu_interconnect 0x44a60000 axi_apollo_rx_xcvr
+ad_cpu_interconnect 0x44b60000 axi_apollo_tx_xcvr
 ad_cpu_interconnect 0x44a10000 rx_apollo_tpl_core
 ad_cpu_interconnect 0x44b10000 tx_apollo_tpl_core
 ad_cpu_interconnect 0x44a90000 axi_apollo_rx_jesd
@@ -1654,15 +1476,8 @@ if {$AION_ENABLE} {
 # Reserved for TDD! 0x7c460000
 
 if {$ASYMMETRIC_A_B_MODE} {
-  if {$ADI_PHY_SEL} {
-    ad_cpu_interconnect 0x44aa0000 axi_apollo_rx_b_xcvr
-    ad_cpu_interconnect 0x44ba0000 axi_apollo_tx_b_xcvr
-  } else {
-    for {set i 0} {$i < $num_quads_b} {incr i} {
-      set addr [expr 0x44140000 + $i * 0x40000]
-      ad_cpu_interconnect $addr jesd204_phy_b s_axi_${i}
-    }
-  }
+  ad_cpu_interconnect 0x44aa0000 axi_apollo_rx_b_xcvr
+  ad_cpu_interconnect 0x44ba0000 axi_apollo_tx_b_xcvr
   ad_cpu_interconnect 0x44ab0000 rx_b_apollo_tpl_core
   ad_cpu_interconnect 0x44bb0000 tx_b_apollo_tpl_core
   ad_cpu_interconnect 0x44ac0000 axi_apollo_rx_b_jesd
@@ -1680,7 +1495,8 @@ if {$ASYMMETRIC_A_B_MODE} {
 
 # interconnect (gt/adc)
 
-if ${ADI_PHY_SEL} {
+# axi_adxcvr has no m_axi on Versal, so it is not needed there
+if {$sys_zynq != 3} {
   ad_mem_hp0_interconnect $sys_cpu_clk axi_apollo_rx_xcvr/m_axi
 }
 ad_mem_hp1_interconnect $sys_cpu_clk sys_ps7/S_AXI_HP1
@@ -1689,7 +1505,7 @@ ad_mem_hp2_interconnect $sys_dma_clk sys_ps7/S_AXI_HP2
 ad_mem_hp2_interconnect $sys_dma_clk axi_apollo_tx_dma/m_src_axi
 
 if {$ASYMMETRIC_A_B_MODE} {
-  if ${ADI_PHY_SEL} {
+  if {$sys_zynq != 3} {
     ad_mem_hp0_interconnect $sys_cpu_clk axi_apollo_rx_b_xcvr/m_axi
   }
   ad_mem_hp1_interconnect $sys_cpu_clk sys_ps7/S_AXI_HP1
