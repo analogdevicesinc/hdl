@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1290 1056" width="1290" height="1056" font-family="Helvetica, Arial, sans-serif">
+<rect width="1290" height="1056" fill="#ffffff"/>
+<defs><linearGradient id="gr7fa6d6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f9ff"/><stop offset="1" stop-color="#e1edff"/></linearGradient><linearGradient id="grb87565" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6f3"/><stop offset="1" stop-color="#fee5dc"/></linearGradient><linearGradient id="gr6faa69" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7fdfa"/><stop offset="1" stop-color="#e8f8f2"/></linearGradient><linearGradient id="gr7e8fb0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f9fb"/><stop offset="1" stop-color="#eceef4"/></linearGradient><linearGradient id="gr7d7b72" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfaf9"/><stop offset="1" stop-color="#f4f2ed"/></linearGradient><linearGradient id="gr333" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfbfc"/><stop offset="1" stop-color="#f3f4f6"/></linearGradient><linearGradient id="grb9a2cc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfaf7"/><stop offset="1" stop-color="#f8f2e9"/></linearGradient><linearGradient id="grcfa74a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fefcf3"/><stop offset="1" stop-color="#fdf5de"/></linearGradient><linearGradient id="gr333333" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfbfc"/><stop offset="1" stop-color="#f3f4f6"/></linearGradient><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="1" fill="#dde1ea"/></pattern></defs>
+<text x="33" y="48" font-size="54" font-weight="bold" fill="#0f172a" text-anchor="start">EVAL-ADAQ2387X</text>
+<text x="36" y="82" font-size="26" font-weight="bold" fill="#52525b" text-anchor="start">Carrier: ZedBoard</text>
+<line x1="1029.1" y1="12" x2="1029.1" y2="92" stroke="#999" stroke-width="2"/>
+<text x="1049.1" y="48" font-size="17" font-weight="bold" fill="#222">ADC:</text><text x="1096.3" y="48" font-size="17" fill="#222">ADAQ23878</text>
+<text x="1049.1" y="70" font-size="17" font-weight="bold" fill="#222">HDL project:</text><text x="1155.5" y="70" font-size="17" fill="#222">ADAQ23875</text>
+<rect x="38" y="117" width="1203" height="826" rx="16" fill="#0f172a" opacity="0.02"/>
+<rect x="34" y="113" width="1211" height="826" rx="16" fill="#0f172a" opacity="0.03"/>
+<rect x="30" y="109" width="1219" height="826" rx="16" fill="#0f172a" opacity="0.05"/>
+<rect x="28" y="107" width="1223" height="826" rx="16" fill="#ffffff" stroke="#000000" stroke-width="1.25"/>
+<rect x="39" y="118" width="1162" height="135" rx="12" fill="#eceef2" stroke="#000000" stroke-width="1.25"/>
+<text x="620.0" y="150" font-size="24" font-weight="bold" fill="#27272a" text-anchor="middle">Processing System (Zynq-7000)</text>
+<rect x="59.0" y="170" width="106" height="68" rx="8" fill="#ffffff" stroke="#b0b5c0" stroke-width="1.25"/>
+<text x="112.0" y="200" font-size="16" font-weight="bold" fill="#3f3f46" text-anchor="middle">ARM</text>
+<text x="112.0" y="222" font-size="16" font-weight="bold" fill="#3f3f46" text-anchor="middle">Cores</text>
+<rect x="204.14285714285714" y="170" width="106" height="68" rx="8" fill="#ffffff" stroke="#b0b5c0" stroke-width="1.25"/>
+<text x="257.1428571428571" y="209" font-size="16" font-weight="bold" fill="#3f3f46" text-anchor="middle">DDR</text>
+<rect x="349.2857142857143" y="170" width="106" height="68" rx="8" fill="#ffffff" stroke="#b0b5c0" stroke-width="1.25"/>
+<text x="402.2857142857143" y="209" font-size="16" font-weight="bold" fill="#3f3f46" text-anchor="middle">Ethernet</text>
+<rect x="494.42857142857144" y="170" width="106" height="68" rx="8" fill="#ffffff" stroke="#b0b5c0" stroke-width="1.25"/>
+<text x="547.4285714285714" y="209" font-size="16" font-weight="bold" fill="#3f3f46" text-anchor="middle">UART</text>
+<rect x="639.5714285714286" y="170" width="106" height="68" rx="8" fill="#ffffff" stroke="#b0b5c0" stroke-width="1.25"/>
+<text x="692.5714285714286" y="209" font-size="16" font-weight="bold" fill="#3f3f46" text-anchor="middle">I²C</text>
+<rect x="784.7142857142857" y="170" width="106" height="68" rx="8" fill="#ffffff" stroke="#b0b5c0" stroke-width="1.25"/>
+<text x="837.7142857142857" y="209" font-size="16" font-weight="bold" fill="#3f3f46" text-anchor="middle">SPI</text>
+<rect x="929.8571428571429" y="170" width="106" height="68" rx="8" fill="#ffffff" stroke="#b0b5c0" stroke-width="1.25"/>
+<text x="982.8571428571429" y="209" font-size="16" font-weight="bold" fill="#3f3f46" text-anchor="middle">Interrupts</text>
+<rect x="1075.0" y="170" width="106" height="68" rx="8" fill="#ffffff" stroke="#b0b5c0" stroke-width="1.25"/>
+<text x="1128.0" y="209" font-size="16" font-weight="bold" fill="#3f3f46" text-anchor="middle">Timer</text>
+<rect x="39" y="266" width="1162" height="640" rx="12" fill="#fcfcfd" stroke="#000000" stroke-width="1.25"/>
+<text x="620.0" y="294" font-size="24" font-weight="bold" fill="#27272a" text-anchor="middle">Programmable Logic (PL)</text>
+<rect x="59" y="313" width="210" height="477" rx="12" fill="#f9f8f5" stroke="#a09d95" stroke-width="1.5" stroke-dasharray="6,5"/>
+<text x="164.0" y="333" font-size="17" font-weight="bold" fill="#7a7365" text-anchor="middle">sys_cpu_clk (100MHz)</text>
+<rect x="299" y="313" width="761" height="477" rx="12" fill="#f9f8f5" stroke="#a09d95" stroke-width="1.5" stroke-dasharray="6,5"/>
+<text x="679.5" y="333" font-size="17" font-weight="bold" fill="#7a7365" text-anchor="middle">ref_clk (120MHz)</text>
+<rect x="77" y="357" width="94" height="260" rx="8" fill="#0f172a" opacity="0.025"/>
+<rect x="76" y="354" width="96" height="260" rx="8" fill="#0f172a" opacity="0.035"/>
+<rect x="74" y="351.5" width="100" height="260" rx="8" fill="#0f172a" opacity="0.06"/>
+<rect x="74" y="350" width="100" height="260" rx="8" fill="url(#gr7d7b72)" stroke="#7e786f" stroke-width="1.6"/>
+<path d="M82,351 H166" stroke="#ffffff" stroke-width="1.5" opacity="0.9"/>
+<text x="124.0" y="465.6" font-size="16" font-weight="bold" fill="#000000" text-anchor="middle">Memory</text>
+<text x="124.0" y="483.9" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">Interconnect</text>
+<text x="124.0" y="501.9" font-size="14" fill="#000000" text-anchor="middle">(HP2)</text>
+<rect x="237" y="427" width="94" height="120" rx="8" fill="#0f172a" opacity="0.025"/>
+<rect x="236" y="424" width="96" height="120" rx="8" fill="#0f172a" opacity="0.035"/>
+<rect x="234" y="421.5" width="100" height="120" rx="8" fill="#0f172a" opacity="0.06"/>
+<rect x="234" y="420" width="100" height="120" rx="8" fill="url(#grb87565)" stroke="#9a4a3c" stroke-width="1.6"/>
+<path d="M242,421 H326" stroke="#ffffff" stroke-width="1.5" opacity="0.9"/>
+<text x="284.0" y="473.1" font-size="19" font-weight="bold" fill="#000000" text-anchor="middle">AXI</text>
+<text x="284.0" y="496.1" font-size="19" font-weight="bold" fill="#000000" text-anchor="middle">DMAC</text>
+<rect x="453" y="392" width="244" height="160" rx="8" fill="#0f172a" opacity="0.025"/>
+<rect x="452" y="389" width="246" height="160" rx="8" fill="#0f172a" opacity="0.035"/>
+<rect x="450" y="386.5" width="250" height="160" rx="8" fill="#0f172a" opacity="0.06"/>
+<rect x="450" y="385" width="250" height="160" rx="8" fill="url(#grb87565)" stroke="#9a4a3c" stroke-width="1.6"/>
+<path d="M458,386 H692" stroke="#ffffff" stroke-width="1.5" opacity="0.9"/>
+<text x="575.0" y="453.6" font-size="19" font-weight="bold" fill="#000000" text-anchor="middle">AXI LTC2387</text>
+<text x="575.0" y="470.7" font-size="12" fill="#000000" text-anchor="middle">TWOLANES = 1</text>
+<text x="575.0" y="486.7" font-size="12" fill="#000000" text-anchor="middle">ADC_RES = 18</text>
+<rect x="403" y="697" width="134" height="60" rx="8" fill="#0f172a" opacity="0.025"/>
+<rect x="402" y="694" width="136" height="60" rx="8" fill="#0f172a" opacity="0.035"/>
+<rect x="400" y="691.5" width="140" height="60" rx="8" fill="#0f172a" opacity="0.06"/>
+<rect x="400" y="690" width="140" height="60" rx="8" fill="url(#grb9a2cc)" stroke="#8e704f" stroke-width="1.6"/>
+<path d="M408,691 H532" stroke="#ffffff" stroke-width="1.5" opacity="0.9"/>
+<text x="470.0" y="715.6" font-size="16" font-weight="bold" fill="#000000" text-anchor="middle">AXI PWM GEN</text>
+<text x="470.0" y="732.2" font-size="12" fill="#000000" text-anchor="middle">(CNV)</text>
+<rect x="903" y="607" width="144" height="60" rx="8" fill="#0f172a" opacity="0.025"/>
+<rect x="902" y="604" width="146" height="60" rx="8" fill="#0f172a" opacity="0.035"/>
+<rect x="900" y="601.5" width="150" height="60" rx="8" fill="#0f172a" opacity="0.06"/>
+<rect x="900" y="600" width="150" height="60" rx="8" fill="url(#gr333333)" stroke="#72767d" stroke-width="1.6"/>
+<path d="M908,601 H1042" stroke="#ffffff" stroke-width="1.5" opacity="0.9"/>
+<text x="975.0" y="625.4" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">ODDR · OBUFDS</text>
+<text x="975.0" y="640.9" font-size="11" fill="#000000" text-anchor="middle">clk_gate → clk_p/n</text>
+<rect x="903" y="697" width="144" height="60" rx="8" fill="#0f172a" opacity="0.025"/>
+<rect x="902" y="694" width="146" height="60" rx="8" fill="#0f172a" opacity="0.035"/>
+<rect x="900" y="691.5" width="150" height="60" rx="8" fill="#0f172a" opacity="0.06"/>
+<rect x="900" y="690" width="150" height="60" rx="8" fill="url(#gr333333)" stroke="#72767d" stroke-width="1.6"/>
+<path d="M908,691 H1042" stroke="#ffffff" stroke-width="1.5" opacity="0.9"/>
+<text x="975.0" y="715.4" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">ODDR · OBUFDS</text>
+<text x="975.0" y="730.9" font-size="11" fill="#000000" text-anchor="middle">cnv → cnv_p/n</text>
+<rect x="1169" y="325" width="64" height="536" rx="8" fill="#0f172a" opacity="0.025"/>
+<rect x="1168" y="322" width="66" height="536" rx="8" fill="#0f172a" opacity="0.035"/>
+<rect x="1166" y="319.5" width="70" height="536" rx="8" fill="#0f172a" opacity="0.06"/>
+<rect x="1166" y="318" width="70" height="536" rx="8" fill="url(#gr7e8fb0)" stroke="#61677a" stroke-width="1.6"/>
+<path d="M1174,319 H1228" stroke="#ffffff" stroke-width="1.5" opacity="0.9"/>
+<text x="1201.0" y="579.5" font-size="17" font-weight="bold" fill="#000000" text-anchor="middle">FMC</text>
+<text x="1201.0" y="600.5" font-size="17" font-weight="bold" fill="#000000" text-anchor="middle">LPC</text>
+<polyline points="234,470 174,470" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="174,470 184.0,465.8 184.0,474.2" fill="#18181b"/>
+<line x1="200" y1="476" x2="208" y2="464" stroke="#18181b" stroke-width="2"/>
+<text x="204" y="456" font-size="14" fill="#27272a" text-anchor="middle">64b</text>
+<polyline points="450,470 334,470" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="334,470 344.0,465.8 344.0,474.2" fill="#18181b"/>
+<line x1="388" y1="476" x2="396" y2="464" stroke="#18181b" stroke-width="2"/>
+<text x="392" y="456" font-size="14" fill="#27272a" text-anchor="middle">32b</text>
+<polyline points="1166,405 700,405" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="700,405 710.0,400.8 710.0,409.2" fill="#18181b"/>
+<text x="925" y="399" font-size="14" fill="#111" text-anchor="middle">dco_p</text>
+<polyline points="1166,429 700,429" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="700,429 710.0,424.8 710.0,433.2" fill="#18181b"/>
+<text x="925" y="423" font-size="14" fill="#111" text-anchor="middle">dco_n</text>
+<polyline points="1166,453 700,453" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="700,453 710.0,448.8 710.0,457.2" fill="#18181b"/>
+<text x="925" y="447" font-size="14" fill="#111" text-anchor="middle">da_p</text>
+<polyline points="1166,477 700,477" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="700,477 710.0,472.8 710.0,481.2" fill="#18181b"/>
+<text x="925" y="471" font-size="14" fill="#111" text-anchor="middle">da_n</text>
+<polyline points="1166,501 700,501" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="700,501 710.0,496.8 710.0,505.2" fill="#18181b"/>
+<text x="925" y="495" font-size="14" fill="#111" text-anchor="middle">db_p</text>
+<polyline points="1166,525 700,525" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="700,525 710.0,520.8 710.0,529.2" fill="#18181b"/>
+<text x="925" y="519" font-size="14" fill="#111" text-anchor="middle">db_n</text>
+<polyline points="680,545 680,630 900,630" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="900,630 890.0,634.2 890.0,625.8" fill="#18181b"/>
+<text x="760" y="624" font-size="14" fill="#111" text-anchor="middle">clk_gate</text>
+<polyline points="540,720 900,720" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="900,720 890.0,724.2 890.0,715.8" fill="#18181b"/>
+<text x="578" y="714" font-size="14" fill="#111" text-anchor="middle">cnv</text>
+<circle cx="620" cy="720" r="3.5" fill="#71717a"/>
+<polyline points="620,720 620,545" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="620,545 624.2,555.0 615.8,555.0" fill="#18181b"/>
+<circle cx="760" cy="720" r="3.5" fill="#71717a"/>
+<polyline points="760,720 760,775 1166,775" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1166,775 1156.0,779.2 1156.0,770.8" fill="#18181b"/>
+<text x="955" y="769" font-size="14" fill="#111" text-anchor="middle">cnv_en</text>
+<polyline points="1050,630 1166,630" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1166,630 1156.0,634.2 1156.0,625.8" fill="#18181b"/>
+<text x="1105" y="624" font-size="13" fill="#111" text-anchor="middle">clk_p/n</text>
+<polyline points="1050,720 1166,720" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1166,720 1156.0,724.2 1156.0,715.8" fill="#18181b"/>
+<text x="1105" y="714" font-size="13" fill="#111" text-anchor="middle">cnv_p/n</text>
+<polyline points="1166,335 1060,335" fill="none" stroke="#86652a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<polygon points="1060,335 1070.0,330.8 1070.0,339.2" fill="#86652a"/>
+<text x="1105" y="329" font-size="14" fill="#86652a" text-anchor="middle">ref_clk_p/n</text>
+<polyline points="1000,906 1000,800 1166,800" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1166,800 1156.0,804.2 1156.0,795.8" fill="#18181b"/>
+<text x="1154" y="794" font-size="14" fill="#111" text-anchor="end">pd_cntrl</text>
+<polyline points="1020,906 1020,822 1166,822" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1166,822 1156.0,826.2 1156.0,817.8" fill="#18181b"/>
+<text x="1154" y="816" font-size="14" fill="#111" text-anchor="end">testpat_cntrl</text>
+<polyline points="1040,906 1040,844 1166,844" fill="none" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1166,844 1156.0,848.2 1156.0,839.8" fill="#18181b"/>
+<text x="1154" y="838" font-size="14" fill="#111" text-anchor="end">twolanes_cntrl</text>
+<text x="820" y="896" font-size="14" font-weight="bold" fill="#52525b" text-anchor="start">from PS GPIO (EMIO)</text>
+<polyline points="204,590 470,590" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<circle cx="284" cy="590" r="3.5" fill="#71717a"/>
+<circle cx="470" cy="590" r="3.5" fill="#71717a"/>
+<polyline points="284,590 284,540" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<polygon points="284,540 288.2,550.0 279.8,550.0" fill="#71717a"/>
+<polyline points="470,590 470,545" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<polygon points="470,545 474.2,555.0 465.8,555.0" fill="#71717a"/>
+<polyline points="470,590 470,690" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<polygon points="470,690 465.8,680.0 474.2,680.0" fill="#71717a"/>
+<text x="377" y="608" font-size="14" fill="#71717a" text-anchor="middle">sys_cpu_clk (100MHz)</text>
+<circle cx="69" cy="870" r="9" fill="#ffffff" stroke="#71717a" stroke-width="2"/><path d="M69,864v6l4,2.5" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="59" y="856" font-size="14" font-weight="bold" fill="#71717a" text-anchor="start">FCLK_CLK0</text>
+<polyline points="78,870 204,870 204,590" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<circle cx="310" cy="870" r="9" fill="#ffffff" stroke="#71717a" stroke-width="2"/><path d="M310,864v6l4,2.5" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="300" y="856" font-size="14" font-weight="bold" fill="#71717a" text-anchor="start">FCLK_CLK1</text>
+<polyline points="319,870 560,870 560,545" fill="none" stroke="#86652a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<polygon points="560,545 564.2,555.0 555.8,555.0" fill="#86652a"/>
+<text x="568" y="835" font-size="14" fill="#86652a" text-anchor="start">delay_clk (200MHz)</text>
+<rect x="39" y="951" width="1212" height="90" rx="12" fill="#ffffff" stroke="#b9bec8" stroke-width="1.25"/>
+<text x="51" y="972" font-size="17" font-weight="bold" fill="#27272a" text-anchor="start">Legend</text>
+<rect x="63" y="988" width="20" height="10" rx="3" fill="#fef0eb" stroke="#9a4a3c" stroke-width="1.5"/>
+<text x="93" y="998" font-size="14" fill="#27272a" text-anchor="start">Receive Path</text>
+<rect x="63" y="1014" width="20" height="10" rx="3" fill="#faf6f0" stroke="#8e704f" stroke-width="1.5"/>
+<text x="93" y="1024" font-size="14" fill="#27272a" text-anchor="start">Clocking &amp; PWM</text>
+<rect x="387.484375" y="988" width="20" height="10" rx="3" fill="#fafafa" stroke="#8a8f99" stroke-width="1.5" stroke-dasharray="3,2"/>
+<text x="417.484375" y="998" font-size="14" fill="#27272a" text-anchor="start">Clock Domain</text>
+<polyline points="694.0625,994 744.0625,994" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="744.0625,994 734.1,998.2 734.1,989.8" fill="#18181b"/>
+<text x="759.0625" y="998" font-size="14" fill="#27272a" text-anchor="start">Data Path (width in bits)</text>
+<polyline points="694.0625,1020 744.0625,1020" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<text x="759.0625" y="1024" font-size="14" fill="#27272a" text-anchor="start">Control Path (AXI-Lite)</text>
+<polyline points="1097.109375,994 1147.109375,994" fill="none" stroke="#86652a" stroke-width="2" stroke-dasharray="7,5" stroke-linejoin="round"/>
+<polygon points="1147.109375,994 1137.1,998.2 1137.1,989.8" fill="#86652a"/>
+<text x="1162.109375" y="998" font-size="14" fill="#27272a" text-anchor="start">Other Clock</text>
+</svg>
