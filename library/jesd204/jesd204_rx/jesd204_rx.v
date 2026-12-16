@@ -210,10 +210,21 @@ module jesd204_rx #(
   reg [NUM_LANES-1:0] event_frame_alignment_error_per_lane = {NUM_LANES{1'b0}};
 
   reg buffer_release_opportunity = 1'b0;
+  reg lmfc_aligned = 1'b0;
 
   always @(posedge device_clk) begin
-    if (lmfc_counter == device_cfg_buffer_delay ||
-        device_cfg_buffer_early_release == 1'b1) begin
+    if (device_reset == 1'b1) begin
+      lmfc_aligned <= 1'b0;
+    end else if (lmfc_edge == 1'b1) begin
+      lmfc_aligned <= 1'b1;
+    end
+  end
+
+  always @(posedge device_clk) begin
+    if ((lmfc_counter == device_cfg_buffer_delay ||
+         device_cfg_buffer_early_release == 1'b1) &&
+        (device_cfg_sysref_disable == 1'b1 ||
+         lmfc_aligned == 1'b1)) begin
       buffer_release_opportunity <= 1'b1;
     end else begin
       buffer_release_opportunity <= 1'b0;
