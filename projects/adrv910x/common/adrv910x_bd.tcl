@@ -3,6 +3,13 @@
 ### SPDX short identifier: ADIBSD
 ###############################################################################
 
+# P2_IF - interface to the device QSPIM port (shared DGPIO pins)
+#   0 - disabled
+#   1 - SPI  (PS SPI1)
+#   2 - QSPI (PL axi_quad_spi)
+set P2_IF $ad_project_params(P2_IF)
+puts "build parameter: P2_IF: $P2_IF"
+
 # create debug ports
 create_bd_port -dir O adc1_div_clk
 create_bd_port -dir O adc2_div_clk
@@ -54,6 +61,24 @@ create_bd_port -dir I gpio_tx1_enable_in
 
 create_bd_port -dir I tdd_sync
 create_bd_port -dir O tdd_sync_cntr
+
+# qspi (the ports are always present, they are driven only when P2_IF=2)
+create_bd_port -dir O qspi_csn_o
+create_bd_port -dir I qspi_csn_i
+create_bd_port -dir O qspi_clk_o
+create_bd_port -dir I qspi_clk_i
+create_bd_port -dir I qspi_sdi0_i
+create_bd_port -dir O qspi_sdo0_o
+create_bd_port -dir O qspi_sdt0_o
+create_bd_port -dir I qspi_sdi1_i
+create_bd_port -dir O qspi_sdo1_o
+create_bd_port -dir O qspi_sdt1_o
+create_bd_port -dir I qspi_sdi2_i
+create_bd_port -dir O qspi_sdo2_o
+create_bd_port -dir O qspi_sdt2_o
+create_bd_port -dir I qspi_sdi3_i
+create_bd_port -dir O qspi_sdo3_o
+create_bd_port -dir O qspi_sdt3_o
 
 # adrv9001
 
@@ -219,12 +244,48 @@ ad_connect  axi_adrv910x/dac_1_data_q1    util_dac_1_upack/fifo_rd_data_3
 ad_connect  axi_adrv910x_tx1_dma/m_axis   util_dac_1_upack/s_axis
 ad_connect  axi_adrv910x/dac_1_dunf       util_dac_1_upack/fifo_rd_underflow
 
+# QSPI controller (P2_IF=2)
+
+if {$P2_IF == 2} {
+  ad_ip_instance axi_quad_spi axi_quad_spi_ps2
+  # C_SPI_MODE: 0 = standard, 2 = quad
+  # C_TYPE_OF_AXI4_INTERFACE: 1 = performance enabled
+  ad_ip_parameter axi_quad_spi_ps2 CONFIG.C_SPI_MEMORY 0
+  ad_ip_parameter axi_quad_spi_ps2 CONFIG.C_SPI_MODE 2
+  ad_ip_parameter axi_quad_spi_ps2 CONFIG.C_TYPE_OF_AXI4_INTERFACE 1
+  ad_ip_parameter axi_quad_spi_ps2 CONFIG.C_USE_STARTUP 0
+  ad_ip_parameter axi_quad_spi_ps2 CONFIG.C_NUM_SS_BITS 1
+  ad_ip_parameter axi_quad_spi_ps2 CONFIG.C_SCK_RATIO 8
+
+  ad_connect  sys_cpu_clk axi_quad_spi_ps2/ext_spi_clk
+  ad_connect  qspi_csn_i  axi_quad_spi_ps2/ss_i
+  ad_connect  qspi_csn_o  axi_quad_spi_ps2/ss_o
+  ad_connect  qspi_clk_i  axi_quad_spi_ps2/sck_i
+  ad_connect  qspi_clk_o  axi_quad_spi_ps2/sck_o
+  for {set i 0} {$i < 4} {incr i} {
+    ad_connect  qspi_sdi${i}_i axi_quad_spi_ps2/io${i}_i
+    ad_connect  qspi_sdo${i}_o axi_quad_spi_ps2/io${i}_o
+    ad_connect  qspi_sdt${i}_o axi_quad_spi_ps2/io${i}_t
+  }
+} else {
+  ad_connect  GND qspi_csn_o
+  ad_connect  GND qspi_clk_o
+  for {set i 0} {$i < 4} {incr i} {
+    ad_connect  GND qspi_sdo${i}_o
+    ad_connect  VCC qspi_sdt${i}_o
+  }
+}
+
 # interconnect
 
 ad_cpu_interconnect 0x44A00000  axi_adrv910x
 ad_cpu_interconnect 0x44A30000  axi_adrv910x_rx1_dma
 ad_cpu_interconnect 0x44A40000  axi_adrv910x_rx2_dma
 ad_cpu_interconnect 0x44A50000  axi_adrv910x_tx1_dma
+
+if {$P2_IF == 2} {
+  ad_cpu_interconnect 0x44A60000  axi_quad_spi_ps2
+}
 
 # memory interconnect
 
@@ -249,6 +310,10 @@ ad_connect $sys_cpu_resetn axi_adrv910x_tx1_dma/m_src_axi_aresetn
 ad_cpu_interrupt ps-13 mb-12 axi_adrv910x_rx1_dma/irq
 ad_cpu_interrupt ps-12 mb-11 axi_adrv910x_rx2_dma/irq
 ad_cpu_interrupt ps-9  mb-6 axi_adrv910x_tx1_dma/irq
+
+if {$P2_IF == 2} {
+  ad_cpu_interrupt ps-8  mb-5 axi_quad_spi_ps2/ip2intc_irpt
+}
 
 # Connect debug ports
 ad_connect  axi_adrv910x/adc_1_clk adc1_div_clk

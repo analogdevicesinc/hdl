@@ -35,7 +35,13 @@
 
 `timescale 1ns/100ps
 
-module system_top (
+module system_top #(
+  // Interface to the device QSPIM port (shared DGPIO pins):
+  //   0 - disabled, generic GPIOs
+  //   1 - SPI  (PS SPI1: dgpio_0 MOSI, dgpio_1 MISO, dgpio_12 CS, dgpio_13 SCLK)
+  //   2 - QSPI (PL AXI Quad SPI: dgpio_0..3 SDIO, dgpio_12 CS, dgpio_13 SCLK)
+  parameter P2_IF = 0
+) (
 
   input       [12:0]      gpio_bd_i,
   output      [ 7:0]      gpio_bd_o,
@@ -147,6 +153,19 @@ module system_top (
   wire                    gpio_tx1_enable_in;
   wire        [ 2:0]      spi_csn;
 
+  wire        [ 2:0]      spi1_csn;
+  wire                    spi1_sclk;
+  wire                    spi1_mosi;
+  wire                    spi1_miso;
+
+  wire                    qspi_csn_i;
+  wire                    qspi_csn_o;
+  wire                    qspi_clk_i;
+  wire                    qspi_clk_o;
+  wire        [ 3:0]      qspi_sdi_i;
+  wire        [ 3:0]      qspi_sdo_o;
+  wire        [ 3:0]      qspi_sdt_o;
+
   wire fpga_ref_clk;
   wire fpga_mcs_in;
   wire tdd_sync_loc;
@@ -189,12 +208,13 @@ module system_top (
 
   assign platform_status = vadj_err;
 
+  // generic GPIOs, always available
   ad_iobuf #(
-    .DATA_WIDTH(24)
-  ) i_iobuf (
-    .dio_t ({gpio_t[55:32]}),
-    .dio_i ({gpio_o[55:32]}),
-    .dio_o ({gpio_i[55:32]}),
+    .DATA_WIDTH(10)
+  ) i_iobuf_gpio_hi (
+    .dio_t ({gpio_t[55:46]}),
+    .dio_i ({gpio_o[55:46]}),
+    .dio_o ({gpio_i[55:46]}),
     .dio_p ({sm_fan_tach,  // 55
              reset_trx,    // 54
              mode,         // 53
@@ -204,21 +224,95 @@ module system_top (
              dgpio_17,     // 49
              dgpio_16,     // 48
              dgpio_15,     // 47
-             dgpio_14,     // 46
-             dgpio_13,     // 45
-             dgpio_12,     // 44
-             dgpio_11,     // 43
+             dgpio_14}));  // 46
+
+  ad_iobuf #(
+    .DATA_WIDTH(8)
+  ) i_iobuf_gpio_mid (
+    .dio_t ({gpio_t[43:36]}),
+    .dio_i ({gpio_o[43:36]}),
+    .dio_o ({gpio_i[43:36]}),
+    .dio_p ({dgpio_11,     // 43
              dgpio_10,     // 42
              dgpio_9,      // 41
              dgpio_8,      // 40
              dgpio_7,      // 39
              dgpio_6,      // 38
              dgpio_5,      // 37
-             dgpio_4,      // 36
-             dgpio_3,      // 35
-             dgpio_2,      // 34
-             dgpio_1,      // 33
-             dgpio_0 }));  // 32
+             dgpio_4}));   // 36
+
+  // dgpio_0..3, dgpio_12, dgpio_13 depend on the P2_IF build parameter
+  generate
+  if (P2_IF == 2) begin : g_p2_qspi
+
+    ad_iobuf #(
+      .DATA_WIDTH(4)
+    ) i_iobuf_qspi_sdio (
+      .dio_t (qspi_sdt_o),
+      .dio_i (qspi_sdo_o),
+      .dio_o (qspi_sdi_i),
+      .dio_p ({dgpio_3, dgpio_2, dgpio_1, dgpio_0}));
+
+    // chip select and clock are always driven by the FPGA
+    ad_iobuf #(
+      .DATA_WIDTH(1)
+    ) i_iobuf_qspi_csn (
+      .dio_t (1'b1),
+      .dio_i (qspi_csn_o),
+      .dio_o (qspi_csn_i),
+      .dio_p (dgpio_12));
+
+    ad_iobuf #(
+      .DATA_WIDTH(1)
+    ) i_iobuf_qspi_clk (
+      .dio_t (1'b1),
+      .dio_i (qspi_clk_o),
+      .dio_o (qspi_clk_i),
+      .dio_p (dgpio_13));
+
+    assign gpio_i[35:32] = gpio_o[35:32];
+    assign gpio_i[45:44] = gpio_o[45:44];
+    assign spi1_miso = 1'b0;
+
+  end else if (P2_IF == 1) begin : g_p2_spi
+
+    ad_iobuf #(
+      .DATA_WIDTH(2)
+    ) i_iobuf_gpio_p2 (
+      .dio_t (gpio_t[35:34]),
+      .dio_i (gpio_o[35:34]),
+      .dio_o (gpio_i[35:34]),
+      .dio_p ({dgpio_3, dgpio_2}));
+
+    assign dgpio_0 = spi1_mosi;
+    assign spi1_miso = dgpio_1;
+    assign dgpio_12 = spi1_csn[0];
+    assign dgpio_13 = spi1_sclk;
+
+    assign gpio_i[33:32] = gpio_o[33:32];
+    assign gpio_i[45:44] = gpio_o[45:44];
+
+    assign qspi_csn_i = 1'b0;
+    assign qspi_clk_i = 1'b0;
+    assign qspi_sdi_i = 4'b0;
+
+  end else begin : g_p2_gpio
+
+    ad_iobuf #(
+      .DATA_WIDTH(6)
+    ) i_iobuf_gpio_p2 (
+      .dio_t ({gpio_t[45:44], gpio_t[35:32]}),
+      .dio_i ({gpio_o[45:44], gpio_o[35:32]}),
+      .dio_o ({gpio_i[45:44], gpio_i[35:32]}),
+      .dio_p ({dgpio_13, dgpio_12, dgpio_3, dgpio_2, dgpio_1, dgpio_0}));
+
+    assign spi1_miso = 1'b0;
+    assign qspi_csn_i = 1'b0;
+    assign qspi_clk_i = 1'b0;
+    assign qspi_sdi_i = 4'b0;
+
+  end
+  endgenerate
 
   assign gpio_rx1_enable_in = gpio_o[57];
   assign gpio_rx2_enable_in = gpio_o[58];
@@ -287,9 +381,26 @@ module system_top (
     .spi0_csn (spi_csn),
     .spi0_miso (spi_do),
     .spi0_mosi (spi_dio),
-    .spi1_sclk (),
-    .spi1_csn (),
-    .spi1_miso (1'b0),
-    .spi1_mosi ());
+    .spi1_sclk (spi1_sclk),
+    .spi1_csn (spi1_csn),
+    .spi1_miso (spi1_miso),
+    .spi1_mosi (spi1_mosi),
+
+    .qspi_csn_o (qspi_csn_o),
+    .qspi_csn_i (qspi_csn_i),
+    .qspi_clk_o (qspi_clk_o),
+    .qspi_clk_i (qspi_clk_i),
+    .qspi_sdi0_i (qspi_sdi_i[0]),
+    .qspi_sdo0_o (qspi_sdo_o[0]),
+    .qspi_sdt0_o (qspi_sdt_o[0]),
+    .qspi_sdi1_i (qspi_sdi_i[1]),
+    .qspi_sdo1_o (qspi_sdo_o[1]),
+    .qspi_sdt1_o (qspi_sdt_o[1]),
+    .qspi_sdi2_i (qspi_sdi_i[2]),
+    .qspi_sdo2_o (qspi_sdo_o[2]),
+    .qspi_sdt2_o (qspi_sdt_o[2]),
+    .qspi_sdi3_i (qspi_sdi_i[3]),
+    .qspi_sdo3_o (qspi_sdo_o[3]),
+    .qspi_sdt3_o (qspi_sdt_o[3]));
 
 endmodule

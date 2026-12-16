@@ -22,13 +22,19 @@ source $ad_hdl_dir/projects/scripts/adi_board.tcl
 #   CMOS_LVDS_N - type of TX interface
 #         0 - LVDS
 #         1 - CMOS
+#   P2_IF - interface to the device QSPIM port (shared DGPIO pins)
+#         0 - disabled, the DGPIO pins are generic GPIOs (default)
+#         1 - SPI,  PS SPI1 on dgpio_0 (MOSI), dgpio_1 (MISO), dgpio_12 (CS), dgpio_13 (SCLK)
+#         2 - QSPI, PL AXI Quad SPI on dgpio_0..3 (SDIO), dgpio_12 (CS), dgpio_13 (SCLK)
 
 # NOTE: RX1 is LVDS for WB and RX2 is CMOS for NB
 #
 set CMOS_LVDS_N [get_env_param CMOS_LVDS_N 1]
+set P2_IF [get_env_param P2_IF 0]
 
 adi_project adrv910x_zcu102 0 [list \
   CMOS_LVDS_N $CMOS_LVDS_N \
+  P2_IF $P2_IF \
 ]
 
 adi_project_files {} [list \
