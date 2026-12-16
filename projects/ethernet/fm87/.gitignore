@@ -1,0 +1,5 @@
+support_logic/
+*_ioaux_left_param_table.hex
+eth_f_ptp_report_dl_path_delay.tcl
+ptp_hw_adv_adj.tcl
+ethernet_fm87_ptp_adj.mif

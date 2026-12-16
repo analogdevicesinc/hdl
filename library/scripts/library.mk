@@ -75,6 +75,17 @@ clean-all: clean-ltt-interfaces
 		$(MAKE) -C $(HDL_LIBRARY_PATH)$${lib} clean; \
 	done
 
+external_dependencies: external_dependencies_cleanup $(EXTERNAL_DEPS)
+
+external_dependencies_cleanup:
+	rm -f missing_external.log
+
+# Order-only, so the log is removed before, and never after, it is written
+$(EXTERNAL_DEPS): | external_dependencies_cleanup
+	if [ ! -d $@ ]; then \
+		echo $@ >> missing_external.log ; \
+	fi
+
 ifneq ($(INTEL_DEPS),)
 
 INTEL_DEPS += $(GENERIC_DEPS)
@@ -82,10 +93,14 @@ INTEL_DEPS += $(EXTERNAL_DEPS)
 INTEL_DEPS += $(HDL_LIBRARY_PATH)scripts/adi_ip_intel.tcl
 _INTEL_LIB_DEPS = $(foreach dep,$(INTEL_LIB_DEPS),$(HDL_LIBRARY_PATH)$(dep)/.timestamp_intel)
 
-intel: .timestamp_intel
+intel: external_dependencies .timestamp_intel
 
 .timestamp_intel: $(INTEL_DEPS) $(_INTEL_LIB_DEPS)
-	touch $@
+	$(call skip_if_missing, \
+		Library, \
+		$(LIBRARY_NAME), \
+		true, \
+	touch $@)
 
 $(_INTEL_LIB_DEPS):
 	$(MAKE) -C $(dir $@) intel
@@ -101,16 +116,6 @@ _XILINX_LIB_DEPS = $(foreach dep,$(XILINX_LIB_DEPS),$(HDL_LIBRARY_PATH)$(dep)/co
 _XILINX_INTF_DEPS = $(foreach dep,$(XILINX_INTERFACE_DEPS),$(HDL_LIBRARY_PATH)$(dep))
 
 xilinx: external_dependencies component.xml
-
-external_dependencies: external_dependencies_cleanup $(EXTERNAL_DEPS)
-
-external_dependencies_cleanup:
-	rm -f missing_external.log
-
-$(EXTERNAL_DEPS):
-	if [ ! -d $@ ]; then \
-		echo $@ >> missing_external.log ; \
-	fi
 
 .DELETE_ON_ERROR:
 
