@@ -75,7 +75,7 @@
 <text x="1430" y="130.0" style="font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:normal;fill:#0066cc;text-anchor:middle">slot_keep[1:0]</text>
 <rect x="1480" y="110" width="150" height="56" style="fill:#ffffff;stroke:#000000;stroke-width:2"/>
 <text x="1555.0" y="134.5" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;fill:#000000;text-anchor:middle">ad_sample</text>
-<text x="1555.0" y="151.5" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;fill:#000000;text-anchor:middle">compact</text>
+<text x="1555.0" y="151.5" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;fill:#000000;text-anchor:middle">pairing</text>
 <text x="1555.0" y="184" style="font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:normal;fill:#000000;text-anchor:middle">packs the kept slots</text>
 <line x1="708" y1="110" x2="708" y2="38" style="stroke:#000000;stroke-width:2"/>
 <line x1="708" y1="38" x2="1598" y2="38" style="stroke:#000000;stroke-width:2"/>
@@ -87,7 +87,7 @@
 <line x1="856" y1="204" x2="856" y2="210" style="stroke:#0066cc;stroke-width:1"/>
 <line x1="856" y1="210" x2="1380" y2="210" style="stroke:#0066cc;stroke-width:1"/>
 <line x1="1380" y1="204" x2="1380" y2="210" style="stroke:#0066cc;stroke-width:1"/>
-<text x="1118.0" y="225" style="font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:normal;fill:#0066cc;text-anchor:middle">combinational: the keep meets its slots at the compact in the same clock cycle</text>
+<text x="1118.0" y="225" style="font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:normal;fill:#0066cc;text-anchor:middle">combinational: the keep meets its slots at the pairing in the same clock cycle</text>
 <text x="1636" y="158.0" style="font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:normal;fill:#000000;text-anchor:start">adc_data</text>
 <rect x="596" y="254" width="400" height="92" style="fill:#ffffff;stroke:#2e7d32;stroke-width:2"/>
 <text x="796.0" y="280" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;fill:#000000;text-anchor:middle">pattern search</text>
@@ -126,7 +126,7 @@
 <text x="20" y="452" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:normal;fill:#000000;text-anchor:start">packer, the offset limit of the search and, for 20 bits, keep[0] for both slots.</text>
 <text x="20" y="470" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:normal;fill:#000000;text-anchor:start">Without the filter (filter_enable = 0 or EN_FILTER_RDY = 0) every present</text>
 <text x="20" y="488" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:normal;fill:#000000;text-anchor:start">sample is kept. The lane join is only built with two lanes; with one sample per</text>
-<text x="20" y="506" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:normal;fill:#000000;text-anchor:start">adc_data word the slot keep and the compact stage are left out. With</text>
+<text x="20" y="506" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:normal;fill:#000000;text-anchor:start">adc_data word the slot keep and the pairing stage are left out. With</text>
 <text x="20" y="524" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:normal;fill:#000000;text-anchor:start">VALID_AFTER_BIT_ALIGN (default) adc_valid stays low until the pattern search has locked.</text>
 <rect x="760" y="404" width="120" height="20" style="fill:#ffffff;stroke:#b0b0b0;stroke-width:1"/>
 <text x="820.0" y="418" style="font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;fill:#000000;text-anchor:middle"></text>

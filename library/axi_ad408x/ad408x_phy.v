@@ -674,31 +674,48 @@ module ad408x_phy #(
 
   // Output words: 16 bit slots, the earliest in the low bits. A 20 bit sample
   // takes two slots, a 16 or 14 bit sample one. One sample per word (16 bit
-  // bus, or 32 bit with only the 20 bit depth) goes out directly, otherwise
-  // the kept samples are compacted into full words.
+  // bus, or 32 bit with only the 20 bit depth) goes out directly. Otherwise
+  // the kept samples are paired into full words: a single kept 16 or 14
+  // bit sample waits in pend_data for the next one.
 
   localparam SLOTS   = ADC_DATA_WIDTH / 16;
-  localparam COMPACT = SLOTS > (((ENABLE_16BIT != 0) || (ENABLE_14BIT != 0)) ? 1 : 2);
+  localparam PAIR = SLOTS > (((ENABLE_16BIT != 0) || (ENABLE_14BIT != 0)) ? 1 : 2);
 
   wire adc_valid_s;
 
   generate
-  if (COMPACT) begin : g_compact
+  if (PAIR) begin : g_pairing
 
-    wire [1:0] slot_keep = (device_code_i == 2'h0) ? {2{keep[0]}} : keep;
+    reg  [15:0] pend_data = 16'd0;
+    reg         pend      = 1'b0;
+    reg  [31:0] data_r    = 32'd0;
+    reg         valid_r   = 1'b0;
 
-    ad_sample_compact #(
-      .SLOT_W(16),
-      .IN_SLOTS(2),
-      .OUT_SLOTS(SLOTS),
-      .ASYNC_RESET(1)
-    ) i_compact (
-      .clk(adc_clk_div),
-      .reset(~serdes_valid[1]),
-      .idata(smp_slots),
-      .ikeep(slot_keep),
-      .odata(adc_data),
-      .ovalid(adc_valid_s));
+    wire        wide      = (device_code_i == 2'h0);
+    wire [ 1:0] slot_keep = wide ? {2{keep[0]}} : keep;
+    wire        pend_s    = pend & ~wide;
+
+    always @(posedge adc_clk_div) begin
+      data_r <= ((slot_keep == 2'b11) && !pend_s) ? smp_slots :
+                {(slot_keep[0] ? smp_slots[15:0] : smp_slots[31:16]), pend_data};
+      if (slot_keep != 2'b00) begin
+        pend_data <= slot_keep[1] ? smp_slots[31:16] : smp_slots[15:0];
+      end
+    end
+
+    always @(posedge adc_clk_div or negedge serdes_valid[1]) begin
+      if (~serdes_valid[1]) begin
+        pend    <= 1'b0;
+        valid_r <= 1'b0;
+      end else begin
+        pend    <= (slot_keep == 2'b11) ? pend_s :
+                   (slot_keep == 2'b00) ? pend : ~pend_s;
+        valid_r <= (slot_keep == 2'b11) || ((slot_keep != 2'b00) && pend_s);
+      end
+    end
+
+    assign adc_data    = data_r;
+    assign adc_valid_s = valid_r;
 
   end else begin : g_direct
 
@@ -717,7 +734,7 @@ module ad408x_phy #(
       end
     end
 
-    assign adc_data  = data_r;
+    assign adc_data    = data_r;
     assign adc_valid_s = valid_r;
 
   end

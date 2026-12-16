@@ -40,8 +40,6 @@ Files
      - Bit alignment of the deserialized words.
    * - :git-hdl:`library/axi_ad408x/ad_sample_edge_select.v`
      - Selection of the first sample of every filter result.
-   * - :git-hdl:`library/axi_ad408x/ad_sample_compact.v`
-     - Compaction of the kept samples into full words.
    * - :git-hdl:`library/axi_ad408x/axi_ad408x_ip.tcl`
      - IP definition file (AMD tools)
 
@@ -83,10 +81,9 @@ ad408x_phy receives the LVDS lanes and delivers the samples on adc_data:
 * The filter gives every sample its own keep bit, in
   :git-hdl:`ad_sample_edge_select<library/axi_ad408x/ad_sample_edge_select.v>`,
   without added latency. On the
-  32-bit bus the kept 16-bit and 14-bit samples are paired by
-  :git-hdl:`ad_sample_compact<library/axi_ad408x/ad_sample_compact.v>`, which
-  closes the gaps left by dropped samples, so a word always carries two
-  consecutive kept samples.
+  32-bit bus the kept 16-bit and 14-bit samples are paired in ad408x_phy: a
+  single kept sample waits for the next one, which closes the gaps left by
+  dropped samples, so a word always carries two consecutive kept samples.
 * When the bit-slip (synchronization process) is enabled, the software
   configures the ADC to output a fixed pattern, and the interface module will
   adjust the data alignment until the pattern is captured. Only valid samples
@@ -101,8 +98,8 @@ ad408x_phy receives the LVDS lanes and delivers the samples on adc_data:
   is no filter support and FILTER_ENABLE has no effect.
 
 The two figures below follow one example through the sample selection and
-the compaction: 14-bit samples on two lanes, two samples per cycle, decimation
-by 2. The compaction takes the keep bits of the selection. Words are drawn as
+the pairing: 14-bit samples on two lanes, two samples per cycle, decimation
+by 2. The pairing takes the keep bits of the selection. Words are drawn as
 columns, slot 0 at the bottom, in time order from left to right.
 
 .. figure:: ad408x_edge_select.svg
@@ -111,11 +108,11 @@ columns, slot 0 at the bottom, in time order from left to right.
    ad_sample_edge_select: the first copy of every filter result is kept
    (click to enlarge)
 
-.. figure:: ad408x_compact.svg
+.. figure:: ad408x_pairing.svg
    :width: 50%
 
-   ad_sample_compact: the kept samples leave in pairs, with no gap for the
-   dropped ones (click to enlarge)
+   Pairing in ad408x_phy: the kept samples leave in pairs, with no gap for
+   the dropped ones (click to enlarge)
 
 .. collapsible:: Extra example: a result every 3 samples
 
@@ -333,7 +330,7 @@ Software Guidelines
      - 0x4C (ADC Common)
      - [3:2]
      - Resolution selection code for the LVDS DATA deserialization
-       (00: 20-bit, 01: 16-bit, 10: 14-bit).
+       (00: 20-bit, 01: 16-bit, 10 and 11: 14-bit).
        Only the bit depths enabled at build time through ENABLE_20BIT,
        ENABLE_16BIT and ENABLE_14BIT are available. When exactly one depth is
        built the selection is a constant and this field has no effect, so any

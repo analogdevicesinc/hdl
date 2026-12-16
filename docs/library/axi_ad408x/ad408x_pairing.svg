@@ -3,7 +3,7 @@
 <defs><marker id="arrow" orient="auto" refX="0" refY="0" style="overflow:visible"><path d="M 5.77,0 -8.65,5 V -5 Z" style="fill:#000000;stroke:none" transform="scale(0.8)"/></marker></defs>
 <rect x="0" y="0" width="682.85" height="172" style="fill:#ffffff"/>
 <rect x="220" y="30" width="120" height="84" style="fill:#ffffff;stroke:#000000;stroke-width:2"/>
-<text x="280.0" y="80.0" style="font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:bold;fill:#000000;text-anchor:middle">COMPACT</text>
+<text x="280.0" y="80.0" style="font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:bold;fill:#000000;text-anchor:middle">PAIRING</text>
 <rect x="20" y="72.0" width="34" height="22" style="fill:#ffffff;stroke:#808080;stroke-width:2"/>
 <text x="37.0" y="88.0" style="font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:normal;fill:#000000;text-anchor:middle">r1</text>
 <rect x="20" y="50.0" width="34" height="22" style="fill:#ffffff;stroke:#808080;stroke-width:2"/>
@@ -56,6 +56,6 @@
 <text x="637.0" y="66.0" style="font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:normal;fill:#000000;text-anchor:middle">r6</text>
 <text x="658" y="54.0" style="font-family:Arial,Helvetica,sans-serif;font-size:9px;font-weight:normal;fill:#808080;text-anchor:start">MSB</text>
 <text x="658" y="104.0" style="font-family:Arial,Helvetica,sans-serif;font-size:9px;font-weight:normal;fill:#808080;text-anchor:start">LSB</text>
-<text x="20" y="138" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:normal;fill:#000000;text-anchor:start">IN_SLOTS = 2, OUT_SLOTS = 2, SLOT_W = 16, as in ad408x_phy</text>
-<text x="20" y="156" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:normal;fill:#000000;text-anchor:start">crossed slots have ikeep = 0</text>
+<text x="20" y="138" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:normal;fill:#000000;text-anchor:start">two 16-bit slots per word, as in ad408x_phy</text>
+<text x="20" y="156" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:normal;fill:#000000;text-anchor:start">crossed slots are dropped by the filter</text>
 </svg>

@@ -18,7 +18,6 @@ GENERIC_DEPS += ../common/up_xfer_cntrl.v
 GENERIC_DEPS += ../common/up_xfer_status.v
 GENERIC_DEPS += ad408x_phy.v
 GENERIC_DEPS += ad_bitslip_align.v
-GENERIC_DEPS += ad_sample_compact.v
 GENERIC_DEPS += ad_sample_edge_select.v
 GENERIC_DEPS += axi_ad408x.v
 
