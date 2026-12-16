@@ -821,7 +821,7 @@ edge before distributing to channels</p></li>
 <td><p>out [0:0]</p></td>
 <td><p></p></td>
 <td class="description"><section>
-<p>Phase-aligned trigger outputs, one per enabled channel. Width equals <code class="docutils literal notranslate"><span class="pre">CHANNEL_COUNT</span></code>.</p>
+<p>Phase-aligned trigger outputs, one per channel. Width equals <code class="docutils literal notranslate"><span class="pre">CHANNEL_COUNT</span></code>.</p>
 </section>
 </td>
 </tr>
@@ -850,7 +850,375 @@ registers beyond the instantiated channel count read as zero and writes to
 their <code class="docutils literal notranslate"><span class="pre">TRIG_PHASE</span></code> fields are silently ignored. The <code class="docutils literal notranslate"><span class="pre">TRIG_CHANNEL_EN</span></code>
 field in the CONTROL register also silently ignores writes to bits above
 <code class="docutils literal notranslate"><span class="pre">CHANNEL_COUNT-1</span></code>.</p>
-<div></div></section>
+<div><section id="hdl-regmap">
+<section id="hdl-regmap-AXI_ADF4030">
+<div class="collapsible docutils container">
+<input class="collapsible_input" id="6fb24f202001c7fdfae618ab422b742a482df837" name="6fb24f202001c7fdfae618ab422b742a482df837" type="checkbox"></input><label for="6fb24f202001c7fdfae618ab422b742a482df837"><p>ADF4030 BSYNC and Trigger Controller (axi_adf4030) register map</p>
+<div class="icon"></div></label><div class="collapsible_content docutils container">
+<div class="table-wrapper regmap colwidths-given longtable docutils container">
+<table class="regmap longtable docutils align-default">
+<colgroup>
+<col style="width: 8.0%" />
+<col style="width: 8.0%" />
+<col style="width: 6.0%" />
+<col style="width: 14.0%" />
+<col style="width: 6.0%" />
+<col style="width: 10.0%" />
+<col style="width: 48.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head" colspan="2"><p>Address</p></th>
+<th class="head" colspan="4"><p>Reg Name</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<thead>
+<tr class="row-even"><th class="head"><p>HDL</p></th>
+<th class="head"><p>DWORD</p></th>
+<th class="head"><p>BITS</p></th>
+<th class="head"><p>Field Name</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Default Value</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-odd"><td class="bold"><code class="docutils literal notranslate"><span class="pre">0x0</span></code></td>
+<td class="bold"><code class="docutils literal notranslate"><span class="pre">0x0</span></code></td>
+<td class="bold" colspan="4"><code class="docutils literal notranslate"><span class="pre">VERSION</span></code></td>
+<td class="description bold"><section>
+<p>Version of the peripheral. Follows semantic versioning. Current version 1.00.a.</p>
+</section>
+</td>
+</tr>
+<tr class="row-even"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[31:16]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">VERSION_MAJOR</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">RO</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x0001</span></code></td>
+<td class="description"><p></p></td>
+</tr>
+<tr class="row-odd"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[15:8]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">VERSION_MINOR</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">RO</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x00</span></code></td>
+<td class="description"><p></p></td>
+</tr>
+<tr class="row-even"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[7:0]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">VERSION_PATCH</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">RO</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x61</span></code></td>
+<td class="description"><p></p></td>
+</tr>
+<tr class="row-odd"><td class="bold"><code class="docutils literal notranslate"><span class="pre">0x1</span></code></td>
+<td class="bold"><code class="docutils literal notranslate"><span class="pre">0x4</span></code></td>
+<td class="bold" colspan="4"><code class="docutils literal notranslate"><span class="pre">PERIPHERAL_ID</span></code></td>
+<td class="description bold"><p></p></td>
+</tr>
+<tr class="row-even"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[31:0]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">PERIPHERAL_ID</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">RO</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">ID</span></code></td>
+<td class="description"><section>
+<p>Value of the ID configuration parameter.</p>
+</section>
+</td>
+</tr>
+<tr class="row-odd"><td class="bold"><code class="docutils literal notranslate"><span class="pre">0x2</span></code></td>
+<td class="bold"><code class="docutils literal notranslate"><span class="pre">0x8</span></code></td>
+<td class="bold" colspan="4"><code class="docutils literal notranslate"><span class="pre">SCRATCH</span></code></td>
+<td class="description bold"><p></p></td>
+</tr>
+<tr class="row-even"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[31:0]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">SCRATCH</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">RW</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x00000000</span></code></td>
+<td class="description"><section>
+<p>Scratch register useful for debug.</p>
+</section>
+</td>
+</tr>
+<tr class="row-odd"><td class="bold"><code class="docutils literal notranslate"><span class="pre">0x3</span></code></td>
+<td class="bold"><code class="docutils literal notranslate"><span class="pre">0xc</span></code></td>
+<td class="bold" colspan="4"><code class="docutils literal notranslate"><span class="pre">IDENTIFICATION</span></code></td>
+<td class="description bold"><p></p></td>
+</tr>
+<tr class="row-even"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[31:0]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">IDENTIFICATION</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">RO</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x41494f4e</span></code></td>
+<td class="description"><section>
+<p>Peripheral identification (‘A’, ‘I’, ‘O’, ‘N’).</p>
+</section>
+</td>
+</tr>
+<tr class="row-odd"><td class="bold"><code class="docutils literal notranslate"><span class="pre">0x4</span></code></td>
+<td class="bold"><code class="docutils literal notranslate"><span class="pre">0x10</span></code></td>
+<td class="bold" colspan="4"><code class="docutils literal notranslate"><span class="pre">CONTROL</span></code></td>
+<td class="description bold"><section>
+<p>Control register.</p>
+</section>
+</td>
+</tr>
+<tr class="row-even"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[14]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">ENABLE_MISALIGN_CHECK</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">RW</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x0</span></code></td>
+<td class="description"><section>
+<p>If set, in BSYNC_GEN the 5-bit counter sample of each received BSYNC rising
+edge is compared with a stored reference, refreshed on the first edge after
+switching to receive. A mismatch latches the BSYNC_ALIGNMENT_ERROR state.</p>
+</section>
+</td>
+</tr>
+<tr class="row-odd"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[13]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">DEBUG_TRIG</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">RW</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x0</span></code></td>
+<td class="description"><section>
+<p>Value forced on all trigger outputs when ENABLE_DEBUG_TRIG is set, regardless
+of TRIG_CHANNEL_EN.</p>
+</section>
+</td>
+</tr>
+<tr class="row-even"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[12]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">ENABLE_DEBUG_TRIG</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">RW</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x0</span></code></td>
+<td class="description"><section>
+<p>If set, all trigger outputs are driven with DEBUG_TRIG and the trigger source
+is forced low. The optional stretcher remains in the trig_request_out path.</p>
+</section>
+</td>
+</tr>
+<tr class="row-odd"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[11]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">SELECT_TRIG</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">RW</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x0</span></code></td>
+<td class="description"><section>
+<p>Trigger source: 0 = software, MANUAL_TRIGGER register; 1 = external trigger
+pin.</p>
+</section>
+</td>
+</tr>
+<tr class="row-even"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[10]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">SW_RESET</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">W1S</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x0</span></code></td>
+<td class="description"><section>
+<p>Write 1 to restore SCRATCH, CONTROL and all TRIG_PHASE fields to their
+defaults. Self-clears on the next AXI clock, reads return 0. Also resets the
+device clock domain logic, if the one AXI clock pulse is sampled by device_clk.</p>
+</section>
+</td>
+</tr>
+<tr class="row-odd"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[9:2]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">TRIG_CHANNEL_EN</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">RW</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x00</span></code></td>
+<td class="description"><section>
+<p>Per-channel trigger enable, bit n enables channel n. Bits above CHANNEL_COUNT-1
+are ignored. The TRIG_PHASE of a channel is writable only while it is enabled.</p>
+</section>
+</td>
+</tr>
+<tr class="row-even"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[1]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">DISABLE_INTERNAL_BSYNC</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">RW</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x0</span></code></td>
+<td class="description"><section>
+<p>If set, the regenerated BSYNC is forced low. With DIRECTION 0 the
+differential output remains driven.</p>
+</section>
+</td>
+</tr>
+<tr class="row-odd"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[0]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">DIRECTION</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">RW</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x1</span></code></td>
+<td class="description"><section>
+<p>BSYNC direction: 1 = receive from the ADF4030; 0 = drive the regenerated
+BSYNC out.</p>
+</section>
+</td>
+</tr>
+<tr class="row-even"><td class="bold"><code class="docutils literal notranslate"><span class="pre">0x5</span></code></td>
+<td class="bold"><code class="docutils literal notranslate"><span class="pre">0x14</span></code></td>
+<td class="bold" colspan="4"><code class="docutils literal notranslate"><span class="pre">DEBUG</span></code></td>
+<td class="description bold"><section>
+<p>BSYNC generator status.</p>
+</section>
+</td>
+</tr>
+<tr class="row-odd"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[26:24]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">BSYNC_STATE</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">ROV</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x0</span></code></td>
+<td class="description"><section>
+<p>BSYNC generator state: 0 = IDLE, 1 = BSYNC_EDGE, 2 = CALIB, 3 = BSYNC_GEN,
+4 = BSYNC_ALIGNMENT_ERROR.</p>
+</section>
+</td>
+</tr>
+<tr class="row-even"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[23]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">BSYNC_CAPTURED</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">ROV</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x0</span></code></td>
+<td class="description"><section>
+<p>Set once a BSYNC rising edge is received. Cleared by device reset and while
+DIRECTION is 0.</p>
+</section>
+</td>
+</tr>
+<tr class="row-odd"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[22]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">BSYNC_ALIGNMENT_ERROR</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">ROV</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x0</span></code></td>
+<td class="description"><section>
+<p>Set on a BSYNC misalignment, see ENABLE_MISALIGN_CHECK. Cleared by device
+reset.</p>
+</section>
+</td>
+</tr>
+<tr class="row-even"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[21:6]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">BSYNC_RATIO</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">ROV</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x0001</span></code></td>
+<td class="description"><section>
+<p>Measured BSYNC half-period, in device_clk cycles.</p>
+</section>
+</td>
+</tr>
+<tr class="row-odd"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[5:1]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">BSYNC_DELAY</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">ROV</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x02</span></code></td>
+<td class="description"><section>
+<p>Low five bits of 2 * BSYNC_RATIO minus the latest BSYNC alignment sample, in
+device_clk cycles. The sample is taken only while ENABLE_MISALIGN_CHECK is set.</p>
+</section>
+</td>
+</tr>
+<tr class="row-even"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[0]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">BSYNC_READY</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">ROV</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x0</span></code></td>
+<td class="description"><section>
+<p>Set once the BSYNC period calibration completes. Cleared by device reset and
+on BSYNC alignment error.</p>
+</section>
+</td>
+</tr>
+<tr class="row-odd"><td class="bold"><code class="docutils literal notranslate"><span class="pre">0x6</span></code></td>
+<td class="bold"><code class="docutils literal notranslate"><span class="pre">0x18</span></code></td>
+<td class="bold" colspan="4"><code class="docutils literal notranslate"><span class="pre">MANUAL_TRIGGER</span></code></td>
+<td class="description bold"><section>
+<p>Software trigger.</p>
+</section>
+</td>
+</tr>
+<tr class="row-even"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[0]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">MANUAL_TRIG</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">RW1S</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x0</span></code></td>
+<td class="description"><section>
+<p>Write 1 to issue a software trigger, used when SELECT_TRIG is 0. Clears on
+the next AXI clock.</p>
+</section>
+</td>
+</tr>
+<tr class="row-odd"><td class="bold"><code class="docutils literal notranslate"><span class="pre">0x7</span> <span class="pre">+</span> <span class="pre">0x1*n</span></code></td>
+<td class="bold"><code class="docutils literal notranslate"><span class="pre">0x1c</span> <span class="pre">+</span> <span class="pre">0x4*n</span></code></td>
+<td class="bold" colspan="4"><code class="docutils literal notranslate"><span class="pre">TRIG_CHANNELn</span></code></td>
+<td class="description bold"><section>
+<p>Trigger channel n. Reads as zero for n above CHANNEL_COUNT-1.
+Where n is from 0 to 7.</p>
+</section>
+</td>
+</tr>
+<tr class="row-even"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[18:16]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">TRIG_STATE</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">ROV</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x0</span></code></td>
+<td class="description"><section>
+<p>Channel state: 0 = IDLE, 1 = TRIG_EDGE, 2 = PHASE_READ, 3 = TRIG_ADJUST.</p>
+</section>
+</td>
+</tr>
+<tr class="row-odd"><td colspan="2"><p></p></td>
+<td><code class="docutils literal notranslate"><span class="pre">[15:0]</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">TRIG_PHASE</span></code></td>
+<td><code class="docutils literal notranslate"><span class="pre">RW</span></code></td>
+<td class="default"><code class="docutils literal notranslate"><span class="pre">0x0000</span></code></td>
+<td class="description"><section>
+<p>Trigger output phase, in device_clk cycles. The delay count is
+(2 * BSYNC_RATIO - 2 - TRIG_PHASE) modulo 65536, so higher values advance the
+output pulse until the count wraps. Writable only while the channel is enabled
+in TRIG_CHANNEL_EN.</p>
+</section>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Access Type</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>RO</p></td>
+<td><p>Read-only</p></td>
+<td><p>Reads will return the current register value. Writes have no effect.</p></td>
+</tr>
+<tr class="row-odd"><td><p>RW</p></td>
+<td><p>Read-write</p></td>
+<td><p>Reads will return the current register value. Writes will change the current register value.</p></td>
+</tr>
+<tr class="row-even"><td><p>W1S</p></td>
+<td><p>Write-1-to-set</p></td>
+<td><p>Writing the register will set those bits of the register which were set to 1 in the value written. Bits are cleared by hardware. Reads have no effect.</p></td>
+</tr>
+<tr class="row-odd"><td><p>V</p></td>
+<td><p>Volatile</p></td>
+<td><p>The V suffix indicates that the register is volatile and its content might change without software interaction. The value of registers without the volatile designation will not change without an explicit write done by software.</p></td>
+</tr>
+<tr class="row-even"><td><p>RW1S</p></td>
+<td><p>Read,write-1-to-set</p></td>
+<td><p>Reads will return the current register value. Writing the register will set those bits of the register which were set to 1 in the value written. Bits are cleared by hardware.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+</div></section>
 <section id="theory-of-operation">
 <h2>Theory of Operation<a class="headerlink" href="#theory-of-operation" title="Link to this heading"></a></h2>
 <section id="bsync-signal-handling">
@@ -875,12 +1243,13 @@ half-period is visible in the <code class="docutils literal notranslate"><span c
 calibrated ratio. The regenerated signal is driven back out through the
 <code class="docutils literal notranslate"><span class="pre">IOBUFDS_DCIEN</span></code> when DIRECTION=0 and <code class="docutils literal notranslate"><span class="pre">DISABLE_INTERNAL_BSYNC</span></code>=0.</p></li>
 <li><p><strong>BSYNC_ALIGNMENT_ERROR</strong> — entered (and latched) if
-<code class="docutils literal notranslate"><span class="pre">ENABLE_MISALIGN_CHECK</span></code>=1 and a subsequent BSYNC edge arrives at a
-different phase than the reference. A <code class="docutils literal notranslate"><span class="pre">SW_RESET</span></code> is required to recover.</p></li>
+<code class="docutils literal notranslate"><span class="pre">ENABLE_MISALIGN_CHECK</span></code>=1 and the 5-bit counter sample of a received
+BSYNC edge differs from the stored reference. A <code class="docutils literal notranslate"><span class="pre">SW_RESET</span></code> is required to
+recover.</p></li>
 </ol>
-<p>The <code class="docutils literal notranslate"><span class="pre">bsync_event</span></code> pulse is generated on every rising edge of the BSYNC signal,
-regardless of FSM state. Trigger channels use this pulse to synchronize their
-phase counting.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">bsync_event</span></code> pulse is predicted from the regenerated BSYNC counter, only
+in BSYNC_GEN while BSYNC is being received. Trigger channels use this pulse to
+synchronize their phase counting.</p>
 </section>
 <section id="trigger-path">
 <h3>Trigger Path<a class="headerlink" href="#trigger-path" title="Link to this heading"></a></h3>
@@ -889,16 +1258,17 @@ phase counting.</p>
 <li><p><strong>SELECT_TRIG=0</strong> — a software trigger is issued by writing 1 to the
 MANUAL_TRIGGER register. The pulse crosses to <code class="docutils literal notranslate"><span class="pre">device_clk</span></code> via
 <code class="docutils literal notranslate"><span class="pre">sync_event</span></code>.</p></li>
-<li><p><strong>SELECT_TRIG=1</strong> — the external <code class="docutils literal notranslate"><span class="pre">trigger</span></code> pin is used, synchronized to
-<code class="docutils literal notranslate"><span class="pre">device_clk</span></code> by a two-flop synchronizer (<code class="docutils literal notranslate"><span class="pre">ad_rst</span></code>).</p></li>
+<li><p><strong>SELECT_TRIG=1</strong> — the external <code class="docutils literal notranslate"><span class="pre">trigger</span></code> pin is used, conditioned to
+<code class="docutils literal notranslate"><span class="pre">device_clk</span></code> by <code class="docutils literal notranslate"><span class="pre">ad_rst</span></code>.</p></li>
 </ul>
 <p>When <code class="docutils literal notranslate"><span class="pre">TRIGGER_STRETCH</span></code>=1, the active source first passes through the
 <code class="docutils literal notranslate"><span class="pre">trigger_bsync_stretcher</span></code>, which uses a set/reset latch to hold the trigger
-asserted until the next BSYNC rising edge acknowledges it. This ensures channels
-never miss a narrow pulse.</p>
-<p>When <code class="docutils literal notranslate"><span class="pre">ENABLE_DEBUG_TRIG</span></code>=1, both the trigger source and the stretcher are
-bypassed. All enabled channel outputs are driven with the value of the
-<code class="docutils literal notranslate"><span class="pre">DEBUG_TRIG</span></code> bit.</p>
+asserted. The first BSYNC rising edge that samples the pending request emits it,
+and the following edge acknowledges it. Multiple triggers while pending
+coalesce into one.</p>
+<p>When <code class="docutils literal notranslate"><span class="pre">ENABLE_DEBUG_TRIG</span></code>=1, the trigger source is forced low and all
+channel outputs are driven with the value of the <code class="docutils literal notranslate"><span class="pre">DEBUG_TRIG</span></code> bit,
+regardless of the channel enable.</p>
 </section>
 <section id="per-channel-phase-adjustment">
 <h3>Per-Channel Phase Adjustment<a class="headerlink" href="#per-channel-phase-adjustment" title="Link to this heading"></a></h3>
@@ -906,22 +1276,22 @@ bypassed. All enabled channel outputs are driven with the value of the
 <ul class="simple">
 <li><p><strong>IDLE</strong> — waits until the channel is enabled (<code class="docutils literal notranslate"><span class="pre">ch_en</span></code>=1) and
 <code class="docutils literal notranslate"><span class="pre">BSYNC_READY</span></code>=1.</p></li>
-<li><p><strong>TRIG_EDGE</strong> — waits for both a trigger event and a <code class="docutils literal notranslate"><span class="pre">bsync_event</span></code> to
-coincide in the same clock cycle.</p></li>
+<li><p><strong>TRIG_EDGE</strong> — latches a trigger edge, then waits for a <code class="docutils literal notranslate"><span class="pre">bsync_event</span></code>
+while the trigger is pending.</p></li>
 <li><p><strong>PHASE_READ</strong> — latches the current phase target from the register map
 (CDC-synchronised).</p></li>
 <li><p><strong>TRIG_ADJUST</strong> — counts <code class="docutils literal notranslate"><span class="pre">trig_phase</span></code> cycles of delay, then asserts
 <code class="docutils literal notranslate"><span class="pre">trig_out</span></code> for exactly <code class="docutils literal notranslate"><span class="pre">bsync_ratio</span></code> cycles, producing one trigger pulse
 per bsync_ratio-aligned window.</p></li>
 </ul>
-<p>The effective delay from the trigger+BSYNC coincidence to the output rising edge
-is:</p>
+<p>The 16-bit delay count, from entering TRIG_ADJUST to asserting the output, is:</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
-\[t_{delay} = \left(2 \times BSYNC\_RATIO - 2 - TRIG\_PHASE\right) \times T_{device\_clk}\]</div>
+\[count = \left(2 \times BSYNC\_RATIO - 2 - TRIG\_PHASE\right) \bmod 2^{16}\]</div>
 </div>
 <p>A <code class="docutils literal notranslate"><span class="pre">TRIG_PHASE</span></code> value of 0 places the output pulse as late as possible within
-the current BSYNC window. Increasing <code class="docutils literal notranslate"><span class="pre">TRIG_PHASE</span></code> advances the pulse earlier.</p>
+the current BSYNC window. Increasing <code class="docutils literal notranslate"><span class="pre">TRIG_PHASE</span></code> advances the pulse earlier,
+until the delay count wraps.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">TRIG_STATE</span></code> field in each channel register reflects the current FSM state
 and is useful for diagnosing whether a channel is waiting for BSYNC, waiting for
 a trigger, or actively adjusting its output.</p>
@@ -945,32 +1315,36 @@ map) and <code class="docutils literal notranslate"><span class="pre">device_clk
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Control bits (direction, select_trig, sw_reset, disable_internal_bsync,
+<tr class="row-even"><td><p>Control bits (select_trig, sw_reset, disable_internal_bsync,
 enable_misalign_check, enable_debug_trig, debug_trig)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">sync_bits</span></code></p></td>
 <td><p>AXI → device_clk</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">trig_channel_en</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">direction</span></code></p></td>
+<td><p>Direct to the I/O buffer, <code class="docutils literal notranslate"><span class="pre">sync_bits</span></code> in <code class="docutils literal notranslate"><span class="pre">bsync_generator</span></code></p></td>
+<td><p>AXI → device_clk</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">trig_channel_en</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">sync_data</span></code> (toggle handshake)</p></td>
 <td><p>AXI → device_clk</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">trig_channel_phase[N]</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">trig_channel_phase[N]</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">sync_data</span></code> per channel (toggle handshake)</p></td>
 <td><p>AXI → device_clk</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">manual_trig</span></code> pulse</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">manual_trig</span></code> pulse</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">sync_event</span></code></p></td>
 <td><p>AXI → device_clk</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bsync_state</span></code>, <code class="docutils literal notranslate"><span class="pre">bsync_ratio</span></code>, <code class="docutils literal notranslate"><span class="pre">bsync_delay</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bsync_state</span></code>, <code class="docutils literal notranslate"><span class="pre">bsync_ratio</span></code>, <code class="docutils literal notranslate"><span class="pre">bsync_delay</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">sync_data</span></code> (toggle handshake)</p></td>
 <td><p>device_clk → AXI</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bsync_ready</span></code>, <code class="docutils literal notranslate"><span class="pre">bsync_captured</span></code>, <code class="docutils literal notranslate"><span class="pre">bsync_alignment_error</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bsync_ready</span></code>, <code class="docutils literal notranslate"><span class="pre">bsync_captured</span></code>, <code class="docutils literal notranslate"><span class="pre">bsync_alignment_error</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">sync_bits</span></code></p></td>
 <td><p>device_clk → AXI</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">trig_state[N]</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">trig_state[N]</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">sync_data</span></code> per channel (toggle handshake)</p></td>
 <td><p>device_clk → AXI</p></td>
 </tr>
@@ -987,16 +1361,18 @@ from the <code class="docutils literal notranslate"><span class="pre">axi_adf403
 <li><p>Set DIRECTION=1 (receive) in the CONTROL register.</p></li>
 <li><p>Wait for <code class="docutils literal notranslate"><span class="pre">BSYNC_READY</span></code>=1 in the DEBUG register. This confirms that the
 BSYNC period has been measured and the regenerated clock is stable.</p></li>
+<li><p>Set the desired trigger source via <code class="docutils literal notranslate"><span class="pre">SELECT_TRIG</span></code> and enable individual
+channels by setting bits in <code class="docutils literal notranslate"><span class="pre">TRIG_CHANNEL_EN</span></code>.</p></li>
 <li><p>Configure per-channel <code class="docutils literal notranslate"><span class="pre">TRIG_PHASE</span></code> values in the TRIG_CHANNEL registers.
 Phase registers are only writable while the corresponding channel enable bit
 is set (<code class="docutils literal notranslate"><span class="pre">TRIG_CHANNEL_EN[n]</span></code>=1).</p></li>
-<li><p>Set the desired trigger source via <code class="docutils literal notranslate"><span class="pre">SELECT_TRIG</span></code>.</p></li>
-<li><p>Enable individual channels by setting bits in <code class="docutils literal notranslate"><span class="pre">TRIG_CHANNEL_EN</span></code>.</p></li>
 <li><p>Issue triggers via the external pin or the MANUAL_TRIGGER register.</p></li>
 </ol>
 <p>To recover from a <code class="docutils literal notranslate"><span class="pre">BSYNC_ALIGNMENT_ERROR</span></code>, write 1 to the SW_RESET bit. This
-restarts the <code class="docutils literal notranslate"><span class="pre">bsync_generator</span></code> FSM from IDLE without resetting the AXI
-interface or the phase register values.</p>
+restarts the <code class="docutils literal notranslate"><span class="pre">bsync_generator</span></code> FSM from IDLE, and restores the SCRATCH,
+CONTROL and TRIG_PHASE values to their defaults, so reconfigure them afterwards.
+The device reset is a single <code class="docutils literal notranslate"><span class="pre">s_axi_aclk</span></code> pulse, and may be missed if
+<code class="docutils literal notranslate"><span class="pre">device_clk</span></code> is slower.</p>
 </section>
 <section id="known-limitations">
 <h3>Known Limitations<a class="headerlink" href="#known-limitations" title="Link to this heading"></a></h3>
