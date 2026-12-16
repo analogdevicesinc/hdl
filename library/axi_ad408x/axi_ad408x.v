@@ -40,6 +40,9 @@ module axi_ad408x #(
   parameter   FPGA_TECHNOLOGY = 0,
   parameter   NUM_LANES = 2,
   parameter   IO_DELAY_GROUP = "dev_if_delay_group",
+  // IDELAY tap (0 to 31) loaded into every data lane after the delay
+  // controller locks; it can be changed through the register map afterwards.
+  parameter   INIT_DELAY = 0,
   // Supported converter bit depths. Only the logic of the enabled depths is
   // generated. At least one must be enabled.
   parameter   ENABLE_20BIT = 1,
@@ -359,6 +362,7 @@ module axi_ad408x #(
   up_delay_cntrl #(
     .DATA_WIDTH(DELAY_CTRL_NUM_LANES),
     .DRP_WIDTH(DELAY_CTRL_DRP_WIDTH),
+    .INIT_DELAY(INIT_DELAY),
     .BASE_ADDRESS(6'h02)
   ) i_delay_cntrl (
     .core_rst(1'b0),
