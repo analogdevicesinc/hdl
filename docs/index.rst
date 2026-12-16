@@ -32,16 +32,8 @@ Contents
    :titlesonly:
    :includehidden:
    :maxdepth: 3
+   :class: grid
 
    user_guide/index
-
-.. toctree::
-   :maxdepth: 3
-
    library/index
-
-.. toctree::
-   :titlesonly:
-   :maxdepth: 2
-
    projects/index
