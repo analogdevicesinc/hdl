@@ -1,0 +1,251 @@
+TITLE
+ADF4030 BSYNC and Trigger Controller (axi_adf4030)
+AXI_ADF4030
+ENDTITLE
+
+############################################################################################
+############################################################################################
+
+REG
+0x00
+VERSION
+Version of the peripheral. Follows semantic versioning. Current version 1.00.a.
+ENDREG
+
+FIELD
+[31:16] 0x0001
+VERSION_MAJOR
+RO
+ENDFIELD
+
+FIELD
+[15:8] 0x00
+VERSION_MINOR
+RO
+ENDFIELD
+
+FIELD
+[7:0] 0x61
+VERSION_PATCH
+RO
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x01
+PERIPHERAL_ID
+ENDREG
+
+FIELD
+[31:0] ID
+PERIPHERAL_ID
+RO
+Value of the ID configuration parameter.
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x02
+SCRATCH
+ENDREG
+
+FIELD
+[31:0] 0x00000000
+SCRATCH
+RW
+Scratch register useful for debug.
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x03
+IDENTIFICATION
+ENDREG
+
+FIELD
+[31:0] 0x41494F4E
+IDENTIFICATION
+RO
+Peripheral identification ('A', 'I', 'O', 'N').
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x04
+CONTROL
+Control register.
+ENDREG
+
+FIELD
+[14] 0x0
+ENABLE_MISALIGN_CHECK
+RW
+If set, in BSYNC_GEN the 5-bit counter sample of each received BSYNC rising
+edge is compared with a stored reference, refreshed on the first edge after
+switching to receive. A mismatch latches the BSYNC_ALIGNMENT_ERROR state.
+ENDFIELD
+
+FIELD
+[13] 0x0
+DEBUG_TRIG
+RW
+Value forced on all trigger outputs when ENABLE_DEBUG_TRIG is set, regardless
+of TRIG_CHANNEL_EN.
+ENDFIELD
+
+FIELD
+[12] 0x0
+ENABLE_DEBUG_TRIG
+RW
+If set, all trigger outputs are driven with DEBUG_TRIG and the trigger source
+is forced low. The optional stretcher remains in the trig_request_out path.
+ENDFIELD
+
+FIELD
+[11] 0x0
+SELECT_TRIG
+RW
+Trigger source: 0 = software, MANUAL_TRIGGER register; 1 = external trigger
+pin.
+ENDFIELD
+
+FIELD
+[10] 0x0
+SW_RESET
+W1S
+Write 1 to restore SCRATCH, CONTROL and all TRIG_PHASE fields to their
+defaults. Self-clears on the next AXI clock, reads return 0. Also resets the
+device clock domain logic, if the one AXI clock pulse is sampled by device_clk.
+ENDFIELD
+
+FIELD
+[9:2] 0x00
+TRIG_CHANNEL_EN
+RW
+Per-channel trigger enable, bit n enables channel n. Bits above CHANNEL_COUNT-1
+are ignored. The TRIG_PHASE of a channel is writable only while it is enabled.
+ENDFIELD
+
+FIELD
+[1] 0x0
+DISABLE_INTERNAL_BSYNC
+RW
+If set, the regenerated BSYNC is forced low. With DIRECTION 0 the
+differential output remains driven.
+ENDFIELD
+
+FIELD
+[0] 0x1
+DIRECTION
+RW
+BSYNC direction: 1 = receive from the ADF4030; 0 = drive the regenerated
+BSYNC out.
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x05
+DEBUG
+BSYNC generator status.
+ENDREG
+
+FIELD
+[26:24] 0x0
+BSYNC_STATE
+RO-V
+BSYNC generator state: 0 = IDLE, 1 = BSYNC_EDGE, 2 = CALIB, 3 = BSYNC_GEN,
+4 = BSYNC_ALIGNMENT_ERROR.
+ENDFIELD
+
+FIELD
+[23] 0x0
+BSYNC_CAPTURED
+RO-V
+Set once a BSYNC rising edge is received. Cleared by device reset and while
+DIRECTION is 0.
+ENDFIELD
+
+FIELD
+[22] 0x0
+BSYNC_ALIGNMENT_ERROR
+RO-V
+Set on a BSYNC misalignment, see ENABLE_MISALIGN_CHECK. Cleared by device
+reset.
+ENDFIELD
+
+FIELD
+[21:6] 0x0001
+BSYNC_RATIO
+RO-V
+Measured BSYNC half-period, in device_clk cycles.
+ENDFIELD
+
+FIELD
+[5:1] 0x02
+BSYNC_DELAY
+RO-V
+Low five bits of 2 * BSYNC_RATIO minus the latest BSYNC alignment sample, in
+device_clk cycles. The sample is taken only while ENABLE_MISALIGN_CHECK is set.
+ENDFIELD
+
+FIELD
+[0] 0x0
+BSYNC_READY
+RO-V
+Set once the BSYNC period calibration completes. Cleared by device reset and
+on BSYNC alignment error.
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x06
+MANUAL_TRIGGER
+Software trigger.
+ENDREG
+
+FIELD
+[0] 0x0
+MANUAL_TRIG
+RW1S
+Write 1 to issue a software trigger, used when SELECT_TRIG is 0. Clears on
+the next AXI clock.
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x07 + n
+WHERE n IS FROM 0 TO 7
+TRIG_CHANNELn
+Trigger channel n. Reads as zero for n above CHANNEL_COUNT-1.
+ENDREG
+
+FIELD
+[18:16] 0x0
+TRIG_STATE
+RO-V
+Channel state: 0 = IDLE, 1 = TRIG_EDGE, 2 = PHASE_READ, 3 = TRIG_ADJUST.
+ENDFIELD
+
+FIELD
+[15:0] 0x0000
+TRIG_PHASE
+RW
+Trigger output phase, in device_clk cycles. The delay count is
+(2 * BSYNC_RATIO - 2 - TRIG_PHASE) modulo 65536, so higher values advance the
+output pulse until the count wraps. Writable only while the channel is enabled
+in TRIG_CHANNEL_EN.
+ENDFIELD
