@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2014-2023 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2014-2023, 2026 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -59,7 +59,7 @@ module request_generator #(
   output [1:0] completion_transfer_id,
 
   input req_valid,
-  output reg req_ready,
+  output req_ready,
   input [BURSTS_PER_TRANSFER_WIDTH-1:0] req_burst_count,
   input req_xlast,
 
@@ -135,11 +135,25 @@ module request_generator #(
     end
   end
 
+  /*
+   * Do not accept a new segment in the cycle a rewind request is accepted.
+   * Otherwise cur_transfer_id toggles in that cycle and, being a single bit,
+   * can alias the interrupted segment in STATE_REWIND_ID. The new segment
+   * is then dropped together with the one that must be replayed and the
+   * transfer never completes.
+   */
+  reg req_ready_q;
+  wire rewind_accept;
+
+  assign rewind_accept = rewind_req_valid && rewind_req_ready &&
+    (state == STATE_IDLE || state == STATE_GEN_ID);
+  assign req_ready = req_ready_q && !rewind_accept;
+
   always @(posedge clk) begin
     if (resetn == 1'b0) begin
-      req_ready <= 1'b0;
+      req_ready_q <= 1'b0;
     end else begin
-      req_ready <= (nx_state == STATE_IDLE || nx_state == STATE_CONSUME);
+      req_ready_q <= (nx_state == STATE_IDLE || nx_state == STATE_CONSUME);
     end
   end
 
