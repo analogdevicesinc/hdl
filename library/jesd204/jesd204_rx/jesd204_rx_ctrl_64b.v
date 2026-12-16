@@ -61,7 +61,7 @@ module jesd204_rx_ctrl_64b #(
   input [NUM_LANES-1:0] emb_lock,
 
   output reg all_emb_lock,
-  input buffer_release_n,
+  input buffer_release,
 
   output [1:0] status_state,
   output event_data_phase,
@@ -114,7 +114,7 @@ module jesd204_rx_ctrl_64b #(
       STATE_BLOCK_SYNC:
         if (~all_block_sync) begin
           next_state = STATE_WAIT_BS;
-        end else if (all_emb_lock & ~buffer_release_n) begin
+        end else if (all_emb_lock & buffer_release) begin
           rst_good_cnt = 1'b0;
           if (&good_cnt) begin
             next_state = STATE_DATA;
@@ -124,7 +124,7 @@ module jesd204_rx_ctrl_64b #(
         if (~all_block_sync) begin
           next_state = STATE_WAIT_BS;
           event_unexpected_lane_state_error_nx = 1'b1;
-        end else if (~all_emb_lock | buffer_release_n) begin
+        end else if (~all_emb_lock | ~buffer_release) begin
           next_state = STATE_BLOCK_SYNC;
           event_unexpected_lane_state_error_nx = 1'b1;
         end
