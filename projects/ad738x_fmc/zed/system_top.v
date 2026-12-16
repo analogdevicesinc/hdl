@@ -106,16 +106,19 @@ module system_top #(
   wire [ 1:0] iic_mux_sda_o_s;
   wire        iic_mux_sda_t_s;
 
-  wire [NUM_OF_SDIO-1:0] ad738x_spi_sdi_s;
+  wire [3:0] ad738x_spi_sdi_s;
 
   // instantiations
 
   assign gpio_i[63:34] = gpio_o[63:34];
 
-  assign gpio_i[32] = ALERT_SPI_N ? spi_sdib : 0;
-  assign gpio_i[33] = ALERT_SPI_N ? spi_sdid : 0;
+  // SDOD shares its pin with ALERT_N; the build rejects ALERT_SPI_N=1 with NUM_OF_SDIO>2.
+  // gpio 33: raw ALERT_N level (upstream compatibility; the sticky flag is axi_ad738x_alert).
+  // gpio 32: SDOB/ALERT of 2-channel parts is not supported (SDOB is a data lane or unconstrained).
+  assign gpio_i[32] = 1'b0;
+  assign gpio_i[33] = ALERT_SPI_N ? spi_sdid : 1'b0;
 
-  assign ad738x_spi_sdi_s = (ALERT_SPI_N == 0) ? ((NUM_OF_SDIO == 1) ? {spi_sdia} : ((NUM_OF_SDIO == 4) ? {spi_sdid, spi_sdic, spi_sdib, spi_sdia} : {spi_sdib, spi_sdia})): spi_sdia;
+  assign ad738x_spi_sdi_s = {spi_sdid, spi_sdic, spi_sdib, spi_sdia};
 
   ad_iobuf #(
     .DATA_WIDTH(32)
@@ -186,7 +189,8 @@ module system_top #(
     .iic_mux_sda_t (iic_mux_sda_t_s),
     .ad738x_spi_sdo (spi_sdo),
     .ad738x_spi_sdo_t (),
-    .ad738x_spi_sdi (ad738x_spi_sdi_s),
+    .ad738x_spi_sdi (ad738x_spi_sdi_s[NUM_OF_SDIO-1:0]),
+    .ad738x_alert_n (spi_sdid),
     .ad738x_spi_cs (spi_cs),
     .ad738x_spi_sclk (spi_sclk),
     .otg_vbusoc (otg_vbusoc),

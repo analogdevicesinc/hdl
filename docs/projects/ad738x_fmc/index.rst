@@ -239,14 +239,19 @@ The Software GPIO number is calculated as follows:
      - IN
      - 33
      - 87
-     - sdid
+     - sdid (raw ALERT_N)
      - 0
    * - gpio[32]
      - IN
      - 32
      - 86
-     - sdib
      - 0
+     - 0
+
+On ZedBoard, ALERT builds target the 4-channel parts (ALERT on SDOD). The alert
+is captured by the ``axi_ad738x_alert`` IP (sticky flag, IRQ); gpio[33] keeps the
+raw ALERT_N level. The SDOB/ALERT pin of 2-channel parts (gpio[32]) is not
+supported.
 
 **Lattice LFCPNX-EVB Platform:**
 
@@ -287,7 +292,10 @@ Instance name       HDL Linux Zynq Actual Zynq
 =================== === ========== ===========
 axi_ad738x_dma      13  57         89
 spi_ad738x_adc      12  56         88
+axi_ad738x_alert    10  54         86
 =================== === ========== ===========
+
+``axi_ad738x_alert`` is present only when ALERT_SPI_N=1.
 
 Lattice
 

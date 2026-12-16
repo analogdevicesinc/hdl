@@ -40,18 +40,25 @@ source $ad_hdl_dir/projects/scripts/adi_board.tcl
 
 # FMC_N_PMOD - Selects the connector used for the ADC interface
 #  - Options : PMOD JA(0)/FMC(1)
-#  - PMOD supports only the 1 SDI/SDO variant (ALERT_SPI_N=0, NUM_OF_SDIO=1)
-# ALERT_SPI_N - SDOB-SDOD/ALERT pin can operate as a serial data output pin or alert indication output
-#  - Options : SDOB-SDOD(0)/ALERT(1)
-# NUM_OF_SDIO - Number of SDI lines used
+#  - PMOD supports all ALERT_SPI_N/NUM_OF_SDIO variants (multi-lane: build-verified only)
+# ALERT_SPI_N - SDOD/ALERT pin can operate as a serial data output pin or alert indication output
+#  - Options : SDOD data(0)/ALERT(1)
+#  - ALERT(1) requires NUM_OF_SDIO <= 2 (SDOD is not available as a data lane)
+# NUM_OF_SDIO - Number of SDI lines used (device wire modes)
 #  - Options : 1,2,4
 
 set FMC_N_PMOD  [get_env_param FMC_N_PMOD  1]
 set ALERT_SPI_N [get_env_param ALERT_SPI_N 0]
 set NUM_OF_SDIO [get_env_param NUM_OF_SDIO 1]
 
-if {$FMC_N_PMOD == 0 && ($ALERT_SPI_N != 0 || $NUM_OF_SDIO != 1)} {
-  return -code error "ERROR: FMC_N_PMOD=0 (PMOD) supports only ALERT_SPI_N=0 and NUM_OF_SDIO=1"
+if {$NUM_OF_SDIO ni {1 2 4}} {
+  return -code error "ERROR: Invalid NUM_OF_SDIO value! Options: 1, 2, 4"
+}
+if {$ALERT_SPI_N ni {0 1}} {
+  return -code error "ERROR: Invalid ALERT_SPI_N value! Options: 0 (SDOD data), 1 (ALERT)"
+}
+if {$ALERT_SPI_N == 1 && $NUM_OF_SDIO > 2} {
+  return -code error "ERROR: ALERT_SPI_N=1 requires NUM_OF_SDIO <= 2 (ALERT shares the SDOD pin)"
 }
 
 adi_project ad738x_fmc_zed 0 [list \
@@ -62,15 +69,22 @@ adi_project ad738x_fmc_zed 0 [list \
 adi_project_files ad738x_fmc_zed [list \
     "$ad_hdl_dir/library/common/ad_iobuf.v" \
     "$ad_hdl_dir/projects/common/zed/zed_system_constr.xdc" \
-    "system_constr.xdc" ]
+    "system_constr.xdc" \
+    "system_top.v" ]
 
 if {$FMC_N_PMOD == 0} {
   adi_project_files ad738x_fmc_zed [list \
-    "system_top_pmod.v" \
     "system_constr_pmod.xdc" ]
+
+  if {$ALERT_SPI_N == 1} {
+    adi_project_files ad738x_fmc_zed [list \
+      "system_constr_pmod_alert.xdc" ]
+  } else {
+    adi_project_files ad738x_fmc_zed [list \
+      "system_constr_pmod_sdod.xdc" ]
+  }
 } elseif {$FMC_N_PMOD == 1} {
   adi_project_files ad738x_fmc_zed [list \
-    "system_top.v" \
     "system_constr_fmc.xdc" ]
 
   switch $NUM_OF_SDIO {
@@ -86,6 +100,11 @@ if {$FMC_N_PMOD == 0} {
       adi_project_files ad738x_fmc_zed [list \
         "system_constr_1sdi.xdc" ]
     }
+  }
+
+  if {$ALERT_SPI_N == 1} {
+    adi_project_files ad738x_fmc_zed [list \
+      "system_constr_alert.xdc" ]
   }
 } else {
   return -code error "ERROR: Invalid FMC_N_PMOD value! Options: 0 (PMOD), 1 (FMC)"

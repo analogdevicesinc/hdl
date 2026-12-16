@@ -49,7 +49,7 @@ set data_width       32
 set async_spi_clk    1
 set offload_en       1
 set num_cs           1
-set num_sdi          [expr {$ALERT_SPI_N ? 1 : $NUM_OF_SDIO}]
+set num_sdi          $NUM_OF_SDIO
 set num_sdo          1
 set sdi_delay        1
 set echo_sclk        0
@@ -111,3 +111,16 @@ ad_cpu_interrupt "ps-12" "mb-12" $hier_spi_engine/irq
 
 ad_mem_hp2_interconnect sys_cpu_clk sys_ps7/S_AXI_HP2
 ad_mem_hp2_interconnect sys_cpu_clk axi_ad738x_dma/m_dest_axi
+
+# ALERT_N sticky flag (SDOD pin); only present when the pin is used as ALERT
+
+# the port always exists so system_top has one fixed interface; it has no loads when ALERT_SPI_N=0
+create_bd_port -dir I ad738x_alert_n
+
+if {$ALERT_SPI_N == 1} {
+  ad_ip_instance axi_ad738x_alert axi_ad738x_alert
+  ad_connect ad738x_alert_n axi_ad738x_alert/alert_n
+
+  ad_cpu_interconnect 0x44b10000 axi_ad738x_alert
+  ad_cpu_interrupt "ps-10" "mb-10" axi_ad738x_alert/irq
+}
