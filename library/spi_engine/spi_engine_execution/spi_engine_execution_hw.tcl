@@ -33,11 +33,13 @@
 ###############################################################################
 
 package require qsys 14.0
+package require quartus::device
 source ../../../scripts/adi_env.tcl
 source ../../scripts/adi_ip_intel.tcl
 
 ad_ip_create spi_engine_execution {SPI Engine Execution}
 set_module_property ELABORATION_CALLBACK p_elaboration
+set_module_property VALIDATION_CALLBACK info_param_validate
 ad_ip_files spi_engine_execution [list\
   spi_engine_execution.v \
   spi_engine_execution_shiftreg.v \
@@ -55,13 +57,46 @@ ad_ip_parameter SDO_DEFAULT INTEGER 0
 ad_ip_parameter ECHO_SCLK INTEGER 0
 ad_ip_parameter SDI_DELAY INTEGER 0 true {ALLOWED_RANGES {0:3}}
 ad_ip_parameter DDR_EN INTEGER 0
-ad_ip_parameter FPGA_TECHNOLOGY INTEGER 0
+
+adi_add_auto_fpga_spec_params
 
 proc p_elaboration {} {
 
   set data_width [get_parameter_value DATA_WIDTH]
   set num_of_sdi [get_parameter_value NUM_OF_SDIO]
   set num_of_cs [get_parameter_value NUM_OF_CS]
+  set ddr_en [get_parameter_value DDR_EN]
+  set m_fpga_technology [get_parameter_value FPGA_TECHNOLOGY]
+
+  global fpga_technology_list ;# defined by adi_add_auto_fpga_spec_params
+
+  # 103 - stands for "Arria 10" see adi_intel_device_info_enc.tcl
+  # Arria 10 and newer have no ALTDDIO_IN; the DDR input register is
+  # implemented with the GPIO Intel FPGA IP (altera_gpio), instantiated by
+  # name in ad_iddr.v (keep the FPGA_TECHNOLOGY condition in sync with it).
+  #
+  # Cyclone 10 (102) is left out on purpose: the technology list has a single
+  # entry for it, so Cyclone 10 GX (20 nm, Arria 10 based, supported by
+  # altera_gpio) and Cyclone 10 LP (needs ALTDDIO_IN) both get 102 and cannot
+  # be told apart. FPGA_FAMILY is not used to select an implementation
+  # anywhere in the library. Supporting Cyclone 10 GX needs separate GX/LP
+  # entries in fpga_technology_list.
+  if {$ddr_en == 1 && $m_fpga_technology >= 103} {
+
+    # device family name matching the technology code
+    foreach i $fpga_technology_list {
+      if {[lindex $i 1] == $m_fpga_technology} {
+        set m_device_family [lindex $i 0]
+      }
+    }
+
+    add_hdl_instance spi_engine_iddr_gpio altera_gpio
+    set_instance_parameter_value spi_engine_iddr_gpio {DEVICE_FAMILY} $m_device_family
+    set_instance_parameter_value spi_engine_iddr_gpio {PIN_TYPE_GUI} {Input}
+    set_instance_parameter_value spi_engine_iddr_gpio {SIZE} {1}
+    set_instance_parameter_value spi_engine_iddr_gpio {gui_io_reg_mode} {DDIO}
+    set_instance_parameter_value spi_engine_iddr_gpio {gui_areset_mode} {Clear}
+  }
 
   # clock and reset interface
 
