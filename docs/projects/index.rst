@@ -12,8 +12,9 @@ Projects
    :dokuwiki:`Intel Reference Designs <resources/alliances/altera>`
    for a complete list of reference designs.
 
-Contents
--------------------------------------------------------------------------------
+.. rubric:: Contents
+   :heading-level: 2
+   :class: only-screen
 
 .. toctree::
    :maxdepth: 1

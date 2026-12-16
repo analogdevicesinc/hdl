@@ -3,8 +3,9 @@
 Intel Specific IPs
 ================================================================================
 
-Contents
---------
+.. rubric:: Contents
+   :heading-level: 2
+   :class: only-screen
 
 .. toctree::
    :maxdepth: 2
