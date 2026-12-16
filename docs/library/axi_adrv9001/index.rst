@@ -522,8 +522,6 @@ Interface
    * - delay_clk
      - Delay clock input for IO_DELAY control, 200 MHz (7 series) or 300 MHz
        (Ultrascale)
-   * - dac_sync_in
-     - Synchronization signal of the transmit path for slave devices (ID>0)
 
    * - s_axi
      - Standard AXI Slave Memory Map interface
