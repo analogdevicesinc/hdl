@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2014-2023 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2014-2026 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -73,11 +73,13 @@ module ad_dds_2 #(
 
   // internal registers
 
+  (* shreg_extract = "no" *)
   reg     [  DDS_DW-1:0]  dds_data_width = 0;
   reg     [DDS_D_DW-1:0]  dds_data_rownd = 0;
   reg     [DDS_D_DW-1:0]  dds_data_int = 0;
   reg     [        15:0]  dds_scale_0_d = 0;
   reg     [        15:0]  dds_scale_1_d = 0;
+  (* shreg_extract = "no" *)
   reg     [  DDS_DW-1:0]  dds_data_out = 0;
 
   // internal signals
