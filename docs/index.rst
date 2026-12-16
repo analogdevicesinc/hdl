@@ -25,8 +25,9 @@ chain.
 
 .. hdl-build-status::
 
-Contents
--------------------------------------------------------------------------------
+.. rubric:: Contents
+   :heading-level: 2
+   :class: only-screen
 
 .. toctree::
    :titlesonly:
