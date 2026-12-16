@@ -91,7 +91,7 @@ Interface
      - SYSREF output. Wired directly to the received ``bsync_p/n`` signal; can
        be used as a JESD204 SYSREF.
    * - trig_channel
-     - Phase-aligned trigger outputs, one per enabled channel. Width equals
+     - Phase-aligned trigger outputs, one per channel. Width equals
        ``CHANNEL_COUNT``.
    * - trig_request_out
      - Pre-channel trigger signal, after the optional stretcher. Asserted when
@@ -149,12 +149,13 @@ follows:
    ``IOBUFDS_DCIEN`` when DIRECTION=0 and ``DISABLE_INTERNAL_BSYNC``\ =0.
 
 5. **BSYNC_ALIGNMENT_ERROR** — entered (and latched) if
-   ``ENABLE_MISALIGN_CHECK``\ =1 and a subsequent BSYNC edge arrives at a
-   different phase than the reference. A ``SW_RESET`` is required to recover.
+   ``ENABLE_MISALIGN_CHECK``\ =1 and the 5-bit counter sample of a received
+   BSYNC edge differs from the stored reference. A ``SW_RESET`` is required to
+   recover.
 
-The ``bsync_event`` pulse is generated on every rising edge of the BSYNC signal,
-regardless of FSM state. Trigger channels use this pulse to synchronize their
-phase counting.
+The ``bsync_event`` pulse is predicted from the regenerated BSYNC counter, only
+in BSYNC_GEN while BSYNC is being received. Trigger channels use this pulse to
+synchronize their phase counting.
 
 Trigger Path
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -164,17 +165,18 @@ The active trigger source is selected by the SELECT_TRIG bit:
 - **SELECT_TRIG=0** — a software trigger is issued by writing 1 to the
   MANUAL_TRIGGER register. The pulse crosses to ``device_clk`` via
   ``sync_event``.
-- **SELECT_TRIG=1** — the external ``trigger`` pin is used, synchronized to
-  ``device_clk`` by a two-flop synchronizer (``ad_rst``).
+- **SELECT_TRIG=1** — the external ``trigger`` pin is used, conditioned to
+  ``device_clk`` by ``ad_rst``.
 
 When ``TRIGGER_STRETCH``\ =1, the active source first passes through the
 ``trigger_bsync_stretcher``, which uses a set/reset latch to hold the trigger
-asserted until the next BSYNC rising edge acknowledges it. This ensures channels
-never miss a narrow pulse.
+asserted. The first BSYNC rising edge that samples the pending request emits it,
+and the following edge acknowledges it. Multiple triggers while pending
+coalesce into one.
 
-When ``ENABLE_DEBUG_TRIG``\ =1, both the trigger source and the stretcher are
-bypassed. All enabled channel outputs are driven with the value of the
-``DEBUG_TRIG`` bit.
+When ``ENABLE_DEBUG_TRIG``\ =1, the trigger source is forced low and all
+channel outputs are driven with the value of the ``DEBUG_TRIG`` bit,
+regardless of the channel enable.
 
 Per-Channel Phase Adjustment
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -183,23 +185,23 @@ Each ``trigger_channel`` instance runs a 4-state FSM on ``device_clk``:
 
 - **IDLE** — waits until the channel is enabled (``ch_en``\ =1) and
   ``BSYNC_READY``\ =1.
-- **TRIG_EDGE** — waits for both a trigger event and a ``bsync_event`` to
-  coincide in the same clock cycle.
+- **TRIG_EDGE** — latches a trigger edge, then waits for a ``bsync_event``
+  while the trigger is pending.
 - **PHASE_READ** — latches the current phase target from the register map
   (CDC-synchronised).
 - **TRIG_ADJUST** — counts ``trig_phase`` cycles of delay, then asserts
   ``trig_out`` for exactly ``bsync_ratio`` cycles, producing one trigger pulse
   per bsync_ratio-aligned window.
 
-The effective delay from the trigger+BSYNC coincidence to the output rising edge
-is:
+The 16-bit delay count, from entering TRIG_ADJUST to asserting the output, is:
 
 .. math::
 
-   t_{delay} = \left(2 \times BSYNC\_RATIO - 2 - TRIG\_PHASE\right) \times T_{device\_clk}
+   count = \left(2 \times BSYNC\_RATIO - 2 - TRIG\_PHASE\right) \bmod 2^{16}
 
 A ``TRIG_PHASE`` value of 0 places the output pulse as late as possible within
-the current BSYNC window. Increasing ``TRIG_PHASE`` advances the pulse earlier.
+the current BSYNC window. Increasing ``TRIG_PHASE`` advances the pulse earlier,
+until the delay count wraps.
 
 The ``TRIG_STATE`` field in each channel register reflects the current FSM state
 and is useful for diagnosing whether a channel is waiting for BSYNC, waiting for
@@ -219,9 +221,12 @@ map) and ``device_clk`` (functional logic). All paths are handled in
    * - Signal(s)
      - Primitive
      - Direction
-   * - Control bits (direction, select_trig, sw_reset, disable_internal_bsync,
+   * - Control bits (select_trig, sw_reset, disable_internal_bsync,
        enable_misalign_check, enable_debug_trig, debug_trig)
      - ``sync_bits``
+     - AXI → device_clk
+   * - ``direction``
+     - Direct to the I/O buffer, ``sync_bits`` in ``bsync_generator``
      - AXI → device_clk
    * - ``trig_channel_en``
      - ``sync_data`` (toggle handshake)
@@ -253,16 +258,18 @@ Recommended bring-up sequence:
 1. Set DIRECTION=1 (receive) in the CONTROL register.
 2. Wait for ``BSYNC_READY``\ =1 in the DEBUG register. This confirms that the
    BSYNC period has been measured and the regenerated clock is stable.
-3. Configure per-channel ``TRIG_PHASE`` values in the TRIG_CHANNEL registers.
+3. Set the desired trigger source via ``SELECT_TRIG`` and enable individual
+   channels by setting bits in ``TRIG_CHANNEL_EN``.
+4. Configure per-channel ``TRIG_PHASE`` values in the TRIG_CHANNEL registers.
    Phase registers are only writable while the corresponding channel enable bit
    is set (``TRIG_CHANNEL_EN[n]``\ =1).
-4. Set the desired trigger source via ``SELECT_TRIG``.
-5. Enable individual channels by setting bits in ``TRIG_CHANNEL_EN``.
-6. Issue triggers via the external pin or the MANUAL_TRIGGER register.
+5. Issue triggers via the external pin or the MANUAL_TRIGGER register.
 
 To recover from a ``BSYNC_ALIGNMENT_ERROR``, write 1 to the SW_RESET bit. This
-restarts the ``bsync_generator`` FSM from IDLE without resetting the AXI
-interface or the phase register values.
+restarts the ``bsync_generator`` FSM from IDLE, and restores the SCRATCH,
+CONTROL and TRIG_PHASE values to their defaults, so reconfigure them afterwards.
+The device reset is a single ``s_axi_aclk`` pulse, and may be missed if
+``device_clk`` is slower.
 
 Known Limitations
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
