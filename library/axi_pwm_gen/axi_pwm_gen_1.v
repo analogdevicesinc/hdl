@@ -124,7 +124,7 @@ module axi_pwm_gen_1 #(
       phase_align_armed <= 1'b1;
     end else begin
       if (load_config == 1'b1) begin
-        phase_align_armed <= sync;
+        phase_align_armed <= sync | force_align_en;
       end else if (ext_sync_align == 1'b1) begin
         phase_align_armed <= sync;
       end else begin
@@ -141,7 +141,9 @@ module axi_pwm_gen_1 #(
     end else begin
       case (run_sm)
         ARM: begin
-          if (sync == 1'b0) begin
+          if (force_align_en == 1 && (ext_sync_align == 1'b1 || load_config == 1'b1)) begin
+            run_sm_next <= ARM;
+          end else if (sync == 1'b0) begin
             run_sm_next <= RUN;
           end
         end
@@ -187,7 +189,7 @@ module axi_pwm_gen_1 #(
                   align_pulse == 1'b1 ||
                   pulse_enable == 1'b0 ||
                   pulse_width_d == 32'd0 ||
-                  end_of_pulse ? !end_of_period : 1'b0;
+                  end_of_pulse & !end_of_period;
   end
 
   // generate pulse with a specified width
