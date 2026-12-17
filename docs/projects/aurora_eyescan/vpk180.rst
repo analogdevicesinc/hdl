@@ -1,0 +1,172 @@
+.. _aurora_eyescan vpk180:
+
+AURORA-EYESCAN on VPK180
+===============================================================================
+
+Overview
+-------------------------------------------------------------------------------
+
+One four lane Aurora 64B66B link on GTM quad 111 of the :xilinx:`VPK180`,
+wired to the QSFPDD3 cage (J355). Close the link with a QSFP-DD loopback
+module in QSFPDD3, or connect the cage to a far end running the same design.
+
+.. list-table::
+   :header-rows: 1
+
+   * - QSFPDD3 lane
+     - Transceiver
+     - Package pins (RX P/N, TX P/N)
+   * - 1
+     - GTM_QUAD_X0Y9 channel 0
+     - Y4/Y3, AD9/AD8
+   * - 2
+     - GTM_QUAD_X0Y9 channel 1
+     - W2/W1, AC7/AC6
+   * - 3
+     - GTM_QUAD_X0Y9 channel 2
+     - W6/W5, AC11/AC10
+   * - 4
+     - GTM_QUAD_X0Y9 channel 3
+     - V4/V3, AB9/AB8
+
+The design has:
+
+* an Aurora 64B66B core (``aurora``), four lanes, streaming;
+* a transceiver wizard subsystem (``aurora_xcvr``, ``gtwiz_versal``) holding
+  the ``gt_quad_base`` of quad 111, with the register interface of the quad on
+  AXI4-Lite;
+* an :ref:`aurora_prbs_gen_check` on the Aurora user interface;
+* an :ref:`axi_aurora_status` with ``GT_PRBS_CTRL = 1``, which also drives the
+  PRBS controls of the four GTM channels.
+
+There is no :ref:`AXI_ADXCVR <axi_adxcvr>` and no eye scan: the GTM has no
+statistical eye scan reachable from the fabric. The link margin is measured
+as a bit error rate from the PRBS checker of each GTM channel instead.
+
+Lane rate
+-------------------------------------------------------------------------------
+
+The ``LANE_RATE`` build parameter selects the lane rate, from the 156.25 MHz
+reference clock (RC21008A ``GTCLK2_OUT2`` on GTREFCLK0 of quad 111, the
+RC21008A power-up frequency):
+
+.. list-table::
+   :header-rows: 1
+
+   * - ``LANE_RATE``
+     - Lane rate
+     - User clock
+   * - 10.3125 (default)
+     - 10.3125 Gbps NRZ
+     - 161.13 MHz
+   * - 12.5
+     - 12.5 Gbps NRZ
+     - 195.31 MHz
+   * - 25.78125
+     - 25.78125 Gbps NRZ
+     - 402.83 MHz
+
+All three use the LCPLL of the quad, a 64-bit internal and user data width,
+and RAW encoding (the 64B/66B gearbox is in the Aurora core).
+
+Clocking
+-------------------------------------------------------------------------------
+
+* ``sys_cpu_clk`` (100 MHz) runs the AXI registers, the register interface
+  and reset controller of the quad (``gtwiz_freerun_clk``), the Aurora
+  ``init_clk`` and the digital monitor clock of each channel.
+* The user clock is the TX user clock of the quad (``INTF0_TX_usrclk``). The
+  Aurora core, the payload generator and checker and the GT PRBS controls of
+  :ref:`axi_aurora_status` run on it.
+
+GT PRBS bit error rate
+-------------------------------------------------------------------------------
+
+:ref:`axi_aurora_status` selects the GTM PRBS pattern
+(``CONTROL[15:12]``: 0 off, 1 PRBS-7, 2 PRBS-9, 3 PRBS-15, 4 PRBS-23,
+5 PRBS-31) on the TX generator and RX checker of all four channels, resets
+the error counters (``ACTION[2]``) and injects one error on each TX
+(``ACTION[3]``). While a pattern is selected, it replaces the Aurora data on
+the line, so the Aurora link goes down; select 0 to restore it. The Aurora
+RX datapath reset requests are held off while a pattern is selected, so they
+do not restart the checker.
+
+The error and cycle counters are read through the quad registers (APB3,
+AXI byte offset = register address x 4):
+
+.. list-table::
+   :header-rows: 1
+
+   * - Register (channel n = 0 to 3)
+     - APB3 address
+     - Content
+   * - ``CHn_COE_STATUS_PRBSERR_CNT0/1``
+     - 0x0840 + 0x100 n, 0x0841 + 0x100 n
+     - Bit error count (read CNT0 first; it latches the other counters)
+   * - ``CHn_COE_STATUS_RX_CYCLECNT0/1``
+     - 0x0842 + 0x100 n, 0x0843 + 0x100 n
+     - RX PHY clock cycles in the same interval
+
+Each RX PHY clock cycle carries the internal data width of the channel, 64
+bits in this design, so the bit error rate is
+``PRBSERR_CNT / (RX_CYCLECNT x 64)``.
+
+CPU/Memory interconnects addresses
+-------------------------------------------------------------------------------
+
+.. list-table::
+   :header-rows: 1
+
+   * - Instance
+     - Address
+     - Size
+   * - ``aurora_xcvr`` (``Quad0_AXI_LITE``, quad 111 registers)
+     - 0xA4C0_0000
+     - 256 KiB
+   * - ``axi_aurora_status``
+     - 0xA4D0_0000
+     - 4 KiB
+   * - ``axi_sysid_0``
+     - 0xA500_0000
+     - 64 KiB
+
+GPIOs
+-------------------------------------------------------------------------------
+
+The QSFPDD3 module control pins (``ResetL``, ``InitMode``, ``ModPrsL``,
+``IntL``) are on PL bank 711. The ``QSFPDD_SIDEBAND=1`` build parameter
+connects them to the PS GPIO EMIO; their package pins must be set in
+``system_constr_qsfpdd_sideband.xdc`` first (they are not listed in the board
+user guide). By default (``QSFPDD_SIDEBAND=0``) the pins are left to the
+board, and the module runs in its power-up state.
+
+.. list-table::
+   :header-rows: 1
+
+   * - EMIO bit
+     - Linux GPIO offset (``gpio@ff0b0000``)
+     - Signal
+   * - 10 (out)
+     - 36
+     - QSFPDD3 reset, active high (``ResetL`` = not bit 10)
+   * - 11 (out)
+     - 37
+     - ``InitMode`` (0: high power mode)
+   * - 12 (in)
+     - 38
+     - ``ModPrsL``
+   * - 13 (in)
+     - 39
+     - ``IntL``
+
+Both outputs are 0 after reset: module out of reset, high power mode.
+
+Building the HDL project
+-------------------------------------------------------------------------------
+
+.. shell::
+
+   $cd hdl/projects/aurora_eyescan/vpk180
+   $make
+   $make LANE_RATE=12.5
+   $make LANE_RATE=25.78125

@@ -28,11 +28,15 @@ Supported carriers
    * - :xilinx:`ZCU102`
      - GTHE4, quad 230
      - two 1-lane links, SFP0 and SFP1
+   * - :xilinx:`VPK180`
+     - GTM, quad 111
+     - one 4-lane link, QSFPDD3 (GT PRBS bit error rate, no eye scan)
 
 .. toctree::
    :maxdepth: 1
 
    ZCU102 <zcu102>
+   VPK180 <vpk180>
 
 Building the HDL project
 -------------------------------------------------------------------------------
