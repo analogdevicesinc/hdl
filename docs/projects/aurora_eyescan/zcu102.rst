@@ -153,6 +153,9 @@ Software considerations
   AXI_ADXCVR cores are built with ``LPM_OR_DFE_N = 0``. Software can switch a
   link to LPM through the AXI_ADXCVR CONTROL register (LPM_DFE_N); the
   equalizer is reset after each change.
+* The Linux device tree describes the transceivers to match:
+  ``adi,rx-data-width = <32>`` on both AXI_ADXCVR nodes, and no
+  ``adi,use-lpm-enable``, so the equalizer stays in DFE.
 * A non-zero PRBS select replaces the Aurora data with the PRBS pattern (the
   GT PRBS bypasses the 64B/66B gearbox), so the channel goes down while it is
   set and comes back after the select is 0 again. PRBSLOCKED is derived in the
