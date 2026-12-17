@@ -44,8 +44,9 @@
 //   - VERSION 17.06.a and the LINK_OWNER_EXT synthesis bit (21);
 //   - the loopback register (0x188) reaches the core loopback port;
 //   - PRBS select/force-error reach the TX and RX user clock domains, the
-//     derived PRBS lock comes back and holds through errors, and the sticky
-//     PRBS error only takes errors while locked (as RX_PRBS_ERR_CNT);
+//     derived PRBS lock comes back and holds through errors, an RX reset
+//     clears it, the sticky PRBS error only takes errors while locked (as
+//     RX_PRBS_ERR_CNT), and prbs_active follows the select;
 //   - reset done and PLL lock are reported;
 //   - an LPM/DFE change reaches gt_rxlpmen and pulses gt_rxdfelpmreset;
 //   - RESETN is never written (monitor-only mode), STATUS stays 0, and the
@@ -287,6 +288,7 @@ module util_adxcvr_aurora_tb;
   // ---------------------------------------------------------------------
 
   wire [ 2:0] loopback;
+  wire        prbs_active;
   wire [ 3:0] gt_txprbssel;
   wire [ 3:0] gt_rxprbssel;
   wire        gt_txprbsforceerr;
@@ -490,6 +492,7 @@ module util_adxcvr_aurora_tb;
     .gt0_drpdo (gt0_drpdo),
     .gt0_drprdy (gt0_drprdy),
     .loopback (loopback),
+    .prbs_active (prbs_active),
     .gt_txprbssel (gt_txprbssel),
     .gt_rxprbssel (gt_rxprbssel),
     .gt_txprbsforceerr (gt_txprbsforceerr),
@@ -675,7 +678,29 @@ module util_adxcvr_aurora_tb;
     repeat (50) @(posedge up_clk);
     axi_read(16'h0184, r);
     check("prbs error and lock cleared", r[8:0], 9'h000);
+    check("prbs_active", prbs_active, 1'b1);
+    // an RX reset clears the lock; the errors while the checker acquires
+    // again are not sticky
+    axi_write(16'h0180, 32'h0000_0005);
+    repeat (1100) @(posedge rx_clk);
+    repeat (50) @(posedge up_clk);
+    axi_read(16'h0184, r);
+    check("prbs locked before rx reset", r[8:0], 9'h001);
+    gt_rxresetdone = 1'b0;
+    repeat (20) @(posedge rx_clk);
+    gt_rxresetdone = 1'b1;
+    @(posedge rx_clk) gt_rxprbserr <= 1'b1;
+    @(posedge rx_clk) gt_rxprbserr <= 1'b0;
+    repeat (50) @(posedge up_clk);
+    axi_read(16'h0184, r);
+    check("prbs lock cleared by rx reset", r[8:0], 9'h000);
+    repeat (1100) @(posedge rx_clk);
+    repeat (50) @(posedge up_clk);
+    axi_read(16'h0184, r);
+    check("prbs locked after rx reset, no error", r[8:0], 9'h001);
     axi_write(16'h0180, 32'h0000_0000);
+    repeat (5) @(posedge up_clk);
+    check("prbs_active off", prbs_active, 1'b0);
 
     // eye-scan reset
     axi_write(16'h00bc, 32'h0000_0001);

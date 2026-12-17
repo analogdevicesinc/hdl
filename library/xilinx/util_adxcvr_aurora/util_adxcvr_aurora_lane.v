@@ -105,6 +105,8 @@ module util_adxcvr_aurora_lane #(
   reg                               up_lpm_dfe_n_d = 1'b0;
   reg     [ 4:0]                    up_dfelpmreset_cnt = 5'd0;
   reg     [PRBS_LOCK_CYCLES_LOG2:0] rx_prbs_clean_cnt = 'd0;
+  (* ASYNC_REG = "TRUE" *)
+  reg     [ 1:0]                    rx_prbs_rst = 2'b11;
 
   // internal signals
 
@@ -273,16 +275,27 @@ module util_adxcvr_aurora_lane #(
 
   // The core does not bring out RXPRBSLOCKED. As RXPRBSLOCKED, report lock
   // once the checker has seen 2^PRBS_LOCK_CYCLES_LOG2 consecutive clean
-  // words with a pattern selected, and keep it until a counter reset or no
-  // pattern. As RX_PRBS_ERR_CNT, which counts only while RXPRBSLOCKED is set,
-  // the sticky error only takes errors while locked: RXPRBSERR also reports
-  // the mismatches of the checker while it acquires the pattern, after each
-  // pattern change or counter reset.
+  // words with a pattern selected, and keep it until a counter reset, an RX
+  // reset or no pattern. As RX_PRBS_ERR_CNT, which counts only while
+  // RXPRBSLOCKED is set (and is cleared by an RX reset), the sticky error only
+  // takes errors while locked: RXPRBSERR also reports the mismatches of the
+  // checker while it acquires the pattern, after each pattern change, counter
+  // reset or RX reset. The RX user clock may stop during an RX reset, so the
+  // reset done is taken as an asynchronous reset.
+
+  always @(posedge rx_clk or negedge gt_rxresetdone) begin
+    if (gt_rxresetdone == 1'b0) begin
+      rx_prbs_rst <= 2'b11;
+    end else begin
+      rx_prbs_rst <= {rx_prbs_rst[0], 1'b0};
+    end
+  end
 
   assign rx_prbslocked_s = rx_prbs_clean_cnt[PRBS_LOCK_CYCLES_LOG2];
 
   always @(posedge rx_clk) begin
-    if ((gt_rxprbssel == 4'd0) || (gt_rxprbscntreset == 1'b1)) begin
+    if ((gt_rxprbssel == 4'd0) || (gt_rxprbscntreset == 1'b1) ||
+      (rx_prbs_rst[1] == 1'b1)) begin
       rx_prbs_clean_cnt <= 'd0;
     end else if ((gt_rxprbserr == 1'b1) && (rx_prbslocked_s == 1'b0)) begin
       rx_prbs_clean_cnt <= 'd0;
@@ -294,7 +307,8 @@ module util_adxcvr_aurora_lane #(
   always @(posedge rx_clk) begin
     if (gt_rxprbscntreset == 1'b1) begin
       rx_prbserr_sticky <= 1'b0;
-    end else if ((gt_rxprbserr == 1'b1) && (rx_prbslocked_s == 1'b1)) begin
+    end else if ((gt_rxprbserr == 1'b1) && (rx_prbslocked_s == 1'b1) &&
+      (rx_prbs_rst[1] == 1'b0)) begin
       rx_prbserr_sticky <= 1'b1;
     end
   end

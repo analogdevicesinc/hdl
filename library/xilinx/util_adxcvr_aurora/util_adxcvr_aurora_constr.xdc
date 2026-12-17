@@ -73,3 +73,5 @@ set_false_path \
 
 set_false_path \
   -from [get_cells -quiet -hier *drp_rdata_cdc_hold_reg* -filter {IS_SEQUENTIAL}]
+set_false_path \
+  -to [get_pins -quiet -hier *rx_prbs_rst_reg*/PRE]

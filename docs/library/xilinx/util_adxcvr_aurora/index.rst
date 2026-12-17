@@ -105,6 +105,8 @@ Connections to Aurora 64B66B
    * - ``gt_rxprbserr``, ``gt_rxresetdone``, ``gt_txresetdone``,
        ``gt_pll_lock``
      - the ports of the same name
+   * - ``prbs_active``
+     - ORed into ``reset_pb``
 
 With ``TransceiverControl`` enabled the Aurora core drives the GT control ports
 from its inputs, and unconnected inputs are tied to 0. Connect the TX driver and
@@ -143,12 +145,20 @@ The PRBS select reaches the TX side in ``tx_clk`` and the RX side in
 is expected to go down while it is set. Aurora 64B66B does not expose
 RXPRBSLOCKED, so PRBSLOCKED (0x0184 bit 0) is derived: it is set after 1024
 consecutive ``rx_clk`` cycles without ``gt_rxprbserr`` with a non-zero RX
-select, and, like RXPRBSLOCKED, only cleared by a counter reset or a zero
-select. PRBSERR (bit 8) is set by an error while PRBSLOCKED is set and is
-sticky until a PRBS counter reset. The checker also reports errors on
-``gt_rxprbserr`` while it acquires the pattern after a select change or a
-counter reset; the transceiver error counter (RX_PRBS_ERR_CNT, read over the
-DRP) does not count those, and neither does PRBSERR.
+select, and, like RXPRBSLOCKED, only cleared by a counter reset, an RX reset
+(``gt_rxresetdone`` low) or a zero select. PRBSERR (bit 8) is set by an error
+while PRBSLOCKED is set and is sticky until a PRBS counter reset. The checker
+also reports errors on ``gt_rxprbserr`` while it acquires the pattern after a
+select change, a counter reset or an RX reset; the transceiver error counter
+(RX_PRBS_ERR_CNT, read over the DRP) does not count those, and neither does
+PRBSERR.
+
+An RX reset also clears RX_PRBS_ERR_CNT. While the PRBS replaces the Aurora
+data, the hot-plug logic of the Aurora core receives no clock compensation and
+resets the RX data path every 2^24 ``init_clk`` cycles (335 ms at 50 MHz).
+``prbs_active`` is high while any lane has a non-zero select; ORed into the
+core's ``reset_pb``, it holds the core's link logic, including the hot-plug
+counter, in reset. ``reset_pb`` does not reset the transceivers.
 
 Register Map
 --------------------------------------------------------------------------------

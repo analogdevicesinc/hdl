@@ -746,6 +746,8 @@ module util_adxcvr_aurora #(
   // core side, transceiver control and status
 
   output  [ 2:0]                    loopback,
+  // a PRBS is selected on a lane (up_clk), hold the core reset_pb with it
+  output                            prbs_active,
   output  [NUM_OF_LANES*4-1:0]      gt_txprbssel,
   output  [NUM_OF_LANES*4-1:0]      gt_rxprbssel,
   output  [NUM_OF_LANES-1:0]        gt_txprbsforceerr,
@@ -1344,6 +1346,24 @@ module util_adxcvr_aurora #(
   // the loopback mode is common to all lanes of the core
 
   assign loopback = up_ch_loopback_s[2:0];
+
+  // While a PRBS replaces the Aurora data, the core's hot-plug logic sees no
+  // clock compensation and resets the RX data path every 2^24 init_clk
+  // cycles, which restarts the PRBS checker and clears its error counter.
+  // Holding reset_pb keeps the core's link logic, and so the hot-plug
+  // counter, in reset; it does not reset the transceivers.
+
+  reg             up_prbs_active = 1'b0;
+
+  assign prbs_active = up_prbs_active;
+
+  always @(negedge up_rstn or posedge up_clk) begin
+    if (up_rstn == 1'b0) begin
+      up_prbs_active <= 1'b0;
+    end else begin
+      up_prbs_active <= |up_ch_prbssel_s[NUM_OF_LANES*4-1:0];
+    end
+  end
 
   // lanes
 
