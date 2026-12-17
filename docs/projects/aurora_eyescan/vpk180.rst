@@ -112,9 +112,9 @@ AXI byte offset = register address x 4):
      - 0x0842 + 0x100 n, 0x0843 + 0x100 n
      - RX PHY clock cycles in the same interval
 
-Each RX PHY clock cycle carries the internal data width of the channel, 64
-bits in this design, so the bit error rate is
-``PRBSERR_CNT / (RX_CYCLECNT x 64)``.
+The cycle counter advances at the lane rate / 80 (measured on the board at
+10.3125 Gbps), so the bit error rate is
+``PRBSERR_CNT / (RX_CYCLECNT x 80)``.
 
 Resets
 -------------------------------------------------------------------------------
