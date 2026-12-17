@@ -143,11 +143,17 @@ ad_connect aurora_xcvr/INTF0_RX_usrclk aurora/rxusrclk_in
 
 # status and control
 
+# GT reset recovery: pma_init is pulsed if gt_pll_lock stays low for 2^28
+# up_clk cycles (2.7 s at 100 MHz, longer than the 1.3 s reset done timeout
+# of the quad reset controller), and after every GT PRBS test
+
 ad_ip_instance axi_aurora_status axi_aurora_status [list \
   ID 0 \
   NUM_OF_LANES 4 \
   PAYLOAD_CHECKER 1 \
   GT_PRBS_CTRL 1 \
+  GT_RECOVERY 1 \
+  GT_RECOVERY_WAIT_BITS 28 \
 ]
 
 ad_connect aurora_user_clk axi_aurora_status/user_clk
@@ -161,15 +167,21 @@ foreach p {channel_up lane_up soft_err hard_err} {
 # the versal core has no clock manager of its own
 ad_connect GND axi_aurora_status/mmcm_not_locked
 
-ad_ip_instance ilconcat aurora_lcplllock_concat [list NUM_PORTS 2]
-ad_ip_instance ilreduced_logic aurora_lcplllock_and [list \
-  C_SIZE 2 \
+# gt_pll_lock: all four channels run on the LCPLL of HSCLK0 (the LCPLL of
+# HSCLK1 has no reference clock and never locks); like the gt_pll_lock of
+# the UltraScale Aurora core, it also needs the TX and RX reset done of the
+# interface
+
+ad_ip_instance ilconcat aurora_gt_pll_lock_concat [list NUM_PORTS 3]
+ad_ip_instance ilreduced_logic aurora_gt_pll_lock_and [list \
+  C_SIZE 3 \
   C_OPERATION and \
 ]
-ad_connect aurora_xcvr/QUAD0_hsclk0_lcplllock aurora_lcplllock_concat/In0
-ad_connect aurora_xcvr/QUAD0_hsclk1_lcplllock aurora_lcplllock_concat/In1
-ad_connect aurora_lcplllock_concat/dout aurora_lcplllock_and/Op1
-ad_connect aurora_lcplllock_and/Res axi_aurora_status/gt_pll_lock
+ad_connect aurora_xcvr/QUAD0_hsclk0_lcplllock aurora_gt_pll_lock_concat/In0
+ad_connect aurora_xcvr/INTF0_rst_tx_done_out aurora_gt_pll_lock_concat/In1
+ad_connect aurora_xcvr/INTF0_rst_rx_done_out aurora_gt_pll_lock_concat/In2
+ad_connect aurora_gt_pll_lock_concat/dout aurora_gt_pll_lock_and/Op1
+ad_connect aurora_gt_pll_lock_and/Res axi_aurora_status/gt_pll_lock
 
 ad_ip_instance ilconcat aurora_rx_resetdone_concat [list NUM_PORTS 4]
 ad_ip_instance ilconcat aurora_tx_resetdone_concat [list NUM_PORTS 4]
@@ -196,7 +208,8 @@ ad_connect GND aurora_xcvr/INTF0_rst_tx_datapath_in
 # GT PRBS generator and checker of each channel (the patterns replace the
 # aurora data while selected); the RX datapath resets that the core requests
 # while it has no link are held off then, so they do not restart the
-# checker
+# checker. axi_aurora_status also holds reset_pb while a pattern is
+# selected, and pulses pma_init when the select returns to 0.
 
 for {set i 0} {$i < 4} {incr i} {
   ad_connect axi_aurora_status/gt_prbs_sel aurora_xcvr/INTF0_TX${i}_ch_txprbssel

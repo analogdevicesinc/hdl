@@ -88,8 +88,13 @@ GT PRBS bit error rate
 the error counters (``ACTION[2]``) and injects one error on each TX
 (``ACTION[3]``). While a pattern is selected, it replaces the Aurora data on
 the line, so the Aurora link goes down; select 0 to restore it. The Aurora
-RX datapath reset requests are held off while a pattern is selected, so they
-do not restart the checker.
+RX datapath reset requests are held off and the Aurora ``reset_pb`` is held
+while a pattern is selected, so they do not restart the checker.
+
+The link does not come back after the select returns to 0 until the quad is
+reset (``pma_init``; ``reset_pb`` and the RX datapath resets of the Aurora
+core do not bring it back), so :ref:`axi_aurora_status` pulses ``pma_init``
+on that change itself (see `Resets`_).
 
 The error and cycle counters are read through the quad registers (APB3,
 AXI byte offset = register address x 4):
@@ -110,6 +115,23 @@ AXI byte offset = register address x 4):
 Each RX PHY clock cycle carries the internal data width of the channel, 64
 bits in this design, so the bit error rate is
 ``PRBSERR_CNT / (RX_CYCLECNT x 64)``.
+
+Resets
+-------------------------------------------------------------------------------
+
+* ``pma_init`` of :ref:`axi_aurora_status` resets the whole quad interface
+  (``INTF0_rst_all_in``) and the Aurora core; ``reset_pb`` the Aurora core.
+* ``gt_pll_lock`` of :ref:`axi_aurora_status` is the lock of the HSCLK0 LCPLL,
+  which clocks all four channels (the HSCLK1 LCPLL has no reference clock and
+  never locks), and the TX and RX reset done of the interface.
+* GT reset recovery (``GT_RECOVERY = 1``): if ``gt_pll_lock`` stays low for
+  2^28 AXI clock cycles (2.7 s, longer than the 1.3 s reset done timeout of
+  the quad reset controller), ``pma_init`` is pulsed, and again at that
+  interval while it stays low. The same pulse follows every GT PRBS select
+  change to 0. ``CONTROL[8]`` disables both; ``GT_RECOVERIES`` counts them.
+* Every quad reset makes the quad reset controller rewrite the quad
+  registers, so software waits about 4 s after it before it accesses them,
+  and settings made through them (the loopback mode) may be lost.
 
 CPU/Memory interconnects addresses
 -------------------------------------------------------------------------------
