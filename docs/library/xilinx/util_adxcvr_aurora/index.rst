@@ -153,6 +153,13 @@ select change, a counter reset or an RX reset; the transceiver error counter
 (RX_PRBS_ERR_CNT, read over the DRP) does not count those, and neither does
 PRBSERR.
 
+``gt_txprbsforceerr`` is high for one ``tx_clk`` cycle per rising edge of the
+AXI_ADXCVR force error bit, however long software leaves the bit set: the
+transceiver inserts errors in every TXUSRCLK2 cycle the pin is high, so a
+level would add an error count that depends on the time between the register
+writes. One inject adds 2 to RX_PRBS_ERR_CNT (in a simulation of the Aurora
+core's GTHE4, which counts 2 errors per TXUSRCLK2 cycle).
+
 An RX reset also clears RX_PRBS_ERR_CNT. While the PRBS replaces the Aurora
 data, the hot-plug logic of the Aurora core receives no clock compensation and
 resets the RX data path every 2^24 ``init_clk`` cycles (335 ms at 50 MHz).

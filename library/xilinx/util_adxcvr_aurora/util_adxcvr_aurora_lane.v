@@ -102,6 +102,7 @@ module util_adxcvr_aurora_lane #(
   // internal registers
 
   reg                               rx_prbserr_sticky = 1'b0;
+  reg                               tx_prbsforceerr_d = 1'b0;
   reg                               up_lpm_dfe_n_d = 1'b0;
   reg     [ 4:0]                    up_dfelpmreset_cnt = 5'd0;
   reg     [PRBS_LOCK_CYCLES_LOG2:0] rx_prbs_clean_cnt = 'd0;
@@ -110,6 +111,7 @@ module util_adxcvr_aurora_lane #(
 
   // internal signals
 
+  wire                              tx_prbsforceerr_s;
   wire                              rx_prbslocked_s;
   wire                              up_drp_enb_s;
   wire    [11:0]                    up_drp_addr_s;
@@ -249,7 +251,10 @@ module util_adxcvr_aurora_lane #(
     .out_bits ({up_ch_pll_locked,
                 up_ch_rst_done}));
 
-  // tx prbs (TXUSRCLK2 domain)
+  // tx prbs (TXUSRCLK2 domain). Software sets and clears the force error
+  // bit in two register writes; the GT inserts errors for every TXUSRCLK2
+  // cycle TXPRBSFORCEERR is high, so drive it for one cycle per rising edge
+  // of the bit.
 
   sync_bits #(
     .NUM_OF_BITS (5)
@@ -259,7 +264,13 @@ module util_adxcvr_aurora_lane #(
     .out_resetn (1'b1),
     .out_clk (tx_clk),
     .out_bits ({gt_txprbssel,
-                gt_txprbsforceerr}));
+                tx_prbsforceerr_s}));
+
+  always @(posedge tx_clk) begin
+    tx_prbsforceerr_d <= tx_prbsforceerr_s;
+  end
+
+  assign gt_txprbsforceerr = tx_prbsforceerr_s & ~tx_prbsforceerr_d;
 
   // rx prbs (RXUSRCLK2 domain)
 

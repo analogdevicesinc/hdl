@@ -78,6 +78,7 @@ module util_adxcvr_aurora_tb;
   wire up_clk = clk;
 
   reg tx_clk = 1'b0;
+  integer force_err_cycles = 0;
   reg rx_clk = 1'b0;
   reg drp_clk_a = 1'b0;
   always #3.1 tx_clk = ~tx_clk;
@@ -292,6 +293,7 @@ module util_adxcvr_aurora_tb;
   wire [ 3:0] gt_txprbssel;
   wire [ 3:0] gt_rxprbssel;
   wire        gt_txprbsforceerr;
+  always @(posedge tx_clk) if (gt_txprbsforceerr === 1'b1) force_err_cycles = force_err_cycles + 1;
   wire        gt_rxprbscntreset;
   wire        gt_eyescanreset;
   wire        gt_rxlpmen;
@@ -671,9 +673,19 @@ module util_adxcvr_aurora_tb;
     repeat (50) @(posedge up_clk);
     axi_read(16'h0184, r);
     check("prbs error sticky, lock held", r[8:0], 9'h101);
-    axi_write(16'h0180, 32'h0001_0005);   // force error
+    // force error: one tx_clk cycle per rising edge of the bit, however
+    // long software leaves it set
+    force_err_cycles = 0;
+    axi_write(16'h0180, 32'h0001_0005);
     repeat (20) @(posedge up_clk);
-    check("gt_txprbsforceerr", gt_txprbsforceerr, 1'b1);
+    axi_write(16'h0180, 32'h0001_0005);
+    repeat (20) @(posedge up_clk);
+    check("gt_txprbsforceerr one cycle", force_err_cycles, 1);
+    axi_write(16'h0180, 32'h0000_0005);
+    repeat (5) @(posedge up_clk);
+    axi_write(16'h0180, 32'h0001_0005);
+    repeat (20) @(posedge up_clk);
+    check("gt_txprbsforceerr second edge", force_err_cycles, 2);
     axi_write(16'h0180, 32'h0000_0105);
     repeat (50) @(posedge up_clk);
     axi_read(16'h0184, r);
