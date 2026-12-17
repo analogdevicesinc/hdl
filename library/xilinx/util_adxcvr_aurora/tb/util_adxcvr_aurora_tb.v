@@ -46,6 +46,9 @@
 //   - PRBS select/force-error reach the TX and RX user clock domains, the
 //     sticky PRBS error and the derived PRBS lock come back;
 //   - reset done and PLL lock are reported;
+//   - an LPM/DFE change reaches gt_rxlpmen and pulses gt_rxdfelpmreset;
+//   - RESETN is never written (monitor-only mode), STATUS stays 0, and the
+//     DRP, eye scan, PRBS and loopback work regardless;
 //   - the eye-scan engine runs a small DFE scan (both UT polarities) through
 //     the adapter while channel DRP traffic hits the same DRP port; every
 //     channel access returns its own data, the model never sees two
@@ -289,6 +292,7 @@ module util_adxcvr_aurora_tb;
   wire        gt_rxprbscntreset;
   wire        gt_eyescanreset;
   wire        gt_rxlpmen;
+  wire        gt_rxdfelpmreset;
   wire [ 4:0] gt_txdiffctrl;
   wire [ 4:0] gt_txpostcursor;
   wire [ 4:0] gt_txprecursor;
@@ -491,6 +495,7 @@ module util_adxcvr_aurora_tb;
     .gt_rxprbscntreset (gt_rxprbscntreset),
     .gt_eyescanreset (gt_eyescanreset),
     .gt_rxlpmen (gt_rxlpmen),
+    .gt_rxdfelpmreset (gt_rxdfelpmreset),
     .gt_txdiffctrl (gt_txdiffctrl),
     .gt_txpostcursor (gt_txpostcursor),
     .gt_txprecursor (gt_txprecursor),
@@ -539,6 +544,12 @@ module util_adxcvr_aurora_tb;
     if (up_ch_enb_0 && (i_adapter.g_lane[0].g_used.i_lane.i_drp_arb.up_sel_int[2] ||
         up_es_enb_0))
       ch_held <= ch_held + 1;
+  end
+
+  integer dfelpmreset_cycles = 0;
+  always @(posedge up_clk) begin
+    if (gt_rxdfelpmreset == 1'b1)
+      dfelpmreset_cycles <= dfelpmreset_cycles + 1;
   end
 
   // ---------------------------------------------------------------------
@@ -605,6 +616,19 @@ module util_adxcvr_aurora_tb;
 
     // the GT controls the core does not drive by default
     check("rxlpmen (DFE)", gt_rxlpmen, 1'b0);
+    check("rxdfelpmreset idle", gt_rxdfelpmreset, 1'b0);
+
+    // LPM/DFE switch: the equalizer reset pulses once per change
+    dfelpmreset_cycles = 0;
+    axi_write(16'h0020, 32'h0000_1000);
+    repeat (40) @(posedge up_clk);
+    check("rxlpmen (LPM)", gt_rxlpmen, 1'b1);
+    check("rxdfelpmreset cycles (to LPM)", dfelpmreset_cycles, 16);
+    dfelpmreset_cycles = 0;
+    axi_write(16'h0020, 32'h0000_0000);
+    repeat (40) @(posedge up_clk);
+    check("rxlpmen (DFE again)", gt_rxlpmen, 1'b0);
+    check("rxdfelpmreset cycles (to DFE)", dfelpmreset_cycles, 16);
     check("txdiffctrl", gt_txdiffctrl, 5'd8);
 
     // common DRP is answered
@@ -713,6 +737,11 @@ module util_adxcvr_aurora_tb;
 
     $display("channel DRP accesses during the scan: %0d (%0d read back)",
       ch_during_es, ch_ok);
+    // RESETN was never written: monitor-only mode works with the link reset
+    // and STATUS left at 0
+    axi_read(16'h0010, r); check("RESETN never written", r & 32'h1, 32'd0);
+    axi_read(16'h0014, r); check("STATUS stays 0", r & 32'h1, 32'd0);
+
     $display("DRP accesses at the model: %0d, overlaps: %0d",
       drp_accesses, drp_overlaps);
     $display("requests held while the port was busy: es %0d, ch %0d",

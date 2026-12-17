@@ -73,6 +73,7 @@ module util_adxcvr_aurora_lane #(
   output          up_ch_prbslocked,
   output          up_ch_rst_done,
   output          up_ch_pll_locked,
+  input           up_ch_lpm_dfe_n,
 
   // core side
 
@@ -91,6 +92,7 @@ module util_adxcvr_aurora_lane #(
   output  [ 3:0]  gt_rxprbssel,
   output          gt_txprbsforceerr,
   output          gt_rxprbscntreset,
+  output          gt_rxdfelpmreset,
   input           gt_rxprbserr,
   input           gt_rxresetdone,
   input           gt_txresetdone,
@@ -100,6 +102,8 @@ module util_adxcvr_aurora_lane #(
   // internal registers
 
   reg                               rx_prbserr_sticky = 1'b0;
+  reg                               up_lpm_dfe_n_d = 1'b0;
+  reg     [ 4:0]                    up_dfelpmreset_cnt = 5'd0;
   reg     [PRBS_LOCK_CYCLES_LOG2:0] rx_prbs_clean_cnt = 'd0;
 
   // internal signals
@@ -299,5 +303,24 @@ module util_adxcvr_aurora_lane #(
     .out_clk (up_clk),
     .out_bits ({up_ch_prbslocked,
                 up_ch_prbserr}));
+
+  // The equalizer mode (gt_rxlpmen) follows up_ch_lpm_dfe_n directly; reset
+  // the equalizer for 16 up_clk cycles after each change (RXDFELPMRESET).
+
+  always @(negedge up_rstn or posedge up_clk) begin
+    if (up_rstn == 1'b0) begin
+      up_lpm_dfe_n_d <= 1'b0;
+      up_dfelpmreset_cnt <= 5'd0;
+    end else begin
+      up_lpm_dfe_n_d <= up_ch_lpm_dfe_n;
+      if (up_lpm_dfe_n_d != up_ch_lpm_dfe_n) begin
+        up_dfelpmreset_cnt <= 5'h10;
+      end else if (up_dfelpmreset_cnt[4] == 1'b1) begin
+        up_dfelpmreset_cnt <= up_dfelpmreset_cnt + 1'b1;
+      end
+    end
+  end
+
+  assign gt_rxdfelpmreset = up_dfelpmreset_cnt[4];
 
 endmodule
