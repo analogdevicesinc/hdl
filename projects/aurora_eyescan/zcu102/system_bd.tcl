@@ -300,9 +300,9 @@ if {$AURORA_IBERT == 1} {
 # (user_clk_out, sync_clk_out and mmcm_not_locked_out) and, at 10.3125 and
 # 12.5 Gbps, QPLL1. A transceiver reset of A (gt_reset_out, A's debounced
 # pma_init) stops the TX user clocks of B and, with QPLL1, its PLL, so it is
-# also a pma_init of B. reset_pb of B comes from its own status core only: the
-# link resets of A (sys_reset_out, which follows A's hot-plug logic while A
-# has no channel) do not reach B.
+# also a pma_init of B. reset_pb of B comes from its own status core and its
+# own PRBS (below) only: the link resets of A (sys_reset_out, which follows
+# A's hot-plug logic while A has no channel) do not reach B.
 
 ad_ip_instance util_vector_logic aurora_init_clk_unlocked [list \
   C_SIZE 1 \
@@ -317,7 +317,6 @@ ad_ip_instance util_vector_logic aurora_a_pma_init_or [list \
 ad_connect axi_aurora_a_status/pma_init aurora_a_pma_init_or/Op1
 ad_connect aurora_init_clk_unlocked/Res aurora_a_pma_init_or/Op2
 ad_connect aurora_a_pma_init_or/Res aurora_a/pma_init
-ad_connect axi_aurora_a_status/reset_pb aurora_a/reset_pb
 
 ad_ip_instance util_vector_logic aurora_b_pma_init_or [list \
   C_SIZE 1 \
@@ -326,7 +325,21 @@ ad_ip_instance util_vector_logic aurora_b_pma_init_or [list \
 ad_connect axi_aurora_b_status/pma_init aurora_b_pma_init_or/Op1
 ad_connect aurora_a/gt_reset_out aurora_b_pma_init_or/Op2
 ad_connect aurora_b_pma_init_or/Res aurora_b/pma_init
-ad_connect axi_aurora_b_status/reset_pb aurora_b/reset_pb
+
+# reset_pb of each core is also held while a GT PRBS is selected on it: the
+# PRBS replaces the Aurora data, and the core's hot-plug logic would reset
+# the RX data path (and with it the PRBS checker and its error counter)
+# every 2^24 init_clk cycles
+
+foreach c {a b} {
+  ad_ip_instance util_vector_logic aurora_${c}_reset_pb_or [list \
+    C_SIZE 1 \
+    C_OPERATION {or} \
+  ]
+  ad_connect axi_aurora_${c}_status/reset_pb aurora_${c}_reset_pb_or/Op1
+  ad_connect util_aurora_${c}_xcvr/prbs_active aurora_${c}_reset_pb_or/Op2
+  ad_connect aurora_${c}_reset_pb_or/Res aurora_${c}/reset_pb
+}
 
 # interconnects
 
