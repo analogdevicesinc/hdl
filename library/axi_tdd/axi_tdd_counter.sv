@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2022-2024 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2022-2024, 2026 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -172,7 +172,7 @@ module axi_tdd_counter #(
     if (resetn == 1'b0) begin
       tdd_endof_frame <= 1'b0;
     end else begin
-      if (tdd_counter == (tdd_frame_length - 1'b1)) begin
+      if ((tdd_cstate == RUNNING) && (tdd_counter == (tdd_frame_length - 1'b1))) begin
         tdd_endof_frame <= 1'b1;
       end else begin
         tdd_endof_frame <= 1'b0;
