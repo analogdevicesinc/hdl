@@ -75,10 +75,12 @@ Utilities
 .. toctree::
    :maxdepth: 1
 
+   aurora_prbs_gen_check/index
    axi_adc_decimate/index
    axi_adc_trigger/index
    axi_adf4030/index
    axi_adxcvr/index
+   axi_aurora_status/index
    axi_clkgen/index
    axi_clock_monitor/index
    axi_dac_interpolate/index

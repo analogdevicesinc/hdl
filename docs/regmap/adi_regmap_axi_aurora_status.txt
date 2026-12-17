@@ -1,0 +1,363 @@
+TITLE
+Aurora Status (axi_aurora_status)
+axi_aurora_status
+ENDTITLE
+
+############################################################################################
+############################################################################################
+
+REG
+0x0000
+VERSION
+Version of the peripheral. Follows semantic versioning. Current version 1.00.a.
+ENDREG
+
+FIELD
+[31:16] 0x00000001
+VERSION_MAJOR
+RO
+
+ENDFIELD
+
+FIELD
+[15:8] 0x00000000
+VERSION_MINOR
+RO
+
+ENDFIELD
+
+FIELD
+[7:0] 0x00000061
+VERSION_PATCH
+RO
+
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x0001
+ID
+Instance identification number.
+ENDREG
+
+FIELD
+[31:0] ID
+ID
+RO
+Value of the ID configuration parameter.
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x0002
+SCRATCH
+Scratch register.
+ENDREG
+
+FIELD
+[31:0] 0x00000000
+SCRATCH
+RW
+Scratch register useful for debug.
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x0003
+MAGIC
+Identification of the peripheral.
+ENDREG
+
+FIELD
+[31:0] 0x41555241
+MAGIC
+RO
+Reads "AURA" in ASCII.
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x0004
+SYNTH
+Synthesis configuration.
+ENDREG
+
+FIELD
+[9] GT_PRBS_CTRL
+GT_PRBS_CTRL
+RO
+The GT PRBS controls (CONTROL [15:12], ACTION [3:2]) are wired to the transceivers.
+ENDFIELD
+
+FIELD
+[8] PAYLOAD_CHECKER
+PAYLOAD_CHECKER
+RO
+A payload PRBS-31 generator and checker is connected.
+ENDFIELD
+
+FIELD
+[7:0] NUM_OF_LANES
+NUM_OF_LANES
+RO
+Number of lanes of the Aurora core.
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x0010
+STATUS
+Link status. The levels come from the user clock domain; while the user clock is stopped the link bits read 0.
+ENDREG
+
+FIELD
+[7] 0x0
+PAYLOAD_LOCKED
+RO
+The payload checker is locked to the received PRBS-31 sequence.
+ENDFIELD
+
+FIELD
+[6] 0x0
+USER_CLK_ALIVE
+RO
+The Aurora user clock is running.
+ENDFIELD
+
+FIELD
+[5] 0x0
+TX_RESET_DONE
+RO
+All transceiver TX resets are done.
+ENDFIELD
+
+FIELD
+[4] 0x0
+RX_RESET_DONE
+RO
+All transceiver RX resets are done.
+ENDFIELD
+
+FIELD
+[3] 0x0
+HARD_ERR
+RO
+Hard error (level).
+ENDFIELD
+
+FIELD
+[2] 0x0
+MMCM_LOCKED
+RO
+The user clock MMCM is locked (inverted mmcm_not_locked).
+ENDFIELD
+
+FIELD
+[1] 0x0
+GT_PLL_LOCK
+RO
+Transceiver PLL lock.
+ENDFIELD
+
+FIELD
+[0] 0x0
+CHANNEL_UP
+RO
+Aurora channel up.
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x0011
+LANE_UP
+Lane status.
+ENDREG
+
+FIELD
+[15:0] 0x0000
+LANE_UP
+RO
+Lane up, one bit per lane.
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x0012
+SOFT_ERR
+Soft error counter.
+ENDREG
+
+FIELD
+[31:0] 0x00000000
+SOFT_ERR
+RO
+User clock cycles with soft_err asserted since the last clear. Wraps.
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x0013
+HARD_ERR
+Hard error counter.
+ENDREG
+
+FIELD
+[31:0] 0x00000000
+HARD_ERR
+RO
+Assertions (rising edges) of hard_err since the last clear. Wraps.
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x0014
+LINK_DROPS
+Link drop counter.
+ENDREG
+
+FIELD
+[31:0] 0x00000000
+LINK_DROPS
+RO
+Falling edges of channel_up (including a stopped user clock) since the last clear. Wraps.
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x0015
+PAYLOAD_ERRORS
+Payload error counter.
+ENDREG
+
+FIELD
+[31:0] 0x00000000
+PAYLOAD_ERRORS
+RO
+Received payload words (one word is 64 bits per lane) that did not match the PRBS-31 sequence while the checker was locked, since the last clear. Wraps.
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x0016
+PAYLOAD_WORDS_LO
+Received payload words, low part.
+ENDREG
+
+FIELD
+[31:0] 0x00000000
+PAYLOAD_WORDS_LO
+RO
+Bits [31:0] of the 64-bit count of received payload words since the last clear. Reading this register stores bits [63:32] of the same value for PAYLOAD_WORDS_HI.
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x0017
+PAYLOAD_WORDS_HI
+Received payload words, high part.
+ENDREG
+
+FIELD
+[31:0] 0x00000000
+PAYLOAD_WORDS_HI
+RO
+Bits [63:32] of the payload word count, as stored by the last read of PAYLOAD_WORDS_LO.
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x0020
+CONTROL
+Core control.
+ENDREG
+
+FIELD
+[15:12] 0x0
+GT_PRBS_SEL
+RW
+Transceiver PRBS select, if SYNTH GT_PRBS_CTRL is set (reads 0 otherwise): 0 - off, 1 - PRBS7, 2 - PRBS9, 3 - PRBS15, 4 - PRBS23, 5 - PRBS31.
+ENDFIELD
+
+FIELD
+[4] 0x1
+PAYLOAD_ENABLE
+RW
+Enable the payload PRBS-31 generator.
+ENDFIELD
+
+FIELD
+[1] 0x0
+RESET_PB
+RW
+Aurora reset_pb (asserted while set, and while PMA_INIT is set).
+ENDFIELD
+
+FIELD
+[0] 0x0
+PMA_INIT
+RW
+Aurora pma_init (asserted while set). Both resets are also asserted while the AXI interface is in reset.
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x0021
+ACTION
+Actions; writing 1 to a bit starts the action, the register reads 0.
+ENDREG
+
+FIELD
+[3] 0x0
+GT_PRBS_FORCE_ERR
+WO
+Force one transceiver PRBS error, if SYNTH GT_PRBS_CTRL is set.
+ENDFIELD
+
+FIELD
+[2] 0x0
+GT_PRBS_CNT_RESET
+WO
+Reset the transceiver PRBS error counter, if SYNTH GT_PRBS_CTRL is set.
+ENDFIELD
+
+FIELD
+[1] 0x0
+INJECT_PAYLOAD_ERROR
+WO
+Invert one bit of the next transmitted payload word.
+ENDFIELD
+
+FIELD
+[0] 0x0
+CLEAR_COUNTERS
+WO
+Set SOFT_ERR, HARD_ERR, LINK_DROPS, PAYLOAD_ERRORS and PAYLOAD_WORDS to 0.
+ENDFIELD

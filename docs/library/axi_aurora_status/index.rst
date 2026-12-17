@@ -1,0 +1,124 @@
+.. _axi_aurora_status:
+
+AXI Aurora Status
+================================================================================
+
+.. hdl-component-diagram::
+
+The :git-hdl:`AXI Aurora Status <library/axi_aurora_status>` IP reports the
+status of an AMD Aurora 64B66B core, counts its errors and the errors of an
+:ref:`aurora_prbs_gen_check` payload checker, and drives the core resets
+(``pma_init``, ``reset_pb``).
+
+Features
+--------------------------------------------------------------------------------
+
+* Link status: channel up, lane up, PLL and MMCM lock, reset done, hard error
+* Free-running error counters (soft error cycles, hard errors, link drops,
+  payload word errors) and a 64-bit payload word counter, cleared together
+  from software
+* User clock watchdog
+* ``pma_init`` and ``reset_pb`` control, held while the AXI interface is in
+  reset
+* Payload generator enable and single error injection
+* Optional transceiver PRBS controls (``GT_PRBS_CTRL``), for cores without
+  :ref:`AXI_ADXCVR <axi_adxcvr>`
+* AXI4-Lite register interface, 4 KiB
+
+Files
+--------------------------------------------------------------------------------
+
+.. list-table::
+   :header-rows: 1
+
+   * - Name
+     - Description
+   * - :git-hdl:`library/axi_aurora_status/axi_aurora_status.v`
+     - Verilog source for the IP
+   * - :git-hdl:`library/axi_aurora_status/axi_aurora_status_constr.xdc`
+     - Clock domain crossing constraints
+   * - :git-hdl:`library/axi_aurora_status/axi_aurora_status_ip.tcl`
+     - Tcl source describing the IP for Vivado
+
+Configuration Parameters
+--------------------------------------------------------------------------------
+
+.. hdl-parameters::
+
+   * - ID
+     - Instance identification number.
+   * - NUM_OF_LANES
+     - Number of Aurora lanes (1 to 16).
+   * - PAYLOAD_CHECKER
+     - 1 if a payload generator and checker is connected (SYNTH bit 8).
+   * - GT_PRBS_CTRL
+     - 1 to drive the transceiver PRBS controls from CONTROL [15:12] and
+       ACTION [3:2] (SYNTH bit 9).
+   * - WATCHDOG_BITS
+     - The user clock is reported stopped after 2^WATCHDOG_BITS ``up_clk``
+       cycles without a user clock heartbeat (one every 256 user clock
+       cycles).
+
+Interface
+--------------------------------------------------------------------------------
+
+.. hdl-interfaces::
+
+Detailed Description
+--------------------------------------------------------------------------------
+
+Clock domains
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* ``s_axi_aclk``: the registers.
+* ``user_clk``: the Aurora status and error inputs, the payload checker
+  inputs, ``payload_enable``, ``payload_inject_err`` and ``reset_pb``.
+* ``init_clk``: ``pma_init``.
+* ``gt_prbs_clk``: the transceiver PRBS controls (``GT_PRBS_CTRL = 1``).
+
+The error events are counted in ``user_clk`` by free-running counters, which
+cross to ``s_axi_aclk`` in Gray code. Clearing the counters stores their
+current values in ``s_axi_aclk`` and the registers read the difference, so a
+clear needs no running user clock. LINK_DROPS counts the falling edges of
+``channel_up`` in ``s_axi_aclk``; a user clock that stops counts as a drop.
+
+The 64-bit PAYLOAD_WORDS counter is read in two parts: reading
+PAYLOAD_WORDS_LO stores the high part of the same value for PAYLOAD_WORDS_HI.
+Read LO first.
+
+Resets
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``pma_init`` follows CONTROL [0]. ``reset_pb`` follows CONTROL [1] or [0], so
+it is asserted around ``pma_init`` as Aurora requires. ``reset_pb`` asserts
+asynchronously and releases on ``user_clk``, so it can be asserted while the
+user clock is stopped. Both are asserted while ``s_axi_aresetn`` is low.
+
+Payload
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+CONTROL [4] enables the payload generator (reset value 1). ACTION [1] makes the
+generator invert one bit of the next transmitted word, which the checker at the
+far end counts as one payload error.
+
+Transceiver PRBS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+With ``GT_PRBS_CTRL = 1``, CONTROL [15:12] drives ``gt_prbs_sel`` and ACTION
+[2] and [3] give one ``gt_prbs_clk`` pulse on ``gt_prbs_cnt_reset`` and
+``gt_prbs_force_err``. With ``GT_PRBS_CTRL = 0`` these bits read 0 and have no
+effect, and the outputs are 0.
+
+Register Map
+--------------------------------------------------------------------------------
+
+.. hdl-regmap::
+   :name: axi_aurora_status
+   :no-type-info:
+
+Software Guidelines
+--------------------------------------------------------------------------------
+
+Check MAGIC (``0x41555241``, "AURA") and VERSION before use. The Linux
+``axi-aurora-status`` driver (compatible ``adi,axi-aurora-status-1.0``) exposes
+the status and counters as IIO attributes. Usage example: :ref:`aurora_eyescan`.
