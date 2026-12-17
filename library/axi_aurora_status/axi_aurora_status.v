@@ -50,7 +50,13 @@ module axi_aurora_status #(
   // 1: drive the GT PRBS controls of a core without axi_adxcvr (gt_prbs_*)
   parameter   GT_PRBS_CTRL = 0,
   // up_clk cycles without a user_clk heartbeat before user_clk is reported dead
-  parameter   WATCHDOG_BITS = 12
+  parameter   WATCHDOG_BITS = 12,
+  // 1: pulse pma_init when gt_pll_lock stays low (see GT reset recovery)
+  parameter   GT_RECOVERY = 0,
+  // up_clk cycles (log2) gt_pll_lock must stay low before a recovery
+  parameter   GT_RECOVERY_WAIT_BITS = 24,
+  // up_clk cycles (log2) the recovery holds pma_init
+  parameter   GT_RECOVERY_PULSE_BITS = 16
 ) (
 
   // aurora core (user_clk domain)
@@ -141,6 +147,10 @@ module axi_aurora_status #(
   reg [WATCHDOG_BITS-1:0] up_heartbeat_age = {WATCHDOG_BITS{1'b1}};
   reg                 up_pma_init_hold = 1'b1;
   reg                 up_reset_pb_hold = 1'b1;
+  reg                 up_gt_recovery_dis = 'd0;
+  reg     [GT_RECOVERY_WAIT_BITS:0] up_gt_recovery_wait = 'd0;
+  reg     [GT_RECOVERY_PULSE_BITS:0] up_gt_recovery_pulse = 'd0;
+  reg     [31:0]      up_gt_recoveries = 'd0;
 
   reg     [31:0]      user_soft_count = 'd0;
   reg     [31:0]      user_hard_count = 'd0;
@@ -286,6 +296,7 @@ module axi_aurora_status #(
       up_gt_prbs_sel <= 'd0;
       up_gt_prbs_cnt_reset <= 'd0;
       up_gt_prbs_force_err <= 'd0;
+      up_gt_recovery_dis <= 'd0;
     end else begin
       up_wack <= up_wreq_s;
       up_clear <= 'd0;
@@ -299,6 +310,9 @@ module axi_aurora_status #(
         up_pma_init <= up_wdata_s[0];
         up_reset_pb <= up_wdata_s[1];
         up_payload_enable <= up_wdata_s[4];
+        if (GT_RECOVERY != 0) begin
+          up_gt_recovery_dis <= up_wdata_s[8];
+        end
         if (GT_PRBS_CTRL != 0) begin
           up_gt_prbs_sel <= up_wdata_s[15:12];
         end
@@ -353,7 +367,8 @@ module axi_aurora_status #(
           10'h001: up_rdata <= ID;
           10'h002: up_rdata <= up_scratch;
           10'h003: up_rdata <= MAGIC;
-          10'h004: up_rdata <= {22'd0, (GT_PRBS_CTRL != 0) ? 1'b1 : 1'b0,
+          10'h004: up_rdata <= {21'd0, (GT_RECOVERY != 0) ? 1'b1 : 1'b0,
+                                (GT_PRBS_CTRL != 0) ? 1'b1 : 1'b0,
                                 (PAYLOAD_CHECKER != 0) ? 1'b1 : 1'b0,
                                 NUM_OF_LANES[7:0]};
           10'h010: up_rdata <= {24'd0, up_status_s[7] & up_alive_s,
@@ -365,13 +380,52 @@ module axi_aurora_status #(
           10'h015: up_rdata <= up_payload_errors_s;
           10'h016: up_rdata <= up_payload_words_cnt_s[31:0];
           10'h017: up_rdata <= up_payload_words_hi;
-          10'h020: up_rdata <= {16'd0, up_gt_prbs_sel, 7'd0, up_payload_enable,
-                                2'd0, up_reset_pb, up_pma_init};
+          10'h018: up_rdata <= up_gt_recoveries;
+          10'h020: up_rdata <= {16'd0, up_gt_prbs_sel, 3'd0, up_gt_recovery_dis,
+                                3'd0, up_payload_enable, 2'd0, up_reset_pb,
+                                up_pma_init};
           default: up_rdata <= 'd0;
         endcase
         if (up_raddr_s == 10'h016) begin
           up_payload_words_hi <= up_payload_words_cnt_s[63:32];
         end
+      end
+    end
+  end
+
+  // GT reset recovery: the transceiver reset helper of the Aurora core
+  // latches its TX/RX reset done low if the PLL loses lock after the reset
+  // sequence (a reference clock disturbance), and gt_pll_lock stays low
+  // until pma_init. If gt_pll_lock stays low for 2^GT_RECOVERY_WAIT_BITS
+  // up_clk cycles (longer than a reset sequence), assert reset_pb for
+  // 2^GT_RECOVERY_PULSE_BITS up_clk cycles and pma_init for the first half,
+  // so reset_pb is released after pma_init. Retried at that interval while
+  // the lock does not come back; not while software holds pma_init, nor
+  // when disabled (CONTROL[8]).
+
+  always @(negedge up_rstn or posedge up_clk) begin
+    if (up_rstn == 1'b0) begin
+      up_gt_recovery_wait <= 'd0;
+      up_gt_recovery_pulse <= 'd0;
+      up_gt_recoveries <= 'd0;
+    end else begin
+      if ((GT_RECOVERY == 0) || (up_gt_recovery_dis == 1'b1) ||
+        (up_pma_init == 1'b1) || (up_status_s[1] == 1'b1) ||
+        (up_gt_recovery_pulse[GT_RECOVERY_PULSE_BITS] == 1'b1)) begin
+        up_gt_recovery_wait <= 'd0;
+      end else begin
+        up_gt_recovery_wait <= up_gt_recovery_wait + 1'b1;
+      end
+      if (up_gt_recovery_pulse[GT_RECOVERY_PULSE_BITS] == 1'b1) begin
+        up_gt_recovery_pulse <= up_gt_recovery_pulse + 1'b1;
+      end else if (up_gt_recovery_wait[GT_RECOVERY_WAIT_BITS] == 1'b1) begin
+        up_gt_recovery_pulse <= {1'b1, {GT_RECOVERY_PULSE_BITS{1'b0}}};
+      end
+      if (up_clear == 1'b1) begin
+        up_gt_recoveries <= 'd0;
+      end else if ((up_gt_recovery_wait[GT_RECOVERY_WAIT_BITS] == 1'b1) &&
+        (up_gt_recovery_pulse[GT_RECOVERY_PULSE_BITS] == 1'b0)) begin
+        up_gt_recoveries <= up_gt_recoveries + 1'b1;
       end
     end
   end
@@ -384,8 +438,11 @@ module axi_aurora_status #(
       up_pma_init_hold <= 1'b1;
       up_reset_pb_hold <= 1'b1;
     end else begin
-      up_pma_init_hold <= up_pma_init;
-      up_reset_pb_hold <= up_reset_pb | up_pma_init;
+      up_pma_init_hold <= up_pma_init |
+        (up_gt_recovery_pulse[GT_RECOVERY_PULSE_BITS] &
+        ~up_gt_recovery_pulse[GT_RECOVERY_PULSE_BITS-1]);
+      up_reset_pb_hold <= up_reset_pb | up_pma_init |
+        up_gt_recovery_pulse[GT_RECOVERY_PULSE_BITS];
     end
   end
 

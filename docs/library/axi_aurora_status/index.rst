@@ -21,6 +21,8 @@ Features
 * ``pma_init`` and ``reset_pb`` control, held while the AXI interface is in
   reset
 * Payload generator enable and single error injection
+* Optional transceiver reset recovery (``GT_RECOVERY``): ``pma_init`` is pulsed
+  if the Aurora PLL lock stays low
 * Optional transceiver PRBS controls (``GT_PRBS_CTRL``), for cores without
   :ref:`AXI_ADXCVR <axi_adxcvr>`
 * AXI4-Lite register interface, 4 KiB
@@ -54,6 +56,16 @@ Configuration Parameters
    * - GT_PRBS_CTRL
      - 1 to drive the transceiver PRBS controls from CONTROL [15:12] and
        ACTION [3:2] (SYNTH bit 9).
+   * - GT_RECOVERY
+     - 1 to pulse ``pma_init`` when ``gt_pll_lock`` stays low (SYNTH bit 10).
+       See `Transceiver reset recovery`_.
+   * - GT_RECOVERY_WAIT_BITS
+     - ``gt_pll_lock`` must stay low for 2^GT_RECOVERY_WAIT_BITS ``up_clk``
+       cycles before a recovery (default 24, 168 ms at 100 MHz).
+   * - GT_RECOVERY_PULSE_BITS
+     - A recovery asserts ``reset_pb`` for 2^GT_RECOVERY_PULSE_BITS ``up_clk``
+       cycles and ``pma_init`` for the first half (default 16, 655 us at
+       100 MHz).
    * - WATCHDOG_BITS
      - The user clock is reported stopped after 2^WATCHDOG_BITS ``up_clk``
        cycles without a user clock heartbeat (one every 256 user clock
@@ -93,6 +105,24 @@ Resets
 it is asserted around ``pma_init`` as Aurora requires. ``reset_pb`` asserts
 asynchronously and releases on ``user_clk``, so it can be asserted while the
 user clock is stopped. Both are asserted while ``s_axi_aresetn`` is low.
+
+Transceiver reset recovery
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The Aurora 64B66B ``gt_pll_lock`` output is the AND of the transceiver PLL
+lock and the TX and RX reset done flags of its transceiver reset helper. That
+helper clears its reset done flags when the PLL loses lock after the reset
+sequence (for example while the reference clock is reprogrammed or glitches)
+and only sets them again after ``pma_init``, even when the PLL relocks: the
+core stays down until software pulses ``pma_init``.
+
+With ``GT_RECOVERY = 1``, the core does that itself: when ``gt_pll_lock`` stays
+low for 2^GT_RECOVERY_WAIT_BITS ``up_clk`` cycles while CONTROL [0] is 0, it
+asserts ``reset_pb`` for 2^GT_RECOVERY_PULSE_BITS cycles and ``pma_init`` for
+the first half of them, so ``reset_pb`` is released after ``pma_init``. If the
+lock does not come back, the recovery repeats at the same interval. GT_RECOVERIES
+counts the pulses; CONTROL [8] disables the recovery, and a write of 0 keeps
+it enabled.
 
 Payload
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

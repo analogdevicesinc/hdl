@@ -37,12 +37,14 @@
 
 // axi_aurora_status: registers, user_clk event counters through the Gray
 // code crossing, the 64-bit payload word counter snapshot, clear and
-// inject actions, the reset outputs, the user_clk watchdog and the GT PRBS
-// controls (GT_PRBS_CTRL = 1, default; axi_aurora_status_nogt_tb runs 0).
+// inject actions, the reset outputs, the user_clk watchdog, the GT PRBS
+// controls and the GT reset recovery (GT_PRBS_CTRL = GT_RECOVERY = 1,
+// default; axi_aurora_status_nogt_tb runs both 0).
 
 module axi_aurora_status_tb;
   parameter VCD_FILE = "axi_aurora_status_tb.vcd";
   parameter GT_PRBS_CTRL = 1;
+  parameter GT_RECOVERY = 1;
 
   `define TIMEOUT 2000000
   `include "../../common/tb/tb_base.v"
@@ -68,7 +70,7 @@ module axi_aurora_status_tb;
   reg  [1:0]  lane_up = 2'b00;
   reg         soft_err = 1'b0;
   reg         hard_err = 1'b0;
-  reg         gt_pll_lock = 1'b0;
+  reg         gt_pll_lock = 1'b1;
   reg         mmcm_not_locked = 1'b1;
   reg  [1:0]  rx_reset_done = 2'b00;
   reg  [1:0]  tx_reset_done = 2'b00;
@@ -99,7 +101,10 @@ module axi_aurora_status_tb;
     .ID (5),
     .NUM_OF_LANES (2),
     .PAYLOAD_CHECKER (1),
-    .GT_PRBS_CTRL (GT_PRBS_CTRL)
+    .GT_PRBS_CTRL (GT_PRBS_CTRL),
+    .GT_RECOVERY (GT_RECOVERY),
+    .GT_RECOVERY_WAIT_BITS (8),
+    .GT_RECOVERY_PULSE_BITS (4)
   ) i_dut (
     .user_clk (user_clk),
     .channel_up (channel_up),
@@ -235,6 +240,15 @@ module axi_aurora_status_tb;
   always @(posedge pma_init) pma_init_seen = 1'b1;
   always @(posedge reset_pb) reset_pb_seen = 1'b1;
 
+  // pma_init pulses and their reset_pb cover
+  integer pma_init_count = 0;
+  reg pma_init_without_reset_pb = 1'b0;
+  always @(posedge pma_init) pma_init_count = pma_init_count + 1;
+  always @(posedge init_clk) begin
+    if ((pma_init == 1'b1) && (reset_pb == 1'b0) && (user_clk_run == 1'b1))
+      pma_init_without_reset_pb <= 1'b1;
+  end
+
   // pulses (rising edges) and the high cycles of each output
   integer gt_cnt_reset_count = 0;
   integer gt_cnt_reset_cycles = 0;
@@ -277,7 +291,8 @@ module axi_aurora_status_tb;
     axi_read(12'h004, r); check("ID", r, 32'd5);
     axi_read(12'h00c, r); check("MAGIC", r, 32'h41555241);
     axi_read(12'h010, r); check("SYNTH", r,
-      (GT_PRBS_CTRL != 0) ? 32'h00000302 : 32'h00000102);
+      ((GT_RECOVERY != 0) ? 32'h00000400 : 32'h0) |
+      ((GT_PRBS_CTRL != 0) ? 32'h00000302 : 32'h00000102));
     axi_write(12'h008, 32'h12345678);
     axi_read(12'h008, r); check("SCRATCH", r, 32'h12345678);
     axi_read(12'h080, r); check("CONTROL reset", r, 32'h00000010);
@@ -454,6 +469,54 @@ module axi_aurora_status_tb;
     check("reset_pb in reset", reset_pb_seen, 1'b1);
     check("pma_init after reset", pma_init, 1'b0);
     check("reset_pb after reset", reset_pb, 1'b0);
+
+    // GT reset recovery: gt_pll_lock low for 2^8 up_clk cycles pulses
+    // pma_init (with reset_pb) for 2^4 cycles, retried while it stays low
+
+    pma_init_count = 0;
+    pma_init_without_reset_pb = 1'b0;
+    axi_read(12'h060, r); check("RECOVERIES reset", r, 32'd0);
+    gt_pll_lock = 1'b0;
+    repeat (256 + 100) @(posedge up_clk);
+    check("recovery pma_init pulses", pma_init_count, (GT_RECOVERY != 0) ? 1 : 0);
+    axi_read(12'h060, r); check("RECOVERIES", r, (GT_RECOVERY != 0) ? 1 : 0);
+    repeat (256 + 16) @(posedge up_clk);
+    check("recovery retry pulses", pma_init_count, (GT_RECOVERY != 0) ? 2 : 0);
+    axi_read(12'h060, r); check("RECOVERIES retry", r, (GT_RECOVERY != 0) ? 2 : 0);
+    gt_pll_lock = 1'b1;
+    repeat (1000) @(posedge up_clk);
+    check("no recovery while locked", pma_init_count, (GT_RECOVERY != 0) ? 2 : 0);
+    check("pma_init with reset_pb", pma_init_without_reset_pb, 1'b0);
+    check("pma_init after recovery", pma_init, 1'b0);
+    check("reset_pb after recovery", reset_pb, 1'b0);
+
+    // not while software holds pma_init
+
+    axi_write(12'h080, 32'h11);
+    gt_pll_lock = 1'b0;
+    repeat (1000) @(posedge up_clk);
+    axi_read(12'h060, r); check("no recovery in pma_init", r, (GT_RECOVERY != 0) ? 2 : 0);
+    axi_write(12'h080, 32'h10);
+    gt_pll_lock = 1'b1;
+    settle;
+
+    // not when disabled
+
+    pma_init_count = 0;
+    axi_write(12'h080, 32'h110);
+    axi_read(12'h080, r);
+    check("CONTROL recovery disable", r, (GT_RECOVERY != 0) ? 32'h110 : 32'h10);
+    gt_pll_lock = 1'b0;
+    repeat (1000) @(posedge up_clk);
+    check("no recovery when disabled", pma_init_count, 0);
+    gt_pll_lock = 1'b1;
+    axi_write(12'h080, 32'h10);
+
+    // the clear action clears the recovery count
+
+    axi_write(12'h084, 32'h1);
+    settle;
+    axi_read(12'h060, r); check("RECOVERIES clear", r, 32'd0);
 
     $display("status checks done");
   end

@@ -1,6 +1,7 @@
 #!/bin/bash
 
-# axi_aurora_status_tb without the GT PRBS controls (GT_PRBS_CTRL = 0)
+# axi_aurora_status_tb without the GT PRBS controls and the GT reset
+# recovery (GT_PRBS_CTRL = 0, GT_RECOVERY = 0)
 
 SOURCE="axi_aurora_status_tb.v"
 SOURCE+=" ../axi_aurora_status.v"
@@ -10,4 +11,4 @@ SOURCE+=" ../../util_cdc/sync_event.v"
 SOURCE+=" ../../util_cdc/sync_gray.v"
 
 cd `dirname $0`
-source ../../common/tb/run_tb.sh -Paxi_aurora_status_tb.GT_PRBS_CTRL=0
+source ../../common/tb/run_tb.sh "-Paxi_aurora_status_tb.GT_PRBS_CTRL=0 -Paxi_aurora_status_tb.GT_RECOVERY=0"

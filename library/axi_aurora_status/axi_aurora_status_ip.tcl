@@ -75,6 +75,19 @@ set_property -dict [list \
   "value_validation_pairs" {"Disabled" "0" "Enabled" "1"} \
 ] [ipx::get_user_parameters GT_PRBS_CTRL -of_objects $cc]
 
+set_property -dict [list \
+  "value_validation_type" "pairs" \
+  "value_validation_pairs" {"Disabled" "0" "Enabled" "1"} \
+] [ipx::get_user_parameters GT_RECOVERY -of_objects $cc]
+
+foreach p {GT_RECOVERY_WAIT_BITS GT_RECOVERY_PULSE_BITS} {
+  set_property -dict [list \
+    "value_validation_type" "range_long" \
+    "value_validation_range_minimum" "4" \
+    "value_validation_range_maximum" "30" \
+  ] [ipx::get_user_parameters $p -of_objects $cc]
+}
+
 ipx::infer_bus_interface user_clk xilinx.com:signal:clock_rtl:1.0 $cc
 ipx::infer_bus_interface init_clk xilinx.com:signal:clock_rtl:1.0 $cc
 ipx::infer_bus_interface gt_prbs_clk xilinx.com:signal:clock_rtl:1.0 $cc

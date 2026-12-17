@@ -91,6 +91,13 @@ Synthesis configuration.
 ENDREG
 
 FIELD
+[10] GT_RECOVERY
+GT_RECOVERY
+RO
+The GT reset recovery is built in (CONTROL [8], GT_RECOVERIES).
+ENDFIELD
+
+FIELD
 [9] GT_PRBS_CTRL
 GT_PRBS_CTRL
 RO
@@ -292,6 +299,22 @@ ENDFIELD
 ############################################################################################
 
 REG
+0x0018
+GT_RECOVERIES
+GT reset recoveries.
+ENDREG
+
+FIELD
+[31:0] 0x00000000
+GT_RECOVERIES
+RO
+Number of pma_init pulses the GT reset recovery gave because GT_PLL_LOCK stayed low, since the last clear. Reads 0 if SYNTH GT_RECOVERY is 0. Wraps.
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
 0x0020
 CONTROL
 Core control.
@@ -302,6 +325,13 @@ FIELD
 GT_PRBS_SEL
 RW
 Transceiver PRBS select, if SYNTH GT_PRBS_CTRL is set (reads 0 otherwise): 0 - off, 1 - PRBS7, 2 - PRBS9, 3 - PRBS15, 4 - PRBS23, 5 - PRBS31.
+ENDFIELD
+
+FIELD
+[8] 0x0
+GT_RECOVERY_DISABLE
+RW
+Disable the GT reset recovery, if SYNTH GT_RECOVERY is set (reads 0 otherwise). While enabled, pma_init (with reset_pb around it) is pulsed whenever GT_PLL_LOCK stays low for 2^GT_RECOVERY_WAIT_BITS AXI clock cycles and PMA_INIT is 0.
 ENDFIELD
 
 FIELD
@@ -359,5 +389,5 @@ FIELD
 [0] 0x0
 CLEAR_COUNTERS
 WO
-Set SOFT_ERR, HARD_ERR, LINK_DROPS, PAYLOAD_ERRORS and PAYLOAD_WORDS to 0.
+Set SOFT_ERR, HARD_ERR, LINK_DROPS, PAYLOAD_ERRORS, PAYLOAD_WORDS and GT_RECOVERIES to 0.
 ENDFIELD
