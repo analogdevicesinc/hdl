@@ -1,0 +1,161 @@
+.. _aurora_eyescan zcu102:
+
+AURORA-EYESCAN on ZCU102
+===============================================================================
+
+Overview
+-------------------------------------------------------------------------------
+
+Two independent 1-lane Aurora 64B66B links on GTH quad 230 of the
+:xilinx:`ZCU102`:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Link
+     - Cage
+     - Transceiver
+     - Package pins (RX, TX)
+   * - A
+     - SFP0 (P2)
+     - GTHE4_CHANNEL_X1Y12
+     - D2/D1, E4/E3
+   * - B
+     - SFP1 (P3)
+     - GTHE4_CHANNEL_X1Y13
+     - C4/C3, D6/D5
+
+Connect SFP0 to SFP1 with an SFP+ direct-attach cable, or each cage to a far
+end running the same design. Both SFP transmitters are enabled
+(``SFP0_TX_DISABLE``, A12, and ``SFP1_TX_DISABLE``, A13, driven high).
+
+Each link has:
+
+* an Aurora 64B66B core (``aurora_a``, ``aurora_b``), streaming, with
+  ``TransceiverControl`` and the native DRP enabled;
+* an :ref:`AXI_ADXCVR <axi_adxcvr>` (``axi_aurora_a_xcvr``,
+  ``axi_aurora_b_xcvr``), RX type, GTHE4, DFE, ``LINK_OWNER_EXT = 1``, whose
+  eye-scan engine writes the eye data to DDR through the HP0 port;
+* a :ref:`UTIL_ADXCVR_AURORA <util_adxcvr_aurora>` between the two;
+* an :ref:`aurora_prbs_gen_check` on the Aurora user interface;
+* an :ref:`axi_aurora_status` (``axi_aurora_a_status``,
+  ``axi_aurora_b_status``).
+
+Clocking
+-------------------------------------------------------------------------------
+
+* The transceiver reference clock is the user Si570 (U56) through the SI53340
+  buffer (U51) on MGTREFCLK0 of quad 230, at 156.25 MHz. The Si570 starts at
+  156.25 MHz (its factory frequency); the device tree keeps it there
+  (``si570_2``, ``clock-frequency = <156250000>``).
+* Core A includes the shared logic: the reference clock buffer, the QPLL (CPLL
+  at 6.25 Gbps) setup and the user clocks. Core B uses them. A reset of core A
+  (``pma_init``) also stops core B.
+* ``init_clk``, also the DRP clock, is 50 MHz from an MMCM on ``sys_cpu_clk``.
+  Aurora needs it no faster than the user clock (97.66 MHz at 6.25 Gbps).
+  Core A is held in ``pma_init`` until this MMCM is locked.
+* The AXI registers and the eye-scan engine run on ``sys_cpu_clk`` (100 MHz).
+
+.. list-table::
+   :header-rows: 1
+
+   * - LANE_RATE [Gbps]
+     - Transceiver PLL
+     - User clock [MHz]
+   * - 6.25
+     - CPLL
+     - 97.66
+   * - 10.3125 (default)
+     - QPLL1
+     - 161.13
+   * - 12.5
+     - QPLL1
+     - 195.31
+
+CPU/Memory interconnects addresses
+-------------------------------------------------------------------------------
+
+.. list-table::
+   :header-rows: 1
+
+   * - Instance
+     - Address
+   * - axi_aurora_a_xcvr
+     - 0x84A6_0000
+   * - axi_aurora_b_xcvr
+     - 0x84A8_0000
+   * - axi_aurora_a_status
+     - 0x84AA_0000
+   * - axi_aurora_b_status
+     - 0x84AB_0000
+   * - axi_sysid_0
+     - 0x8500_0000
+
+The eye-scan ``m_axi`` ports of ``axi_aurora_a_xcvr`` and
+``axi_aurora_b_xcvr`` go to PS DDR through ``S_AXI_HP0_FPD``.
+
+Building the HDL project
+-------------------------------------------------------------------------------
+
+.. shell::
+
+   $cd hdl/projects/aurora_eyescan/zcu102
+   $make
+
+The ``LANE_RATE`` parameter selects the Aurora lane rate: ``6.25``,
+``10.3125`` (default) or ``12.5``.
+
+.. shell::
+
+   $make LANE_RATE=12.5
+
+Results
+-------------------------------------------------------------------------------
+
+Measured with SFP0 and SFP1 connected by a direct-attach cable.
+
+.. list-table::
+   :header-rows: 1
+
+   * - LANE_RATE [Gbps]
+     - Channel up
+     - Payload errors / words
+     - Eye opening (UI, mV)
+   * - 6.25
+     - TBD
+     - TBD
+     - TBD
+   * - 10.3125
+     - TBD
+     - TBD
+     - TBD
+   * - 12.5
+     - TBD
+     - TBD
+     - TBD
+
+Software considerations
+-------------------------------------------------------------------------------
+
+* The ``axi_adxcvr`` Linux driver detects monitor-only mode from GENERIC_INFO
+  bit 21 (or the ``adi,external-link-owner`` device tree property) and takes
+  the lane rate from ``adi,lane-rate-khz``. It does not reset the
+  transceivers; the Aurora core does.
+* The GTH RX data path is 32 bits wide (RX_DATA_WIDTH 32, RX_INT_DATAWIDTH
+  1, 32-bit internal); TX is 64 bits wide (32-bit internal).
+* The Aurora core generates its GTs with the eye scan off and all eye-scan
+  masks 0. :git-hdl:`eyescan_constr.xdc
+  <projects/aurora_eyescan/zcu102/eyescan_constr.xdc>` sets them in
+  implementation: ``ES_EYE_SCAN_EN`` and ``ES_ERRDET_EN`` TRUE, no
+  qualifier (``ES_QUAL_MASK`` all ones) and ``ES_SDATA_MASK`` comparing the 32
+  internal data bits. No PMA reset is needed before a scan.
+* The RX equalizer is in DFE mode, as the Aurora core configures it, and the
+  AXI_ADXCVR cores are built with ``LPM_OR_DFE_N = 0``. Software can switch a
+  link to LPM through the AXI_ADXCVR CONTROL register (LPM_DFE_N); the
+  equalizer is reset after each change.
+* A non-zero PRBS select replaces the Aurora data with the PRBS pattern (the
+  GT PRBS bypasses the 64B/66B gearbox), so the channel goes down while it is
+  set and comes back after the select is 0 again. PRBSLOCKED is derived in the
+  fabric (Aurora 64B66B does not expose RXPRBSLOCKED).
+* ``axi-aurora-status`` reports the link, the counters and the payload test.
+  The payload checker is locked and counts no errors on a good link.
