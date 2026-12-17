@@ -51,7 +51,8 @@ module axi_aurora_status #(
   parameter   GT_PRBS_CTRL = 0,
   // up_clk cycles without a user_clk heartbeat before user_clk is reported dead
   parameter   WATCHDOG_BITS = 12,
-  // 1: pulse pma_init when gt_pll_lock stays low (see GT reset recovery)
+  // 1: pulse pma_init when gt_pll_lock stays low, and when the GT PRBS
+  // select returns to 0 (GT_PRBS_CTRL = 1), see GT reset recovery
   parameter   GT_RECOVERY = 0,
   // up_clk cycles (log2) gt_pll_lock must stay low before a recovery
   parameter   GT_RECOVERY_WAIT_BITS = 24,
@@ -151,6 +152,7 @@ module axi_aurora_status #(
   reg     [GT_RECOVERY_WAIT_BITS:0] up_gt_recovery_wait = 'd0;
   reg     [GT_RECOVERY_PULSE_BITS:0] up_gt_recovery_pulse = 'd0;
   reg     [31:0]      up_gt_recoveries = 'd0;
+  reg                 up_gt_prbs_on_d = 'd0;
 
   reg     [31:0]      user_soft_count = 'd0;
   reg     [31:0]      user_hard_count = 'd0;
@@ -168,6 +170,9 @@ module axi_aurora_status #(
   wire    [ 9:0]      up_waddr_s;
   wire    [31:0]      up_wdata_s;
   wire                up_rreq_s;
+  wire                up_gt_prbs_on_s;
+  wire                up_gt_prbs_exit_s;
+  wire                up_gt_recovery_start_s;
   wire    [ 9:0]      up_raddr_s;
   wire    [ 7:0]      up_status_s;
   wire                up_heartbeat_s;
@@ -393,22 +398,37 @@ module axi_aurora_status #(
     end
   end
 
-  // GT reset recovery: the transceiver reset helper of the Aurora core
-  // latches its TX/RX reset done low if the PLL loses lock after the reset
-  // sequence (a reference clock disturbance), and gt_pll_lock stays low
-  // until pma_init. If gt_pll_lock stays low for 2^GT_RECOVERY_WAIT_BITS
-  // up_clk cycles (longer than a reset sequence), assert reset_pb for
-  // 2^GT_RECOVERY_PULSE_BITS up_clk cycles and pma_init for the first half,
-  // so reset_pb is released after pma_init. Retried at that interval while
-  // the lock does not come back; not while software holds pma_init, nor
-  // when disabled (CONTROL[8]).
+  // GT reset recovery. On UltraScale GTs the transceiver reset helper of
+  // the Aurora core latches its TX/RX reset done low if the PLL loses lock
+  // after the reset sequence (a reference clock disturbance), and
+  // gt_pll_lock stays low until pma_init. If gt_pll_lock stays low for
+  // 2^GT_RECOVERY_WAIT_BITS up_clk cycles (longer than a reset sequence),
+  // assert reset_pb for 2^GT_RECOVERY_PULSE_BITS up_clk cycles and pma_init
+  // for the first half, so reset_pb is released after pma_init. Retried at
+  // that interval while the lock does not come back.
+  //
+  // With GT_PRBS_CTRL, the same pulse follows a GT PRBS select change to 0:
+  // the GT PRBS generator and checker replace the Aurora data, and the link
+  // does not come back without a transceiver reset.
+  //
+  // Neither while software holds pma_init, nor when disabled (CONTROL[8]).
+
+  assign up_gt_prbs_on_s = (GT_PRBS_CTRL != 0) ? |up_gt_prbs_sel : 1'b0;
+  assign up_gt_prbs_exit_s = up_gt_prbs_on_d & ~up_gt_prbs_on_s;
+  assign up_gt_recovery_start_s = (GT_RECOVERY != 0) &&
+    (up_gt_recovery_dis == 1'b0) && (up_pma_init == 1'b0) &&
+    (up_gt_recovery_pulse[GT_RECOVERY_PULSE_BITS] == 1'b0) &&
+    ((up_gt_recovery_wait[GT_RECOVERY_WAIT_BITS] == 1'b1) ||
+    (up_gt_prbs_exit_s == 1'b1));
 
   always @(negedge up_rstn or posedge up_clk) begin
     if (up_rstn == 1'b0) begin
       up_gt_recovery_wait <= 'd0;
       up_gt_recovery_pulse <= 'd0;
       up_gt_recoveries <= 'd0;
+      up_gt_prbs_on_d <= 'd0;
     end else begin
+      up_gt_prbs_on_d <= up_gt_prbs_on_s;
       if ((GT_RECOVERY == 0) || (up_gt_recovery_dis == 1'b1) ||
         (up_pma_init == 1'b1) || (up_status_s[1] == 1'b1) ||
         (up_gt_recovery_pulse[GT_RECOVERY_PULSE_BITS] == 1'b1)) begin
@@ -418,20 +438,20 @@ module axi_aurora_status #(
       end
       if (up_gt_recovery_pulse[GT_RECOVERY_PULSE_BITS] == 1'b1) begin
         up_gt_recovery_pulse <= up_gt_recovery_pulse + 1'b1;
-      end else if (up_gt_recovery_wait[GT_RECOVERY_WAIT_BITS] == 1'b1) begin
+      end else if (up_gt_recovery_start_s == 1'b1) begin
         up_gt_recovery_pulse <= {1'b1, {GT_RECOVERY_PULSE_BITS{1'b0}}};
       end
       if (up_clear == 1'b1) begin
         up_gt_recoveries <= 'd0;
-      end else if ((up_gt_recovery_wait[GT_RECOVERY_WAIT_BITS] == 1'b1) &&
-        (up_gt_recovery_pulse[GT_RECOVERY_PULSE_BITS] == 1'b0)) begin
+      end else if (up_gt_recovery_start_s == 1'b1) begin
         up_gt_recoveries <= up_gt_recoveries + 1'b1;
       end
     end
   end
 
   // core resets, held while the interface is in reset; reset_pb is held
-  // while pma_init is asserted (pma_init needs reset_pb around it)
+  // while pma_init is asserted (pma_init needs reset_pb around it) and
+  // while a GT PRBS pattern is selected (no Aurora link resets then)
 
   always @(negedge up_rstn or posedge up_clk) begin
     if (up_rstn == 1'b0) begin
@@ -442,7 +462,7 @@ module axi_aurora_status #(
         (up_gt_recovery_pulse[GT_RECOVERY_PULSE_BITS] &
         ~up_gt_recovery_pulse[GT_RECOVERY_PULSE_BITS-1]);
       up_reset_pb_hold <= up_reset_pb | up_pma_init |
-        up_gt_recovery_pulse[GT_RECOVERY_PULSE_BITS];
+        up_gt_recovery_pulse[GT_RECOVERY_PULSE_BITS] | up_gt_prbs_on_s;
     end
   end
 

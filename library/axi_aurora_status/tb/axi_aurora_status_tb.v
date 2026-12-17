@@ -38,7 +38,8 @@
 // axi_aurora_status: registers, user_clk event counters through the Gray
 // code crossing, the 64-bit payload word counter snapshot, clear and
 // inject actions, the reset outputs, the user_clk watchdog, the GT PRBS
-// controls and the GT reset recovery (GT_PRBS_CTRL = GT_RECOVERY = 1,
+// controls, the core reset hold during a GT PRBS test and the GT reset
+// recovery, also after a GT PRBS test (GT_PRBS_CTRL = GT_RECOVERY = 1,
 // default; axi_aurora_status_nogt_tb runs both 0).
 
 module axi_aurora_status_tb;
@@ -401,10 +402,12 @@ module axi_aurora_status_tb;
     settle;
     check("inject pulses", inject_count, 32'd2);
 
-    // GT PRBS controls
+    // GT PRBS controls; reset_pb is held while a pattern is selected
 
+    pma_init_count = 0;
     axi_write(12'h080, 32'h00005010);
     settle;
+    check("reset_pb in gt prbs", reset_pb, (GT_PRBS_CTRL != 0) ? 1'b1 : 1'b0);
     axi_read(12'h080, r);
     check("CONTROL gt_prbs_sel", r, (GT_PRBS_CTRL != 0) ? 32'h00005010 : 32'h00000010);
     check("gt_prbs_sel", gt_prbs_sel, (GT_PRBS_CTRL != 0) ? 4'd5 : 4'd0);
@@ -420,13 +423,41 @@ module axi_aurora_status_tb;
     check("gt_prbs_force_err cycles", gt_force_err_cycles, (GT_PRBS_CTRL != 0) ? 2 : 0);
     check("no payload inject from gt actions", inject_count, 32'd2);
 
-    // control
+    // leaving the GT PRBS test pulses pma_init (a recovery) with reset_pb
 
+    pma_init_without_reset_pb = 1'b0;
     axi_write(12'h080, 32'h0);
     settle;
     check("gt_prbs_sel off", gt_prbs_sel, 4'd0);
-    settle;
+    repeat (40) @(posedge up_clk);
     check("payload_enable off", payload_enable, 1'b0);
+    check("gt prbs exit pma_init", pma_init_count,
+      ((GT_PRBS_CTRL != 0) && (GT_RECOVERY != 0)) ? 1 : 0);
+    axi_read(12'h060, r); check("gt prbs exit RECOVERIES", r,
+      ((GT_PRBS_CTRL != 0) && (GT_RECOVERY != 0)) ? 1 : 0);
+    check("gt prbs exit pma_init with reset_pb", pma_init_without_reset_pb, 1'b0);
+    check("reset_pb after gt prbs", reset_pb, 1'b0);
+    check("pma_init after gt prbs", pma_init, 1'b0);
+
+    // not when disabled, nor while software holds pma_init
+
+    axi_write(12'h080, 32'h00007100);
+    settle;
+    axi_write(12'h080, 32'h00000100);
+    repeat (40) @(posedge up_clk);
+    axi_write(12'h080, 32'h00007000);
+    settle;
+    axi_write(12'h080, 32'h00000001);
+    repeat (40) @(posedge up_clk);
+    axi_write(12'h080, 32'h0);
+    repeat (40) @(posedge up_clk);
+    // the second one is the software pma_init
+    check("no gt prbs exit pma_init", pma_init_count,
+      ((GT_PRBS_CTRL != 0) && (GT_RECOVERY != 0)) ? 2 : 1);
+    axi_read(12'h060, r); check("no gt prbs exit RECOVERIES", r,
+      ((GT_PRBS_CTRL != 0) && (GT_RECOVERY != 0)) ? 1 : 0);
+    axi_write(12'h084, 32'h1);
+    axi_read(12'h060, r); check("RECOVERIES clear after gt prbs", r, 32'd0);
     axi_write(12'h080, 32'h12);
     repeat (5) @(posedge user_clk);
     check("reset_pb", reset_pb, 1'b1);

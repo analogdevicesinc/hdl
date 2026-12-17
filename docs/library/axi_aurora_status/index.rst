@@ -22,7 +22,7 @@ Features
   reset
 * Payload generator enable and single error injection
 * Optional transceiver reset recovery (``GT_RECOVERY``): ``pma_init`` is pulsed
-  if the Aurora PLL lock stays low
+  if the Aurora PLL lock stays low, and after a transceiver PRBS test
 * Optional transceiver PRBS controls (``GT_PRBS_CTRL``), for cores without
   :ref:`AXI_ADXCVR <axi_adxcvr>`
 * AXI4-Lite register interface, 4 KiB
@@ -124,6 +124,17 @@ lock does not come back, the recovery repeats at the same interval. GT_RECOVERIE
 counts the pulses; CONTROL [8] disables the recovery, and a write of 0 keeps
 it enabled.
 
+A core without that reset helper (for example on a Versal GTM, where the
+transceiver wizard is outside the Aurora core) drives ``gt_pll_lock`` from
+the lock of the PLL its channels use and the TX and RX reset done of the
+interface, and sets GT_RECOVERY_WAIT_BITS above the reset done timeout of
+the transceiver reset controller.
+
+With ``GT_PRBS_CTRL = 1`` as well, the same pulse follows every CONTROL
+[15:12] change to 0 (see `Transceiver PRBS`_), and GT_RECOVERIES counts it.
+A transceiver reset may also undo transceiver settings software made
+through its register interface (a loopback mode, for example).
+
 Payload
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -142,7 +153,14 @@ effect, and the outputs are 0.
 
 The GT PRBS generator and checker do not pass through the 64B/66B gearbox, so
 while a PRBS is selected the transceivers carry no Aurora data and the Aurora
-channel is expected to go down; it comes back after the select returns to 0.
+channel is expected to go down. ``reset_pb`` is held while CONTROL [15:12] is
+not 0, so the Aurora core requests no link resets during the test.
+
+On a Versal GTM the channel does not come back after the select returns to 0
+without a transceiver reset (``reset_pb`` alone does not bring it back). With
+``GT_RECOVERY = 1`` the core pulses ``pma_init`` when CONTROL [15:12] goes to
+0, unless CONTROL [8] is set or CONTROL [0] is written to 1 in the same write;
+otherwise software pulses CONTROL [0] after the test.
 
 Register Map
 --------------------------------------------------------------------------------
