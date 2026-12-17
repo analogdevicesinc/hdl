@@ -59,7 +59,7 @@ sysid_gen_sys_init_file "LANE_RATE=$LANE_RATE AURORA_IBERT=$AURORA_IBERT"
 #   A: SFP0 (GTHE4_CHANNEL_X1Y12), B: SFP1 (GTHE4_CHANNEL_X1Y13)
 # The reference clock is the 156.25 MHz Si570 (U56) on MGTREFCLK0 of the quad.
 # Core A includes the shared logic (reference clock buffer, QPLL, user clocks);
-# core B uses them, so a reset of A also resets B.
+# core B uses them, so a transceiver reset of A also resets B (see resets).
 
 # external ports
 
@@ -290,7 +290,15 @@ if {$AURORA_IBERT == 1} {
 }
 
 # resets: pma_init (init_clk) and reset_pb (user_clk) from the status cores;
-# A is also held in pma_init until the init clock is locked, B follows A
+# A is also held in pma_init until the init clock is locked.
+#
+# B inherits from A the reference clock buffer, the TX user clocks
+# (user_clk_out, sync_clk_out and mmcm_not_locked_out) and, at 10.3125 and
+# 12.5 Gbps, QPLL1. A transceiver reset of A (gt_reset_out, A's debounced
+# pma_init) stops the TX user clocks of B and, with QPLL1, its PLL, so it is
+# also a pma_init of B. reset_pb of B comes from its own status core only: the
+# link resets of A (sys_reset_out, which follows A's hot-plug logic while A
+# has no channel) do not reach B.
 
 ad_ip_instance util_vector_logic aurora_init_clk_unlocked [list \
   C_SIZE 1 \
@@ -314,14 +322,7 @@ ad_ip_instance util_vector_logic aurora_b_pma_init_or [list \
 ad_connect axi_aurora_b_status/pma_init aurora_b_pma_init_or/Op1
 ad_connect aurora_a/gt_reset_out aurora_b_pma_init_or/Op2
 ad_connect aurora_b_pma_init_or/Res aurora_b/pma_init
-
-ad_ip_instance util_vector_logic aurora_b_reset_pb_or [list \
-  C_SIZE 1 \
-  C_OPERATION {or} \
-]
-ad_connect axi_aurora_b_status/reset_pb aurora_b_reset_pb_or/Op1
-ad_connect aurora_a/sys_reset_out aurora_b_reset_pb_or/Op2
-ad_connect aurora_b_reset_pb_or/Res aurora_b/reset_pb
+ad_connect axi_aurora_b_status/reset_pb aurora_b/reset_pb
 
 # interconnects
 

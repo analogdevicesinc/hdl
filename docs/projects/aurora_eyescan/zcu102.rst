@@ -49,8 +49,7 @@ Clocking
   156.25 MHz (its factory frequency); the device tree keeps it there
   (``si570_2``, ``clock-frequency = <156250000>``).
 * Core A includes the shared logic: the reference clock buffer, the QPLL (CPLL
-  at 6.25 Gbps) setup and the user clocks. Core B uses them. A reset of core A
-  (``pma_init``) also stops core B.
+  at 6.25 Gbps) setup and the user clocks. Core B uses them, see `Resets`_.
 * ``init_clk``, also the DRP clock, is 50 MHz from an MMCM on ``sys_cpu_clk``.
   Aurora needs it no faster than the user clock (97.66 MHz at 6.25 Gbps).
   Core A is held in ``pma_init`` until this MMCM is locked.
@@ -71,6 +70,24 @@ Clocking
    * - 12.5
      - QPLL1
      - 195.31
+
+Resets
+-------------------------------------------------------------------------------
+
+Core B takes from core A the reference clock buffer, the TX user clocks
+(``user_clk``, ``sync_clk`` and their ``mmcm_not_locked``) and, at 10.3125 and
+12.5 Gbps, QPLL1. At 6.25 Gbps each core has its own CPLL.
+
+* ``pma_init`` of A is the CONTROL [0] of ``axi_aurora_a_status``, or the
+  ``init_clk`` MMCM not locked.
+* ``pma_init`` of B is the CONTROL [0] of ``axi_aurora_b_status``, or A's
+  ``gt_reset_out`` (A's ``pma_init`` after the core's debounce). A transceiver
+  reset of A stops B's TX user clocks and, with QPLL1, its PLL.
+* ``reset_pb`` of each core is only the CONTROL [1] (or [0]) of its own
+  status core. The link resets of A (``sys_reset_out``, which also follows
+  A's hot-plug logic while A has no channel) do not reach B. A's hot-plug
+  logic only resets A's RX data path, not the transceiver TX, PLL or user
+  clocks.
 
 CPU/Memory interconnects addresses
 -------------------------------------------------------------------------------
@@ -175,9 +192,12 @@ loopback (``loopback`` = 2 on its AXI_ADXCVR).
 * After boot, ``gt_pll_lock`` reads 0 on core A at every rate (and on B at
   10.3125 and 12.5 Gbps, where B uses A's QPLL). One ``pma_init`` pulse
   through the CONTROL register of ``axi_aurora_a_status`` locks it.
-* Core B follows the resets of core A. While core A has no channel, core B
-  in loopback drops its channel about six times per second. With both
-  channels up, B drops none.
+* Core B followed the link resets of core A (``sys_reset_out``). While core A
+  has no channel, its hot-plug logic keeps resetting its link (every 2^24
+  ``init_clk`` cycles without a received clock compensation sequence), and
+  core B in loopback dropped its channel about six times per second. With
+  both channels up, B dropped none. Fixed after these measurements: B no
+  longer takes A's link resets (see `Resets`_).
 * Software used: HDL bitstreams built at commit ``94ba6874c``, Linux
   ``6.12.0-zynqmp-27903-g31b9efbaf4fe``, jesd-eye-scan-gtk ``d39b092``.
   FSBL and PMU firmware were generated from the XSA with Vitis 2025.1, with
