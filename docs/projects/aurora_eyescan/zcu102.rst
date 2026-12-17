@@ -109,6 +109,17 @@ The ``LANE_RATE`` parameter selects the Aurora lane rate: ``6.25``,
 
    $make LANE_RATE=12.5
 
+``AURORA_IBERT=1`` (default 0) adds an In-System IBERT core on both
+transceivers, so the Vivado Serial I/O Analyzer can scan the same links over
+JTAG, for comparison with the AXI_ADXCVR eye scan. The IBERT core owns the
+transceiver DRP ports and the eye-scan reset, and passes the equalizer and TX
+driver settings of the adapters through until the analyzer changes them, so
+the AXI_ADXCVR eye scan and DRP access do not work in this build.
+
+.. shell::
+
+   $make LANE_RATE=10.3125 AURORA_IBERT=1
+
 Results
 -------------------------------------------------------------------------------
 

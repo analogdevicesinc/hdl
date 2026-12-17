@@ -41,13 +41,19 @@ if {[lsearch -exact {6.25 10.3125 12.5} $LANE_RATE] < 0} {
   error "LANE_RATE $LANE_RATE is not supported (6.25, 10.3125 or 12.5)"
 }
 
+set AURORA_IBERT $ad_project_params(AURORA_IBERT)
+
+if {[lsearch -exact {0 1} $AURORA_IBERT] < 0} {
+  error "AURORA_IBERT $AURORA_IBERT is not supported (0 or 1)"
+}
+
 # system ID
 
 ad_ip_parameter axi_sysid_0 CONFIG.ROM_ADDR_BITS 9
 ad_ip_parameter rom_sys_0 CONFIG.PATH_TO_FILE "$mem_init_sys_file_path/mem_init_sys.txt"
 ad_ip_parameter rom_sys_0 CONFIG.ROM_ADDR_BITS 9
 
-sysid_gen_sys_init_file "LANE_RATE=$LANE_RATE"
+sysid_gen_sys_init_file "LANE_RATE=$LANE_RATE AURORA_IBERT=$AURORA_IBERT"
 
 # Two independent 1-lane Aurora 64B66B links on GTH quad 230 (X1Y3):
 #   A: SFP0 (GTHE4_CHANNEL_X1Y12), B: SFP1 (GTHE4_CHANNEL_X1Y13)
@@ -158,11 +164,16 @@ foreach {c sl lane} {a 1 X1Y12 b 0 X1Y13} {
 
   # transceiver adapter <-> aurora core
 
-  ad_connect util_aurora_${c}_xcvr/gt0_drp aurora_${c}/GT0_DRP
   foreach p {loopback gt_txprbssel gt_rxprbssel gt_txprbsforceerr gt_rxdfelpmreset \
-      gt_rxprbscntreset gt_eyescanreset gt_rxlpmen gt_txdiffctrl \
-      gt_txpostcursor gt_txprecursor} {
+      gt_rxprbscntreset} {
     ad_connect util_aurora_${c}_xcvr/$p aurora_${c}/$p
+  }
+  if {$AURORA_IBERT == 0} {
+    ad_connect util_aurora_${c}_xcvr/gt0_drp aurora_${c}/GT0_DRP
+    foreach p {gt_eyescanreset gt_rxlpmen gt_txdiffctrl gt_txpostcursor \
+        gt_txprecursor} {
+      ad_connect util_aurora_${c}_xcvr/$p aurora_${c}/$p
+    }
   }
   foreach p {gt_rxprbserr gt_rxresetdone gt_txresetdone gt_pll_lock} {
     ad_connect aurora_${c}/$p util_aurora_${c}_xcvr/$p
@@ -205,6 +216,76 @@ foreach {o i} { \
     gt_qpllrefclklost_quad1_out gt_qpllrefclklost_quad1} {
   if {[get_bd_pins -quiet aurora_a/$o] ne ""} {
     ad_connect aurora_a/$o aurora_b/$i
+  }
+}
+
+# optional In-System IBERT (Vivado Serial I/O Analyzer) on both transceivers,
+# GT0 is A (X1Y12), GT1 is B (X1Y13); it owns the DRP ports and the eye-scan
+# reset, and passes the equalizer and TX driver settings of the adapters
+# through until the analyzer changes them
+
+if {$AURORA_IBERT == 1} {
+
+  ad_ip_instance in_system_ibert aurora_ibert [list \
+    C_NUM_GT 2 \
+    C_GTS_USED {X1Y12 X1Y13} \
+    C_ENABLE_INPUT_PORTS 1 \
+  ]
+
+  ad_connect aurora_init_clk aurora_ibert/clk
+
+  ad_ip_instance ilconcat aurora_ibert_drpclk [list \
+    NUM_PORTS 2 \
+  ]
+  ad_connect aurora_init_clk aurora_ibert_drpclk/In0
+  ad_connect aurora_init_clk aurora_ibert_drpclk/In1
+  ad_connect aurora_ibert_drpclk/dout aurora_ibert/drpclk_i
+
+  ad_ip_instance ilconcat aurora_ibert_rxoutclk [list \
+    NUM_PORTS 2 \
+  ]
+  ad_connect aurora_a/gt_rxusrclk_out aurora_ibert_rxoutclk/In0
+  ad_connect aurora_b/gt_rxusrclk_out aurora_ibert_rxoutclk/In1
+  ad_connect aurora_ibert_rxoutclk/dout aurora_ibert/rxoutclk_i
+
+  ad_connect aurora_ibert/rxrate_i GND
+
+  ad_connect aurora_ibert/GT0_DRP aurora_a/GT0_DRP
+  ad_connect aurora_ibert/GT1_DRP aurora_b/GT0_DRP
+
+  # name width (per transceiver) adapter (input) or core (output) port
+
+  foreach {p w a_p} { \
+      rxlpmen 1 gt_rxlpmen \
+      txdiffctrl 5 gt_txdiffctrl \
+      txpostcursor 5 gt_txpostcursor \
+      txprecursor 5 gt_txprecursor} {
+    ad_ip_instance ilconcat aurora_ibert_${p}_in [list \
+      NUM_PORTS 2 \
+      IN0_WIDTH $w \
+      IN1_WIDTH $w \
+    ]
+    ad_connect util_aurora_a_xcvr/$a_p aurora_ibert_${p}_in/In0
+    ad_connect util_aurora_b_xcvr/$a_p aurora_ibert_${p}_in/In1
+    ad_connect aurora_ibert_${p}_in/dout aurora_ibert/${p}_i
+  }
+
+  foreach {p w a_p} { \
+      eyescanreset 1 gt_eyescanreset \
+      rxrate 3 gt_rxrate \
+      rxlpmen 1 gt_rxlpmen \
+      txdiffctrl 5 gt_txdiffctrl \
+      txpostcursor 5 gt_txpostcursor \
+      txprecursor 5 gt_txprecursor} {
+    foreach {c n} {a 0 b 1} {
+      ad_ip_instance ilslice aurora_ibert_${p}_${c} [list \
+        DIN_WIDTH [expr {2 * $w}] \
+        DIN_FROM [expr {($n + 1) * $w - 1}] \
+        DIN_TO [expr {$n * $w}] \
+      ]
+      ad_connect aurora_ibert/${p}_o aurora_ibert_${p}_${c}/Din
+      ad_connect aurora_ibert_${p}_${c}/Dout aurora_${c}/$a_p
+    }
   }
 }
 

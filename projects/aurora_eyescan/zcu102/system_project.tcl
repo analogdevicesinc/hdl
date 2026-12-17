@@ -40,10 +40,16 @@ source $ad_hdl_dir/projects/scripts/adi_board.tcl
 #   LANE_RATE: Aurora 64B66B lane rate [Gbps], 6.25, 10.3125 (default) or 12.5,
 #              from the 156.25 MHz reference clock
 #
+#   AURORA_IBERT: 1 adds an In-System IBERT core on both transceivers for the
+#                 Vivado Serial I/O Analyzer; it takes over their DRP ports, so
+#                 the AXI_ADXCVR eye scan does not work in this build (default 0)
+#
 #   e.g. make LANE_RATE=12.5
+#        make LANE_RATE=10.3125 AURORA_IBERT=1
 
 adi_project aurora_eyescan_zcu102 0 [list \
   LANE_RATE [get_env_param LANE_RATE 10.3125] \
+  AURORA_IBERT [get_env_param AURORA_IBERT 0] \
 ]
 
 adi_project_files aurora_eyescan_zcu102 [list \
