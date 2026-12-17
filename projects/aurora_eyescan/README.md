@@ -12,6 +12,7 @@ and a PRBS-31 payload test (aurora_prbs_gen_check).
 | Part name | Description                                                      |
 |-----------|------------------------------------------------------------------|
 | ZCU102    | Zynq UltraScale+ MPSoC board, two 1-lane links on SFP0 and SFP1  |
+| VPK180    | Versal Premium board, one 4-lane GTM link on QSFPDD3             |
 
 ## Building the project
 
