@@ -88,7 +88,9 @@ QSPIM interface (P2_IF)
 
 The ``P2_IF`` build parameter connects the QSPIM port of the device to the
 processing system or to the programmable logic. The two options share the same
-``dgpio`` pins, so only one of them can be selected at a time.
+``dgpio`` pins, so only one of them can be selected at a time. The SPI master
+is the ADRV9104 device: CS and SCLK are driven by the device, and the FPGA
+side acts as the SPI slave.
 
 .. note::
 
@@ -98,11 +100,7 @@ processing system or to the programmable logic. The two options share the same
    device-tree node cover both cases, and only the bus-width properties of the
    slave node change.
 
-   Use ``P2_IF=1`` when no PL controller is wanted. In ``P2_IF=2`` the
-   ``axi_quad_spi`` serial clock is the system clock divided by ``C_SCK_RATIO``,
-   which is set to 8 in this design (100 MHz / 8 = 12.5 MHz on ZCU102). This is
-   a build-time choice and not a limit of the IP; changing it requires checking
-   the timing and the maximum rate supported by the device.
+   Use ``P2_IF=1`` when no PL controller is wanted.
 
 ``P2_IF=1`` - SPI through the PS SPI1 controller (EMIO). No PL controller,
 address range or interrupt is added.
@@ -117,8 +115,9 @@ SCLK                 dgpio_13 Input                     Output (PS SPI1)
 ==================== ======== ========================= =================
 
 ``P2_IF=2`` - Quad SPI through a PL ``axi_quad_spi`` instance
-(``axi_quad_spi_ps2``), configured in quad mode with one chip select and a
-``C_SCK_RATIO`` of 8, clocked from the system clock (100 MHz on ZCU102).
+(``axi_quad_spi_ps2``), configured in quad mode with one chip select and
+clocked from the system clock (100 MHz on ZCU102). CS and SCLK are inputs of
+the FPGA, driven by the device.
 
 ==================== ======== ==========================================
 Signal               Pin      Direction
@@ -127,8 +126,8 @@ MSDIO0               dgpio_0  Bidirectional, controlled by ``io0_t``
 MSDIO1               dgpio_1  Bidirectional, controlled by ``io1_t``
 MSDIO2               dgpio_2  Bidirectional, controlled by ``io2_t``
 MSDIO3               dgpio_3  Bidirectional, controlled by ``io3_t``
-MCS0                 dgpio_12 Output, always driven by the FPGA
-MCLK                 dgpio_13 Output, always driven by the FPGA
+MCS0                 dgpio_12 Input, driven by the device
+MCLK                 dgpio_13 Input, driven by the device
 ==================== ======== ==========================================
 
 The pins used by the selected interface are not available as software GPIOs.
