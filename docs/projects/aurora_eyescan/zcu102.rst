@@ -78,16 +78,23 @@ Core B takes from core A the reference clock buffer, the TX user clocks
 (``user_clk``, ``sync_clk`` and their ``mmcm_not_locked``) and, at 10.3125 and
 12.5 Gbps, QPLL1. At 6.25 Gbps each core has its own CPLL.
 
-* ``pma_init`` of A is the CONTROL [0] of ``axi_aurora_a_status``, or the
-  ``init_clk`` MMCM not locked.
-* ``pma_init`` of B is the CONTROL [0] of ``axi_aurora_b_status``, or A's
-  ``gt_reset_out`` (A's ``pma_init`` after the core's debounce). A transceiver
-  reset of A stops B's TX user clocks and, with QPLL1, its PLL.
+* ``pma_init`` of A is the CONTROL [0] of ``axi_aurora_a_status`` (or its GT
+  reset recovery), or the ``init_clk`` MMCM not locked.
+* ``pma_init`` of B is the CONTROL [0] of ``axi_aurora_b_status`` (or its GT
+  reset recovery), or A's ``gt_reset_out`` (A's ``pma_init`` after the core's
+  debounce). A transceiver reset of A stops B's TX user clocks and, with
+  QPLL1, its PLL.
 * ``reset_pb`` of each core is only the CONTROL [1] (or [0]) of its own
   status core. The link resets of A (``sys_reset_out``, which also follows
   A's hot-plug logic while A has no channel) do not reach B. A's hot-plug
   logic only resets A's RX data path, not the transceiver TX, PLL or user
   clocks.
+* Both status cores are built with ``GT_RECOVERY = 1``. The transceiver reset
+  helper of the Aurora core latches a PLL lock loss after its reset sequence
+  (``gt_pll_lock`` stays 0 until ``pma_init``); the status core then pulses
+  ``pma_init`` after 168 ms. A recovery of A also resets B, which cannot run
+  without A's clocks; a recovery of B does not reset A. GT_RECOVERIES counts
+  them and CONTROL [8] disables them, see :ref:`axi_aurora_status`.
 
 CPU/Memory interconnects addresses
 -------------------------------------------------------------------------------
@@ -191,7 +198,11 @@ loopback (``loopback`` = 2 on its AXI_ADXCVR).
   channel back up.
 * After boot, ``gt_pll_lock`` reads 0 on core A at every rate (and on B at
   10.3125 and 12.5 Gbps, where B uses A's QPLL). One ``pma_init`` pulse
-  through the CONTROL register of ``axi_aurora_a_status`` locks it.
+  through the CONTROL register of ``axi_aurora_a_status`` locks it. The
+  transceiver reset helper of the Aurora core latched a PLL lock loss after
+  its reset sequence; what disturbed the PLL during boot was not identified
+  (the Si570 is set up by Linux after the bitstream is loaded). Fixed after
+  these measurements by the GT reset recovery (see `Resets`_).
 * Core B followed the link resets of core A (``sys_reset_out``). While core A
   has no channel, its hot-plug logic keeps resetting its link (every 2^24
   ``init_clk`` cycles without a received clock compensation sequence), and

@@ -128,9 +128,13 @@ foreach {c sl lane} {a 1 X1Y12 b 0 X1Y13} {
     DRP_CLK_ASYNC 1 \
   ]
 
+  # GT_RECOVERY: pulse pma_init if the transceiver reset helper latched a
+  # PLL lock loss (gt_pll_lock low after a reference clock disturbance)
+
   ad_ip_instance axi_aurora_status axi_aurora_${c}_status [list \
     NUM_OF_LANES 1 \
     PAYLOAD_CHECKER 1 \
+    GT_RECOVERY 1 \
   ]
 
   ad_ip_instance aurora_prbs_gen_check aurora_${c}_payload [list \
