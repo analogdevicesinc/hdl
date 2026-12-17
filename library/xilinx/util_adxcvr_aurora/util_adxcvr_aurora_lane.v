@@ -271,26 +271,31 @@ module util_adxcvr_aurora_lane #(
     .out_bits ({gt_rxprbssel,
                 gt_rxprbscntreset}));
 
-  always @(posedge rx_clk) begin
-    if (gt_rxprbscntreset == 1'b1) begin
-      rx_prbserr_sticky <= 1'b0;
-    end else if (gt_rxprbserr == 1'b1) begin
-      rx_prbserr_sticky <= 1'b1;
-    end
-  end
-
-  // The core does not bring out RXPRBSLOCKED. Report lock once the checker
-  // has seen 2^PRBS_LOCK_CYCLES_LOG2 consecutive clean words with a pattern
-  // selected; any error, a counter reset or no pattern drops it.
+  // The core does not bring out RXPRBSLOCKED. As RXPRBSLOCKED, report lock
+  // once the checker has seen 2^PRBS_LOCK_CYCLES_LOG2 consecutive clean
+  // words with a pattern selected, and keep it until a counter reset or no
+  // pattern. As RX_PRBS_ERR_CNT, which counts only while RXPRBSLOCKED is set,
+  // the sticky error only takes errors while locked: RXPRBSERR also reports
+  // the mismatches of the checker while it acquires the pattern, after each
+  // pattern change or counter reset.
 
   assign rx_prbslocked_s = rx_prbs_clean_cnt[PRBS_LOCK_CYCLES_LOG2];
 
   always @(posedge rx_clk) begin
-    if ((gt_rxprbssel == 4'd0) || (gt_rxprbscntreset == 1'b1) ||
-      (gt_rxprbserr == 1'b1)) begin
+    if ((gt_rxprbssel == 4'd0) || (gt_rxprbscntreset == 1'b1)) begin
+      rx_prbs_clean_cnt <= 'd0;
+    end else if ((gt_rxprbserr == 1'b1) && (rx_prbslocked_s == 1'b0)) begin
       rx_prbs_clean_cnt <= 'd0;
     end else if (rx_prbslocked_s == 1'b0) begin
       rx_prbs_clean_cnt <= rx_prbs_clean_cnt + 1'b1;
+    end
+  end
+
+  always @(posedge rx_clk) begin
+    if (gt_rxprbscntreset == 1'b1) begin
+      rx_prbserr_sticky <= 1'b0;
+    end else if ((gt_rxprbserr == 1'b1) && (rx_prbslocked_s == 1'b1)) begin
+      rx_prbserr_sticky <= 1'b1;
     end
   end
 

@@ -44,7 +44,8 @@
 //   - VERSION 17.06.a and the LINK_OWNER_EXT synthesis bit (21);
 //   - the loopback register (0x188) reaches the core loopback port;
 //   - PRBS select/force-error reach the TX and RX user clock domains, the
-//     sticky PRBS error and the derived PRBS lock come back;
+//     derived PRBS lock comes back and holds through errors, and the sticky
+//     PRBS error only takes errors while locked (as RX_PRBS_ERR_CNT);
 //   - reset done and PLL lock are reported;
 //   - an LPM/DFE change reaches gt_rxlpmen and pulses gt_rxdfelpmreset;
 //   - RESETN is never written (monitor-only mode), STATUS stays 0, and the
@@ -649,7 +650,15 @@ module util_adxcvr_aurora_tb;
     axi_write(16'h0180, 32'h0000_0005);
     repeat (20) @(posedge up_clk);
     check("gt_rxprbscntreset released", gt_rxprbscntreset, 1'b0);
-    repeat (1100) @(posedge rx_clk);
+    // an error while the checker acquires restarts the lock count, and is
+    // not sticky
+    repeat (100) @(posedge rx_clk);
+    @(posedge rx_clk) gt_rxprbserr <= 1'b1;
+    @(posedge rx_clk) gt_rxprbserr <= 1'b0;
+    repeat (700) @(posedge rx_clk);
+    axi_read(16'h0184, r);
+    check("prbs not locked yet", r[8:0], 9'h000);
+    repeat (400) @(posedge rx_clk);
     repeat (50) @(posedge up_clk);
     axi_read(16'h0184, r);
     check("prbs locked, no error", r[8:0], 9'h001);
@@ -658,14 +667,14 @@ module util_adxcvr_aurora_tb;
     // the lane status goes through the 32-stage mstatus daisy chain
     repeat (50) @(posedge up_clk);
     axi_read(16'h0184, r);
-    check("prbs error sticky, lock lost", r[8:0], 9'h100);
+    check("prbs error sticky, lock held", r[8:0], 9'h101);
     axi_write(16'h0180, 32'h0001_0005);   // force error
     repeat (20) @(posedge up_clk);
     check("gt_txprbsforceerr", gt_txprbsforceerr, 1'b1);
     axi_write(16'h0180, 32'h0000_0105);
     repeat (50) @(posedge up_clk);
     axi_read(16'h0184, r);
-    check("prbs error cleared", r[8], 1'b0);
+    check("prbs error and lock cleared", r[8:0], 9'h000);
     axi_write(16'h0180, 32'h0000_0000);
 
     // eye-scan reset

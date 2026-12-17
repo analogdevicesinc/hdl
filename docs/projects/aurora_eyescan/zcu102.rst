@@ -195,7 +195,12 @@ loopback (``loopback`` = 2 on its AXI_ADXCVR).
   holds, and ``prbs_status`` reports ``error`` after the first select (a
   sticky bit set during the pattern change). This happens even when the
   AXI_ADXCVR bits are held high for 1 s. Setting PRBS back to 0 brings the
-  channel back up.
+  channel back up. After these measurements, PRBSERR only takes errors while
+  the checker is locked, as RX_PRBS_ERR_CNT (see
+  :ref:`util_adxcvr_aurora`). In simulation of the generated transceiver
+  (with the eye-scan attributes of this project), one inject cycle adds 2 to
+  RX_PRBS_ERR_CNT and a counter reset clears it; why the counter read 0 on
+  the board is not known yet.
 * After boot, ``gt_pll_lock`` reads 0 on core A at every rate (and on B at
   10.3125 and 12.5 Gbps, where B uses A's QPLL). One ``pma_init`` pulse
   through the CONTROL register of ``axi_aurora_a_status`` locks it. The

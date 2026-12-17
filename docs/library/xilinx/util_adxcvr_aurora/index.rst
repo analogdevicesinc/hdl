@@ -27,7 +27,8 @@ Features
   request that finds the port busy waits for it instead of being dropped
 * DRP on ``up_clk``, or on its own clock (``DRP_CLK_ASYNC``)
 * PRBS select, counter reset and force error synchronized to the transceiver
-  user clocks; PRBS error (sticky) and a derived PRBS lock back to ``up_clk``
+  user clocks; PRBS error (sticky, while locked) and a derived PRBS lock back
+  to ``up_clk``
 * Loopback, RX equalizer mode and TX driver controls
 
 Files
@@ -142,8 +143,12 @@ The PRBS select reaches the TX side in ``tx_clk`` and the RX side in
 is expected to go down while it is set. Aurora 64B66B does not expose
 RXPRBSLOCKED, so PRBSLOCKED (0x0184 bit 0) is derived: it is set after 1024
 consecutive ``rx_clk`` cycles without ``gt_rxprbserr`` with a non-zero RX
-select, and cleared by an error, a counter reset or a zero select. PRBSERR
-(bit 8) is sticky until a PRBS counter reset.
+select, and, like RXPRBSLOCKED, only cleared by a counter reset or a zero
+select. PRBSERR (bit 8) is set by an error while PRBSLOCKED is set and is
+sticky until a PRBS counter reset. The checker also reports errors on
+``gt_rxprbserr`` while it acquires the pattern after a select change or a
+counter reset; the transceiver error counter (RX_PRBS_ERR_CNT, read over the
+DRP) does not count those, and neither does PRBSERR.
 
 Register Map
 --------------------------------------------------------------------------------
