@@ -235,12 +235,23 @@ module axi_aurora_status_tb;
   always @(posedge pma_init) pma_init_seen = 1'b1;
   always @(posedge reset_pb) reset_pb_seen = 1'b1;
 
+  // pulses (rising edges) and the high cycles of each output
   integer gt_cnt_reset_count = 0;
+  integer gt_cnt_reset_cycles = 0;
   integer gt_force_err_count = 0;
+  integer gt_force_err_cycles = 0;
+  reg gt_prbs_cnt_reset_d = 1'b0;
+  reg gt_prbs_force_err_d = 1'b0;
   always @(posedge gt_prbs_clk) begin
+    gt_prbs_cnt_reset_d <= gt_prbs_cnt_reset;
+    gt_prbs_force_err_d <= gt_prbs_force_err;
     if (gt_prbs_cnt_reset == 1'b1)
+      gt_cnt_reset_cycles <= gt_cnt_reset_cycles + 1;
+    if ((gt_prbs_cnt_reset == 1'b1) && (gt_prbs_cnt_reset_d == 1'b0))
       gt_cnt_reset_count <= gt_cnt_reset_count + 1;
     if (gt_prbs_force_err == 1'b1)
+      gt_force_err_cycles <= gt_force_err_cycles + 1;
+    if ((gt_prbs_force_err == 1'b1) && (gt_prbs_force_err_d == 1'b0))
       gt_force_err_count <= gt_force_err_count + 1;
   end
 
@@ -390,6 +401,8 @@ module axi_aurora_status_tb;
     settle;
     check("gt_prbs_cnt_reset pulses", gt_cnt_reset_count, (GT_PRBS_CTRL != 0) ? 1 : 0);
     check("gt_prbs_force_err pulses", gt_force_err_count, (GT_PRBS_CTRL != 0) ? 2 : 0);
+    check("gt_prbs_cnt_reset cycles", gt_cnt_reset_cycles, (GT_PRBS_CTRL != 0) ? 8 : 0);
+    check("gt_prbs_force_err cycles", gt_force_err_cycles, (GT_PRBS_CTRL != 0) ? 2 : 0);
     check("no payload inject from gt actions", inject_count, 32'd2);
 
     // control

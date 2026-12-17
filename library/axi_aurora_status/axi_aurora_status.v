@@ -443,13 +443,30 @@ module axi_aurora_status #(
     .out_clk (gt_prbs_clk),
     .out_bits (gt_prbs_sel));
 
+  reg     [ 3:0]  gt_prbs_cnt_reset_cnt = 4'd0;
+
+  wire            gt_prbs_cnt_reset_s;
+
   sync_event #(
     .NUM_OF_EVENTS (2)
   ) i_sync_event_gt_prbs (
     .in_clk (up_clk),
     .in_event ({up_gt_prbs_force_err, up_gt_prbs_cnt_reset}),
     .out_clk (gt_prbs_clk),
-    .out_event ({gt_prbs_force_err, gt_prbs_cnt_reset}));
+    .out_event ({gt_prbs_force_err, gt_prbs_cnt_reset_s}));
+
+  // the transceiver may sample the counter reset in another clock domain,
+  // hold it for 8 gt_prbs_clk cycles
+
+  always @(posedge gt_prbs_clk) begin
+    if (gt_prbs_cnt_reset_s == 1'b1) begin
+      gt_prbs_cnt_reset_cnt <= 4'h8;
+    end else if (gt_prbs_cnt_reset_cnt[3] == 1'b1) begin
+      gt_prbs_cnt_reset_cnt <= gt_prbs_cnt_reset_cnt + 1'b1;
+    end
+  end
+
+  assign gt_prbs_cnt_reset = gt_prbs_cnt_reset_cnt[3];
 
   end else begin: g_no_gt_prbs
 

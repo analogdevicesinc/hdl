@@ -345,7 +345,7 @@ FIELD
 [2] 0x0
 GT_PRBS_CNT_RESET
 WO
-Reset the transceiver PRBS error counter, if SYNTH GT_PRBS_CTRL is set.
+Reset the transceiver PRBS error counter, if SYNTH GT_PRBS_CTRL is set. The reset output stays high for 8 gt_prbs_clk cycles.
 ENDFIELD
 
 FIELD

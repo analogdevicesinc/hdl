@@ -104,9 +104,10 @@ far end counts as one payload error.
 Transceiver PRBS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-With ``GT_PRBS_CTRL = 1``, CONTROL [15:12] drives ``gt_prbs_sel`` and ACTION
-[2] and [3] give one ``gt_prbs_clk`` pulse on ``gt_prbs_cnt_reset`` and
-``gt_prbs_force_err``. With ``GT_PRBS_CTRL = 0`` these bits read 0 and have no
+With ``GT_PRBS_CTRL = 1``, CONTROL [15:12] drives ``gt_prbs_sel``. ACTION [2]
+drives ``gt_prbs_cnt_reset`` high for 8 ``gt_prbs_clk`` cycles, so a
+transceiver that samples it in another clock domain still sees it. ACTION [3]
+gives one ``gt_prbs_clk`` pulse on ``gt_prbs_force_err``. With ``GT_PRBS_CTRL = 0`` these bits read 0 and have no
 effect, and the outputs are 0.
 
 The GT PRBS generator and checker do not pass through the 64B/66B gearbox, so
