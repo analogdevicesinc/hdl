@@ -1,0 +1,7 @@
+#!/bin/bash
+
+SOURCE="util_adxcvr_drp_arb_tb.v"
+SOURCE+=" ../util_adxcvr_drp_arb.v"
+
+cd `dirname $0`
+source ../../../common/tb/run_tb.sh
