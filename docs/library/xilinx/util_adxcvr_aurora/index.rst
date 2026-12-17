@@ -98,7 +98,8 @@ Connections to Aurora 64B66B
      - ``gt_rxusrclk_out`` (RXUSRCLK2)
    * - ``loopback``, ``gt_txprbssel``, ``gt_rxprbssel``, ``gt_txprbsforceerr``,
        ``gt_rxprbscntreset``, ``gt_eyescanreset``, ``gt_rxlpmen``,
-       ``gt_txdiffctrl``, ``gt_txpostcursor``, ``gt_txprecursor``
+       ``gt_rxdfelpmreset``, ``gt_txdiffctrl``, ``gt_txpostcursor``,
+       ``gt_txprecursor``
      - the ports of the same name
    * - ``gt_rxprbserr``, ``gt_rxresetdone``, ``gt_txresetdone``,
        ``gt_pll_lock``
@@ -108,6 +109,15 @@ With ``TransceiverControl`` enabled the Aurora core drives the GT control ports
 from its inputs, and unconnected inputs are tied to 0. Connect the TX driver and
 equalizer outputs, so that the AXI_ADXCVR reset values (``TX_DIFFCTRL``,
 ``LPM_OR_DFE_N``) reach the GTs.
+
+``gt_rxlpmen`` follows the AXI_ADXCVR LPM_DFE_N control. After each change
+``gt_rxdfelpmreset`` resets the equalizer for 16 ``up_clk`` cycles.
+
+The eye-scan engine does not program the eye-scan masks. A GT generated with
+the eye scan off (as Aurora 64B66B does) needs ``ES_EYE_SCAN_EN``,
+``ES_ERRDET_EN``, ``ES_QUAL_MASK`` and ``ES_SDATA_MASK`` set for its RX data
+width, for example by an implementation constraint, see
+:ref:`aurora_eyescan zcu102`.
 
 The multi-lane control ports (PRBS select, TX driver) are the per-lane values
 concatenated, lane 0 in the lowest bits. ``loopback`` is one 3-bit value for the
@@ -127,8 +137,9 @@ PRBS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The PRBS select reaches the TX side in ``tx_clk`` and the RX side in
-``rx_clk``. A non-zero select replaces the Aurora data with the PRBS pattern,
-so the Aurora channel goes down while it is set. Aurora 64B66B does not expose
+``rx_clk``. A non-zero select replaces the Aurora data with the PRBS pattern
+(the GT PRBS does not pass through the 64B/66B gearbox), so the Aurora channel
+is expected to go down while it is set. Aurora 64B66B does not expose
 RXPRBSLOCKED, so PRBSLOCKED (0x0184 bit 0) is derived: it is set after 1024
 consecutive ``rx_clk`` cycles without ``gt_rxprbserr`` with a non-zero RX
 select, and cleared by an error, a counter reset or a zero select. PRBSERR

@@ -109,6 +109,10 @@ With ``GT_PRBS_CTRL = 1``, CONTROL [15:12] drives ``gt_prbs_sel`` and ACTION
 ``gt_prbs_force_err``. With ``GT_PRBS_CTRL = 0`` these bits read 0 and have no
 effect, and the outputs are 0.
 
+The GT PRBS generator and checker do not pass through the 64B/66B gearbox, so
+while a PRBS is selected the transceivers carry no Aurora data and the Aurora
+channel is expected to go down; it comes back after the select returns to 0.
+
 Register Map
 --------------------------------------------------------------------------------
 
