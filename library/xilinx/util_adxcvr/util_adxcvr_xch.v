@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2014-2023 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2014-2023, 2026 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -195,17 +195,6 @@ module util_adxcvr_xch #(
 
   // internal registers
 
-  reg     [15:0]  up_es_rdata_int = 'd0;
-  reg             up_es_ready_int = 'd0;
-  reg     [15:0]  up_rx_rdata_int = 'd0;
-  reg             up_rx_ready_int = 'd0;
-  reg     [15:0]  up_tx_rdata_int = 'd0;
-  reg             up_tx_ready_int = 'd0;
-  reg     [ 2:0]  up_sel_int = 'd0;
-  reg             up_enb_int = 'd0;
-  reg     [11:0]  up_addr_int = 'd0;
-  reg             up_wr_int = 'd0;
-  reg     [15:0]  up_wdata_int = 'd0;
   reg             up_rx_rst_done_m1 = 'd0;
   reg             up_rx_rst_done_m2 = 'd0;
   reg             up_tx_rst_done_m1 = 'd0;
@@ -217,6 +206,10 @@ module util_adxcvr_xch #(
 
   // internal signals
 
+  wire            up_enb_int;
+  wire    [11:0]  up_addr_int;
+  wire            up_wr_int;
+  wire    [15:0]  up_wdata_int;
   wire    [15:0]  up_rdata_s;
   wire            up_ready_s;
   wire    [ 1:0]  rx_sys_clk_sel_s;
@@ -244,83 +237,35 @@ module util_adxcvr_xch #(
 
   // drp access
 
-  assign up_es_rdata = up_es_rdata_int;
-  assign up_es_ready = up_es_ready_int;
-  assign up_rx_rdata = up_rx_rdata_int;
-  assign up_rx_ready = up_rx_ready_int;
-  assign up_tx_rdata = up_tx_rdata_int;
-  assign up_tx_ready = up_tx_ready_int;
-
-  always @(negedge up_rstn or posedge up_clk) begin
-    if (up_rstn == 1'b0) begin
-      up_es_rdata_int <= 15'd0;
-      up_es_ready_int <= 1'd0;
-      up_rx_rdata_int <= 15'd0;
-      up_rx_ready_int <= 1'd0;
-      up_tx_rdata_int <= 15'd0;
-      up_tx_ready_int <= 1'd0;
-      up_sel_int <= 3'd0;
-      up_enb_int <= 1'd0;
-      up_addr_int <= 12'd0;
-      up_wr_int <= 1'd0;
-      up_wdata_int <= 15'd0;
-    end else begin
-      if (up_sel_int == 3'b100) begin
-        up_es_rdata_int <= up_rdata_s;
-        up_es_ready_int <= up_ready_s;
-      end else begin
-        up_es_rdata_int <= 15'd0;
-        up_es_ready_int <= 1'd0;
-      end
-      if (up_sel_int == 3'b101) begin
-        up_rx_rdata_int <= up_rdata_s;
-        up_rx_ready_int <= up_ready_s;
-      end else begin
-        up_rx_rdata_int <= 15'd0;
-        up_rx_ready_int <= 1'd0;
-      end
-      if (up_sel_int == 3'b110) begin
-        up_tx_rdata_int <= up_rdata_s;
-        up_tx_ready_int <= up_ready_s;
-      end else begin
-        up_tx_rdata_int <= 15'd0;
-        up_tx_ready_int <= 1'd0;
-      end
-      if (up_sel_int[2] == 1'b1) begin
-        if (up_ready_s == 1'b1) begin
-          up_sel_int <= 3'b000;
-        end
-        up_enb_int <= 1'b0;
-        up_addr_int <= 12'd0;
-        up_wr_int <= 1'd0;
-        up_wdata_int <= 15'd0;
-      end else if (up_es_enb == 1'b1) begin
-        up_sel_int <= 3'b100;
-        up_enb_int <= 1'b1;
-        up_addr_int <= up_es_addr;
-        up_wr_int <= up_es_wr;
-        up_wdata_int <= up_es_wdata;
-      end else if (up_rx_enb == 1'b1) begin
-        up_sel_int <= 3'b101;
-        up_enb_int <= 1'b1;
-        up_addr_int <= up_rx_addr;
-        up_wr_int <= up_rx_wr;
-        up_wdata_int <= up_rx_wdata;
-      end else if (up_tx_enb == 1'b1) begin
-        up_sel_int <= 3'b110;
-        up_enb_int <= 1'b1;
-        up_addr_int <= up_tx_addr;
-        up_wr_int <= up_tx_wr;
-        up_wdata_int <= up_tx_wdata;
-      end else begin
-        up_sel_int <= 3'b000;
-        up_enb_int <= 1'b0;
-        up_addr_int <= 12'd0;
-        up_wr_int <= 1'd0;
-        up_wdata_int <= 15'd0;
-      end
-    end
-  end
+  util_adxcvr_drp_arb #(
+    .QUEUE_REQUESTS (0)
+  ) i_drp_arb (
+    .up_rstn (up_rstn),
+    .up_clk (up_clk),
+    .up_es_enb (up_es_enb),
+    .up_es_addr (up_es_addr),
+    .up_es_wr (up_es_wr),
+    .up_es_wdata (up_es_wdata),
+    .up_es_rdata (up_es_rdata),
+    .up_es_ready (up_es_ready),
+    .up_rx_enb (up_rx_enb),
+    .up_rx_addr (up_rx_addr),
+    .up_rx_wr (up_rx_wr),
+    .up_rx_wdata (up_rx_wdata),
+    .up_rx_rdata (up_rx_rdata),
+    .up_rx_ready (up_rx_ready),
+    .up_tx_enb (up_tx_enb),
+    .up_tx_addr (up_tx_addr),
+    .up_tx_wr (up_tx_wr),
+    .up_tx_wdata (up_tx_wdata),
+    .up_tx_rdata (up_tx_rdata),
+    .up_tx_ready (up_tx_ready),
+    .up_drp_enb (up_enb_int),
+    .up_drp_addr (up_addr_int),
+    .up_drp_wr (up_wr_int),
+    .up_drp_wdata (up_wdata_int),
+    .up_drp_rdata (up_rdata_s),
+    .up_drp_ready (up_ready_s));
 
   assign up_rx_rst_done = up_rx_rst_done_m2;
   assign up_tx_rst_done = up_tx_rst_done_m2;

@@ -193,6 +193,13 @@ Physical layer info
 ENDREG
 
 FIELD
+[21]
+LINK_OWNER_EXT
+RO
+The transceivers are owned by another core (e.g. Aurora 64B66B), which drives their resets, clocks and rate. The core only monitors them: the RESETN register has no effect on the link, while the DRP, eye scan, PRBS and loopback controls work as usual. Available from version 17.6.a
+ENDFIELD
+
+FIELD
 [20]
 QPLL_ENABLE
 RO
@@ -653,6 +660,22 @@ FIELD
 PRBSLOCKED
 RO
 Ignore this bit for GTX transceivers. For others: Indicates that the RX PRBS checker has been error free for 15 XCLK cycles after reset. Once asserted High, it does not deassert until reset of the RX pattern checker via PRBSCNTRESET
+ENDFIELD
+
+############################################################################################
+############################################################################################
+
+REG
+0x0062
+LOOPBACK
+Transceiver loopback control
+ENDREG
+
+FIELD
+[2:0] 0x00000000
+LOOPBACK
+RW
+Transceiver LOOPBACK port, applied to all lanes: 0 - normal operation, 1 - near-end PCS, 2 - near-end PMA, 4 - far-end PMA, 6 - far-end PCS. See the transceiver guide for the values. Available from version 17.6.a
 ENDFIELD
 
 ############################################################################################

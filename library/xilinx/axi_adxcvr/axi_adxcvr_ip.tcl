@@ -75,6 +75,20 @@ set_property -dict [list \
   value_validation_pairs {64B66B 2 8B10B 1} \
 ] [ipx::get_user_parameters $p -of_objects $cc]
 
+# External link owner (e.g. Aurora 64B66B owns the GT reset and clocking)
+set p [ipgui::get_guiparamspec -name "LINK_OWNER_EXT" -component $cc]
+ipgui::move_param -component $cc -order 1 $p -parent $page0
+set_property -dict [list \
+ "display_name" "Link owner" \
+ "tooltip" "External: another core owns the transceiver reset and clocking" \
+ "widget" "comboBox" \
+] $p
+
+set_property -dict [list \
+  value_validation_type pairs \
+  value_validation_pairs {Internal 0 External 1} \
+] [ipx::get_user_parameters $p -of_objects $cc]
+
 set_property driver_value 0 [ipx::get_ports -filter "direction==in" -of_objects [ipx::current_core]]
 
 set_property master_address_space_ref m_axi \
@@ -121,6 +135,7 @@ for {set n 0} {$n < 32} {incr n} {
     "tx_diffctrl         up_ch_tx_diffctrl_${n}  "\
     "tx_postcursor       up_ch_tx_postcursor_${n} "\
     "tx_precursor        up_ch_tx_precursor_${n} "\
+    "loopback            up_ch_loopback_${n}    "\
     "enb                 up_ch_enb_${n}         "\
     "addr                up_ch_addr_${n}        "\
     "wr                  up_ch_wr_${n}          "\

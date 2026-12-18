@@ -1,0 +1,320 @@
+.. _aurora_eyescan zcu102:
+
+AURORA-EYESCAN on ZCU102
+===============================================================================
+
+Overview
+-------------------------------------------------------------------------------
+
+Two independent 1-lane Aurora 64B66B links on GTH quad 230 of the
+:xilinx:`ZCU102`:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Link
+     - Cage
+     - Transceiver
+     - Package pins (RX, TX)
+   * - A
+     - SFP0 (P2)
+     - GTHE4_CHANNEL_X1Y12
+     - D2/D1, E4/E3
+   * - B
+     - SFP1 (P3)
+     - GTHE4_CHANNEL_X1Y13
+     - C4/C3, D6/D5
+
+Connect SFP0 to SFP1 with an SFP+ direct-attach cable, or each cage to a far
+end running the same design. Both SFP transmitters are enabled
+(``SFP0_TX_DISABLE``, A12, and ``SFP1_TX_DISABLE``, A13, driven high).
+
+Each link has:
+
+* an Aurora 64B66B core (``aurora_a``, ``aurora_b``), streaming, with
+  ``TransceiverControl`` and the native DRP enabled;
+* an :ref:`AXI_ADXCVR <axi_adxcvr>` (``axi_aurora_a_xcvr``,
+  ``axi_aurora_b_xcvr``), RX type, GTHE4, DFE, ``LINK_OWNER_EXT = 1``, whose
+  eye-scan engine writes the eye data to DDR through the HP0 port;
+* a :ref:`UTIL_ADXCVR_AURORA <util_adxcvr_aurora>` between the two;
+* an :ref:`aurora_prbs_gen_check` on the Aurora user interface;
+* an :ref:`axi_aurora_status` (``axi_aurora_a_status``,
+  ``axi_aurora_b_status``).
+
+Clocking
+-------------------------------------------------------------------------------
+
+* The transceiver reference clock is the user Si570 (U56) through the SI53340
+  buffer (U51) on MGTREFCLK0 of quad 230, at 156.25 MHz. The Si570 starts at
+  156.25 MHz (its factory frequency); the device tree keeps it there
+  (``si570_2``, ``clock-frequency = <156250000>``).
+* Core A includes the shared logic: the reference clock buffer, the QPLL (CPLL
+  at 6.25 Gbps) setup and the user clocks. Core B uses them, see `Resets`_.
+* ``init_clk``, also the DRP clock, is 50 MHz from an MMCM on ``sys_cpu_clk``.
+  Aurora needs it no faster than the user clock (97.66 MHz at 6.25 Gbps).
+  Core A is held in ``pma_init`` until this MMCM is locked.
+* The AXI registers and the eye-scan engine run on ``sys_cpu_clk`` (100 MHz).
+
+.. list-table::
+   :header-rows: 1
+
+   * - LANE_RATE [Gbps]
+     - Transceiver PLL
+     - User clock [MHz]
+   * - 6.25
+     - CPLL
+     - 97.66
+   * - 10.3125 (default)
+     - QPLL1
+     - 161.13
+   * - 12.5
+     - QPLL1
+     - 195.31
+
+Resets
+-------------------------------------------------------------------------------
+
+Core B takes from core A the reference clock buffer, the TX user clocks
+(``user_clk``, ``sync_clk`` and their ``mmcm_not_locked``) and, at 10.3125 and
+12.5 Gbps, QPLL1. At 6.25 Gbps each core has its own CPLL.
+
+* ``pma_init`` of A is the CONTROL [0] of ``axi_aurora_a_status`` (or its GT
+  reset recovery), or the ``init_clk`` MMCM not locked.
+* ``pma_init`` of B is the CONTROL [0] of ``axi_aurora_b_status`` (or its GT
+  reset recovery), or A's ``gt_reset_out`` (A's ``pma_init`` after the core's
+  debounce). A transceiver reset of A stops B's TX user clocks and, with
+  QPLL1, its PLL.
+* ``reset_pb`` of each core is the CONTROL [1] (or [0]) of its own status
+  core, or a PRBS selected on its AXI_ADXCVR (``prbs_active`` of its
+  :ref:`util_adxcvr_aurora`). The link resets of A (``sys_reset_out``,
+  which also follows A's hot-plug logic while A has no channel) do not reach
+  B. A's hot-plug logic only resets A's RX data path, not the transceiver TX,
+  PLL or user clocks.
+* Both status cores are built with ``GT_RECOVERY = 1``. The transceiver reset
+  helper of the Aurora core latches a PLL lock loss after its reset sequence
+  (``gt_pll_lock`` stays 0 until ``pma_init``); the status core then pulses
+  ``pma_init`` after 168 ms. A recovery of A also resets B, which cannot run
+  without A's clocks; a recovery of B does not reset A. GT_RECOVERIES counts
+  them and CONTROL [8] disables them, see :ref:`axi_aurora_status`.
+
+CPU/Memory interconnects addresses
+-------------------------------------------------------------------------------
+
+.. list-table::
+   :header-rows: 1
+
+   * - Instance
+     - Address
+   * - axi_aurora_a_xcvr
+     - 0x84A6_0000
+   * - axi_aurora_b_xcvr
+     - 0x84A8_0000
+   * - axi_aurora_a_status
+     - 0x84AA_0000
+   * - axi_aurora_b_status
+     - 0x84AB_0000
+   * - axi_sysid_0
+     - 0x8500_0000
+
+The eye-scan ``m_axi`` ports of ``axi_aurora_a_xcvr`` and
+``axi_aurora_b_xcvr`` go to PS DDR through ``S_AXI_HP0_FPD``.
+
+Building the HDL project
+-------------------------------------------------------------------------------
+
+.. shell::
+
+   $cd hdl/projects/aurora_eyescan/zcu102
+   $make
+
+The ``LANE_RATE`` parameter selects the Aurora lane rate: ``6.25``,
+``10.3125`` (default) or ``12.5``.
+
+.. shell::
+
+   $make LANE_RATE=12.5
+
+``AURORA_IBERT=1`` (default 0) adds an In-System IBERT core on both
+transceivers, so the Vivado Serial I/O Analyzer can scan the same links over
+JTAG, for comparison with the AXI_ADXCVR eye scan. The IBERT core owns the
+transceiver DRP ports and the eye-scan reset, and passes the equalizer and TX
+driver settings of the adapters through until the analyzer changes them, so
+the AXI_ADXCVR eye scan and DRP access do not work in this build.
+
+.. shell::
+
+   $make LANE_RATE=10.3125 AURORA_IBERT=1
+
+Results
+-------------------------------------------------------------------------------
+
+Cross-link over a direct-attach cable
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Measured on 2026-12-17 on a ZCU102 rev 1.0 with a 1 m passive SFP28
+direct-attach copper cable between SFP0 and SFP1, so core A transmits to core
+B and core B to core A (``loopback`` = 0 on both AXI_ADXCVR). Holding the
+``pma_init`` of either core drops the channel of the other one, which shows
+the data goes through the cable.
+
+.. list-table::
+   :header-rows: 1
+
+   * - LANE_RATE [Gbps]
+     - Payload soak, 10 min (A, B)
+     - GT PRBS31 (A to B, B to A)
+     - Eye A, error-free (1e-12) [UI, mV]
+     - Eye B, error-free (1e-12) [UI, mV]
+   * - 6.25
+     - 0 errors, 0 drops, 5.7e10 words each
+     - locked, 0 errors in 60 s
+     - 0.677, 201.0 (0.648, 187.2)
+     - 0.692, 202.5 (0.683, 191.3)
+   * - 10.3125
+     - 0 errors, 0 drops, 9.4e10 words each
+     - locked, 0 errors in 60 s
+     - 0.615, 178.5 (0.576, 165.2)
+     - 0.585, 169.5 (0.558, 155.5)
+   * - 12.5
+     - 0 errors, 0 drops, 1.1e11 words each
+     - locked, 0 errors in 60 s
+     - 0.615, 166.5 (0.563, 141.6)
+     - 0.615, 163.5 (0.607, 138.2)
+
+* Both eye scans (``--prescale 6``, lane 0, DFE, 1.5 mV per code) ran at the
+  same time inside the payload soak. ``channel_up`` stayed 1 and
+  ``link_drops``, ``soft_errors``, ``hard_errors`` and ``payload_errors``
+  stayed 0. At 6.25 Gbps a scan takes about 10 min, so the eye of core B was
+  taken again on its own with a longer ``--timeout``.
+* GT PRBS31: each checker checks the generator of the other core. One error
+  inject adds 2 to RX_PRBS_ERR_CNT of the other core at every rate, and a
+  counter reset clears the counter of its own core only. Setting PRBS back to
+  0 brings both channels up in about 2 s with no ``pma_init``.
+* After boot, ``gt_recoveries`` and ``link_drops`` read 1 on both cores: the
+  GT reset recovery relocked the PLL after Linux set up the Si570 reference
+  clock.
+* Core A carries the shared logic, so core B runs from the QPLL of core A.
+  While ``pma_init`` of core A is held, ``gt_pll_lock`` of core B is 0 and the
+  GT reset recovery of core B pulses its ``pma_init`` about every 0.17 s
+  (2^24 ``up_clk`` cycles at 100 MHz) until the QPLL locks again; ``gt_recoveries`` of
+  core B counts those pulses.
+* Software used: this design with the GT reset and PRBS fixes, the ADI Linux
+  6.12 kernel with the ``axi-aurora-status`` driver that reports GT reset
+  recoveries, and jesd-eye-scan-gtk with Aurora support, with the same boot
+  files as below.
+
+Near-end PMA loopback
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Measured on 2026-12-17 on a ZCU102 rev 1.0, before the cable was installed.
+The SFP+ cages were then cabled to a 4x SFP+ breakout into a 10GBASE-R NIC:
+the four SFP EEPROMs read the same cable serial number. So the A-to-B link
+was not measured in this run. Each core reaches ``lane_up`` on the NIC signal but never
+``channel_up``. All the numbers below are with each core in near-end PMA
+loopback (``loopback`` = 2 on its AXI_ADXCVR).
+
+.. list-table::
+   :header-rows: 1
+
+   * - LANE_RATE [Gbps]
+     - Channel up (A, B)
+     - Payload soak (A, B)
+     - GT PRBS31
+     - Eye A, error-free (1e-12) [UI, mV]
+     - Eye B, error-free (1e-12) [UI, mV]
+   * - 6.25
+     - 1, 1
+     - 6.9 min: 0 errors, 0 drops, 3.9e10 words each
+     - locked, 0 errors in 60 s
+     - 0.831, 244.5 (0.819, 238.2)
+     - 0.800, 241.5 (0.819, 234.0)
+   * - 10.3125
+     - 1, 1
+     - about 8.5 min each: 0 errors, 0 drops, 7.4e10 / 7.3e10 words
+     - locked, 0 errors in 60 s
+     - 0.831, 241.5 (0.825, 235.1)
+     - 0.831, 240.0 (0.822, 222.1)
+   * - 12.5
+     - 1, 1
+     - 6.2 min: 0 errors, 0 drops, 6.9e10 / 7.0e10 words
+     - locked, 0 errors in 60 s
+     - 0.815, 241.5 (0.806, 233.8)
+     - 0.815, 240.0 (0.809, 235.9)
+
+* The eye scans use the jesd_eye_scan headless capture (``--prescale 6``;
+  ``--prescale 5`` at 6.25 Gbps), lane 0, DFE, 1.5 mV per code. The
+  error-free opening is measured; the 1e-12 opening is the tool's
+  extrapolation.
+* The payload soak is the PRBS-31 payload test of
+  :ref:`aurora_prbs_gen_check`, counted by :ref:`axi_aurora_status` while the
+  eye scan of the same core ran. ``channel_up`` stayed 1 and ``link_drops``,
+  ``soft_errors``, ``hard_errors`` and ``payload_errors`` stayed 0.
+* GT PRBS31: the checker locks and RX_PRBS_ERR_CNT stays 0. The PRBS error
+  inject and counter reset have no effect: the counter stays 0, the lock
+  holds, and ``prbs_status`` reports ``error`` after the first select (a
+  sticky bit set during the pattern change). This happens even when the
+  AXI_ADXCVR bits are held high for 1 s. Setting PRBS back to 0 brings the
+  channel back up. After these measurements, PRBSERR only takes errors while
+  the checker is locked, as RX_PRBS_ERR_CNT (see
+  :ref:`util_adxcvr_aurora`). In simulation of the generated transceiver
+  (with the eye-scan attributes of this project), one inject cycle adds 2 to
+  RX_PRBS_ERR_CNT and a counter reset clears it, and so does an RX data path
+  reset. With the PRBS selected, the hot-plug logic of the Aurora core reset
+  the RX data path every 335 ms, which most likely cleared the counter before
+  it was read. Fixed after these measurements: ``reset_pb`` is held while a
+  PRBS is selected (see `Resets`_).
+* After boot, ``gt_pll_lock`` reads 0 on core A at every rate (and on B at
+  10.3125 and 12.5 Gbps, where B uses A's QPLL). One ``pma_init`` pulse
+  through the CONTROL register of ``axi_aurora_a_status`` locks it. The
+  transceiver reset helper of the Aurora core latched a PLL lock loss after
+  its reset sequence; what disturbed the PLL during boot was not identified
+  (the Si570 is set up by Linux after the bitstream is loaded). Fixed after
+  these measurements by the GT reset recovery (see `Resets`_).
+* Core B followed the link resets of core A (``sys_reset_out``). While core A
+  has no channel, its hot-plug logic keeps resetting its link (every 2^24
+  ``init_clk`` cycles without a received clock compensation sequence), and
+  core B in loopback dropped its channel about six times per second. With
+  both channels up, B dropped none. Fixed after these measurements: B no
+  longer takes A's link resets (see `Resets`_).
+* Software used: the first version of this design (before the GT reset
+  fixes), the ADI Linux 6.12 kernel with the first ``axi-aurora-status``
+  driver, and jesd-eye-scan-gtk with Aurora support.
+  FSBL and PMU firmware were generated from the XSA with Vitis 2025.1, with
+  the ATF and U-Boot of the Kuiper 2026_r1 ZCU102 boot files.
+* The device tree in the Linux tree sets ``adi,lane-rate-khz = <10312500>``.
+  For the 6.25 and 12.5 Gbps builds, the DTB was changed on both AXI_ADXCVR
+  nodes (12.5 Gbps shown; 6250000 for 6.25 Gbps):
+
+  .. shell::
+
+     $fdtput -t u system.dtb /fpga-axi@80000000/axi-adxcvr@84a60000 adi,lane-rate-khz 12500000
+     $fdtput -t u system.dtb /fpga-axi@80000000/axi-adxcvr@84a80000 adi,lane-rate-khz 12500000
+
+Software considerations
+-------------------------------------------------------------------------------
+
+* The ``axi_adxcvr`` Linux driver detects monitor-only mode from GENERIC_INFO
+  bit 21 (or the ``adi,external-link-owner`` device tree property) and takes
+  the lane rate from ``adi,lane-rate-khz``. It does not reset the
+  transceivers; the Aurora core does.
+* The GTH RX data path is 32 bits wide (RX_DATA_WIDTH 32, RX_INT_DATAWIDTH
+  1, 32-bit internal); TX is 64 bits wide (32-bit internal).
+* The Aurora core generates its GTs with the eye scan off and all eye-scan
+  masks 0. :git-hdl:`eyescan_constr.xdc
+  <projects/aurora_eyescan/zcu102/eyescan_constr.xdc>` sets them in
+  implementation: ``ES_EYE_SCAN_EN`` and ``ES_ERRDET_EN`` TRUE, no
+  qualifier (``ES_QUAL_MASK`` all ones) and ``ES_SDATA_MASK`` comparing the 32
+  internal data bits. No PMA reset is needed before a scan.
+* The RX equalizer is in DFE mode, as the Aurora core configures it, and the
+  AXI_ADXCVR cores are built with ``LPM_OR_DFE_N = 0``. Software can switch a
+  link to LPM through the AXI_ADXCVR CONTROL register (LPM_DFE_N); the
+  equalizer is reset after each change.
+* The Linux device tree describes the transceivers to match:
+  ``adi,rx-data-width = <32>`` on both AXI_ADXCVR nodes, and no
+  ``adi,use-lpm-enable``, so the equalizer stays in DFE.
+* A non-zero PRBS select replaces the Aurora data with the PRBS pattern (the
+  GT PRBS bypasses the 64B/66B gearbox), so the channel goes down while it is
+  set and comes back after the select is 0 again. PRBSLOCKED is derived in the
+  fabric (Aurora 64B66B does not expose RXPRBSLOCKED).
+* ``axi-aurora-status`` reports the link, the counters and the payload test.
+  The payload checker is locked and counts no errors on a good link.

@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2014-2023 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2014-2023, 2026 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -51,6 +51,7 @@ module axi_adxcvr #(
   parameter   [15:0]  FPGA_VOLTAGE = 0,
   parameter   integer TX_OR_RX_N = 0,
   parameter   integer QPLL_ENABLE = 1,
+  parameter   integer LINK_OWNER_EXT = 0,
   parameter           LPM_OR_DFE_N = 1,
   parameter   [ 2:0]  RATE = 3'd0,
   parameter   [ 4:0]  TX_DIFFCTRL = 5'd8,
@@ -92,6 +93,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_0,
   output  [ 4:0]  up_ch_tx_postcursor_0,
   output  [ 4:0]  up_ch_tx_precursor_0,
+  output  [ 2:0]  up_ch_loopback_0,
   output          up_ch_enb_0,
   output  [11:0]  up_ch_addr_0,
   output          up_ch_wr_0,
@@ -125,6 +127,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_1,
   output  [ 4:0]  up_ch_tx_postcursor_1,
   output  [ 4:0]  up_ch_tx_precursor_1,
+  output  [ 2:0]  up_ch_loopback_1,
   output          up_ch_enb_1,
   output  [11:0]  up_ch_addr_1,
   output          up_ch_wr_1,
@@ -158,6 +161,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_2,
   output  [ 4:0]  up_ch_tx_postcursor_2,
   output  [ 4:0]  up_ch_tx_precursor_2,
+  output  [ 2:0]  up_ch_loopback_2,
   output          up_ch_enb_2,
   output  [11:0]  up_ch_addr_2,
   output          up_ch_wr_2,
@@ -191,6 +195,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_3,
   output  [ 4:0]  up_ch_tx_postcursor_3,
   output  [ 4:0]  up_ch_tx_precursor_3,
+  output  [ 2:0]  up_ch_loopback_3,
   output          up_ch_enb_3,
   output  [11:0]  up_ch_addr_3,
   output          up_ch_wr_3,
@@ -231,6 +236,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_4,
   output  [ 4:0]  up_ch_tx_postcursor_4,
   output  [ 4:0]  up_ch_tx_precursor_4,
+  output  [ 2:0]  up_ch_loopback_4,
   output          up_ch_enb_4,
   output  [11:0]  up_ch_addr_4,
   output          up_ch_wr_4,
@@ -264,6 +270,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_5,
   output  [ 4:0]  up_ch_tx_postcursor_5,
   output  [ 4:0]  up_ch_tx_precursor_5,
+  output  [ 2:0]  up_ch_loopback_5,
   output          up_ch_enb_5,
   output  [11:0]  up_ch_addr_5,
   output          up_ch_wr_5,
@@ -297,6 +304,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_6,
   output  [ 4:0]  up_ch_tx_postcursor_6,
   output  [ 4:0]  up_ch_tx_precursor_6,
+  output  [ 2:0]  up_ch_loopback_6,
   output          up_ch_enb_6,
   output  [11:0]  up_ch_addr_6,
   output          up_ch_wr_6,
@@ -330,6 +338,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_7,
   output  [ 4:0]  up_ch_tx_postcursor_7,
   output  [ 4:0]  up_ch_tx_precursor_7,
+  output  [ 2:0]  up_ch_loopback_7,
   output          up_ch_enb_7,
   output  [11:0]  up_ch_addr_7,
   output          up_ch_wr_7,
@@ -370,6 +379,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_8,
   output  [ 4:0]  up_ch_tx_postcursor_8,
   output  [ 4:0]  up_ch_tx_precursor_8,
+  output  [ 2:0]  up_ch_loopback_8,
   output          up_ch_enb_8,
   output  [11:0]  up_ch_addr_8,
   output          up_ch_wr_8,
@@ -403,6 +413,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_9,
   output  [ 4:0]  up_ch_tx_postcursor_9,
   output  [ 4:0]  up_ch_tx_precursor_9,
+  output  [ 2:0]  up_ch_loopback_9,
   output          up_ch_enb_9,
   output  [11:0]  up_ch_addr_9,
   output          up_ch_wr_9,
@@ -436,6 +447,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_10,
   output  [ 4:0]  up_ch_tx_postcursor_10,
   output  [ 4:0]  up_ch_tx_precursor_10,
+  output  [ 2:0]  up_ch_loopback_10,
   output          up_ch_enb_10,
   output  [11:0]  up_ch_addr_10,
   output          up_ch_wr_10,
@@ -469,6 +481,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_11,
   output  [ 4:0]  up_ch_tx_postcursor_11,
   output  [ 4:0]  up_ch_tx_precursor_11,
+  output  [ 2:0]  up_ch_loopback_11,
   output          up_ch_enb_11,
   output  [11:0]  up_ch_addr_11,
   output          up_ch_wr_11,
@@ -509,6 +522,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_12,
   output  [ 4:0]  up_ch_tx_postcursor_12,
   output  [ 4:0]  up_ch_tx_precursor_12,
+  output  [ 2:0]  up_ch_loopback_12,
   output          up_ch_enb_12,
   output  [11:0]  up_ch_addr_12,
   output          up_ch_wr_12,
@@ -542,6 +556,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_13,
   output  [ 4:0]  up_ch_tx_postcursor_13,
   output  [ 4:0]  up_ch_tx_precursor_13,
+  output  [ 2:0]  up_ch_loopback_13,
   output          up_ch_enb_13,
   output  [11:0]  up_ch_addr_13,
   output          up_ch_wr_13,
@@ -575,6 +590,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_14,
   output  [ 4:0]  up_ch_tx_postcursor_14,
   output  [ 4:0]  up_ch_tx_precursor_14,
+  output  [ 2:0]  up_ch_loopback_14,
   output          up_ch_enb_14,
   output  [11:0]  up_ch_addr_14,
   output          up_ch_wr_14,
@@ -608,6 +624,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_15,
   output  [ 4:0]  up_ch_tx_postcursor_15,
   output  [ 4:0]  up_ch_tx_precursor_15,
+  output  [ 2:0]  up_ch_loopback_15,
   output          up_ch_enb_15,
   output  [11:0]  up_ch_addr_15,
   output          up_ch_wr_15,
@@ -648,6 +665,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_16,
   output  [ 4:0]  up_ch_tx_postcursor_16,
   output  [ 4:0]  up_ch_tx_precursor_16,
+  output  [ 2:0]  up_ch_loopback_16,
   output          up_ch_enb_16,
   output  [11:0]  up_ch_addr_16,
   output          up_ch_wr_16,
@@ -681,6 +699,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_17,
   output  [ 4:0]  up_ch_tx_postcursor_17,
   output  [ 4:0]  up_ch_tx_precursor_17,
+  output  [ 2:0]  up_ch_loopback_17,
   output          up_ch_enb_17,
   output  [11:0]  up_ch_addr_17,
   output          up_ch_wr_17,
@@ -714,6 +733,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_18,
   output  [ 4:0]  up_ch_tx_postcursor_18,
   output  [ 4:0]  up_ch_tx_precursor_18,
+  output  [ 2:0]  up_ch_loopback_18,
   output          up_ch_enb_18,
   output  [11:0]  up_ch_addr_18,
   output          up_ch_wr_18,
@@ -747,6 +767,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_19,
   output  [ 4:0]  up_ch_tx_postcursor_19,
   output  [ 4:0]  up_ch_tx_precursor_19,
+  output  [ 2:0]  up_ch_loopback_19,
   output          up_ch_enb_19,
   output  [11:0]  up_ch_addr_19,
   output          up_ch_wr_19,
@@ -787,6 +808,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_20,
   output  [ 4:0]  up_ch_tx_postcursor_20,
   output  [ 4:0]  up_ch_tx_precursor_20,
+  output  [ 2:0]  up_ch_loopback_20,
   output          up_ch_enb_20,
   output  [11:0]  up_ch_addr_20,
   output          up_ch_wr_20,
@@ -820,6 +842,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_21,
   output  [ 4:0]  up_ch_tx_postcursor_21,
   output  [ 4:0]  up_ch_tx_precursor_21,
+  output  [ 2:0]  up_ch_loopback_21,
   output          up_ch_enb_21,
   output  [11:0]  up_ch_addr_21,
   output          up_ch_wr_21,
@@ -853,6 +876,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_22,
   output  [ 4:0]  up_ch_tx_postcursor_22,
   output  [ 4:0]  up_ch_tx_precursor_22,
+  output  [ 2:0]  up_ch_loopback_22,
   output          up_ch_enb_22,
   output  [11:0]  up_ch_addr_22,
   output          up_ch_wr_22,
@@ -886,6 +910,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_23,
   output  [ 4:0]  up_ch_tx_postcursor_23,
   output  [ 4:0]  up_ch_tx_precursor_23,
+  output  [ 2:0]  up_ch_loopback_23,
   output          up_ch_enb_23,
   output  [11:0]  up_ch_addr_23,
   output          up_ch_wr_23,
@@ -926,6 +951,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_24,
   output  [ 4:0]  up_ch_tx_postcursor_24,
   output  [ 4:0]  up_ch_tx_precursor_24,
+  output  [ 2:0]  up_ch_loopback_24,
   output          up_ch_enb_24,
   output  [11:0]  up_ch_addr_24,
   output          up_ch_wr_24,
@@ -959,6 +985,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_25,
   output  [ 4:0]  up_ch_tx_postcursor_25,
   output  [ 4:0]  up_ch_tx_precursor_25,
+  output  [ 2:0]  up_ch_loopback_25,
   output          up_ch_enb_25,
   output  [11:0]  up_ch_addr_25,
   output          up_ch_wr_25,
@@ -992,6 +1019,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_26,
   output  [ 4:0]  up_ch_tx_postcursor_26,
   output  [ 4:0]  up_ch_tx_precursor_26,
+  output  [ 2:0]  up_ch_loopback_26,
   output          up_ch_enb_26,
   output  [11:0]  up_ch_addr_26,
   output          up_ch_wr_26,
@@ -1025,6 +1053,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_27,
   output  [ 4:0]  up_ch_tx_postcursor_27,
   output  [ 4:0]  up_ch_tx_precursor_27,
+  output  [ 2:0]  up_ch_loopback_27,
   output          up_ch_enb_27,
   output  [11:0]  up_ch_addr_27,
   output          up_ch_wr_27,
@@ -1065,6 +1094,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_28,
   output  [ 4:0]  up_ch_tx_postcursor_28,
   output  [ 4:0]  up_ch_tx_precursor_28,
+  output  [ 2:0]  up_ch_loopback_28,
   output          up_ch_enb_28,
   output  [11:0]  up_ch_addr_28,
   output          up_ch_wr_28,
@@ -1098,6 +1128,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_29,
   output  [ 4:0]  up_ch_tx_postcursor_29,
   output  [ 4:0]  up_ch_tx_precursor_29,
+  output  [ 2:0]  up_ch_loopback_29,
   output          up_ch_enb_29,
   output  [11:0]  up_ch_addr_29,
   output          up_ch_wr_29,
@@ -1131,6 +1162,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_30,
   output  [ 4:0]  up_ch_tx_postcursor_30,
   output  [ 4:0]  up_ch_tx_precursor_30,
+  output  [ 2:0]  up_ch_loopback_30,
   output          up_ch_enb_30,
   output  [11:0]  up_ch_addr_30,
   output          up_ch_wr_30,
@@ -1164,6 +1196,7 @@ module axi_adxcvr #(
   output  [ 4:0]  up_ch_tx_diffctrl_31,
   output  [ 4:0]  up_ch_tx_postcursor_31,
   output  [ 4:0]  up_ch_tx_precursor_31,
+  output  [ 2:0]  up_ch_loopback_31,
   output          up_ch_enb_31,
   output  [11:0]  up_ch_addr_31,
   output          up_ch_wr_31,
@@ -1318,6 +1351,7 @@ module axi_adxcvr #(
   wire    [ 4:0]  up_ch_tx_diffctrl;
   wire    [ 4:0]  up_ch_tx_postcursor;
   wire    [ 4:0]  up_ch_tx_precursor;
+  wire    [ 2:0]  up_ch_loopback;
   wire            up_ch_prbsforceerr;
   wire    [ 3:0]  up_ch_prbssel;
   wire            up_ch_prbscntreset;
@@ -1646,6 +1680,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_0 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_0 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_0 = up_ch_tx_precursor;
+  assign up_ch_loopback_0 = up_ch_loopback;
   assign up_ch_prbsforceerr_0 = up_ch_prbsforceerr;
   assign up_ch_prbssel_0 = up_ch_prbssel;
   assign up_ch_prbscntreset_0 = up_ch_prbscntreset;
@@ -1722,6 +1757,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_1 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_1 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_1 = up_ch_tx_precursor;
+  assign up_ch_loopback_1 = up_ch_loopback;
   assign up_ch_prbsforceerr_1 = up_ch_prbsforceerr;
   assign up_ch_prbssel_1 = up_ch_prbssel;
   assign up_ch_prbscntreset_1 = up_ch_prbscntreset;
@@ -1798,6 +1834,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_2 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_2 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_2 = up_ch_tx_precursor;
+  assign up_ch_loopback_2 = up_ch_loopback;
   assign up_ch_prbsforceerr_2 = up_ch_prbsforceerr;
   assign up_ch_prbssel_2 = up_ch_prbssel;
   assign up_ch_prbscntreset_2 = up_ch_prbscntreset;
@@ -1874,6 +1911,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_3 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_3 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_3 = up_ch_tx_precursor;
+  assign up_ch_loopback_3 = up_ch_loopback;
   assign up_ch_prbsforceerr_3 = up_ch_prbsforceerr;
   assign up_ch_prbssel_3 = up_ch_prbssel;
   assign up_ch_prbscntreset_3 = up_ch_prbscntreset;
@@ -1970,6 +2008,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_4 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_4 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_4 = up_ch_tx_precursor;
+  assign up_ch_loopback_4 = up_ch_loopback;
   assign up_ch_prbsforceerr_4 = up_ch_prbsforceerr;
   assign up_ch_prbssel_4 = up_ch_prbssel;
   assign up_ch_prbscntreset_4 = up_ch_prbscntreset;
@@ -2046,6 +2085,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_5 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_5 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_5 = up_ch_tx_precursor;
+  assign up_ch_loopback_5 = up_ch_loopback;
   assign up_ch_prbsforceerr_5 = up_ch_prbsforceerr;
   assign up_ch_prbssel_5 = up_ch_prbssel;
   assign up_ch_prbscntreset_5 = up_ch_prbscntreset;
@@ -2122,6 +2162,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_6 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_6 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_6 = up_ch_tx_precursor;
+  assign up_ch_loopback_6 = up_ch_loopback;
   assign up_ch_prbsforceerr_6 = up_ch_prbsforceerr;
   assign up_ch_prbssel_6 = up_ch_prbssel;
   assign up_ch_prbscntreset_6 = up_ch_prbscntreset;
@@ -2198,6 +2239,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_7 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_7 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_7 = up_ch_tx_precursor;
+  assign up_ch_loopback_7 = up_ch_loopback;
   assign up_ch_prbsforceerr_7 = up_ch_prbsforceerr;
   assign up_ch_prbssel_7 = up_ch_prbssel;
   assign up_ch_prbscntreset_7 = up_ch_prbscntreset;
@@ -2294,6 +2336,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_8 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_8 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_8 = up_ch_tx_precursor;
+  assign up_ch_loopback_8 = up_ch_loopback;
   assign up_ch_prbsforceerr_8 = up_ch_prbsforceerr;
   assign up_ch_prbssel_8 = up_ch_prbssel;
   assign up_ch_prbscntreset_8 = up_ch_prbscntreset;
@@ -2370,6 +2413,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_9 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_9 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_9 = up_ch_tx_precursor;
+  assign up_ch_loopback_9 = up_ch_loopback;
   assign up_ch_prbsforceerr_9 = up_ch_prbsforceerr;
   assign up_ch_prbssel_9 = up_ch_prbssel;
   assign up_ch_prbscntreset_9 = up_ch_prbscntreset;
@@ -2446,6 +2490,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_10 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_10 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_10 = up_ch_tx_precursor;
+  assign up_ch_loopback_10 = up_ch_loopback;
   assign up_ch_prbsforceerr_10 = up_ch_prbsforceerr;
   assign up_ch_prbssel_10 = up_ch_prbssel;
   assign up_ch_prbscntreset_10 = up_ch_prbscntreset;
@@ -2522,6 +2567,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_11 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_11 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_11 = up_ch_tx_precursor;
+  assign up_ch_loopback_11 = up_ch_loopback;
   assign up_ch_prbsforceerr_11 = up_ch_prbsforceerr;
   assign up_ch_prbssel_11 = up_ch_prbssel;
   assign up_ch_prbscntreset_11 = up_ch_prbscntreset;
@@ -2618,6 +2664,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_12 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_12 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_12 = up_ch_tx_precursor;
+  assign up_ch_loopback_12 = up_ch_loopback;
   assign up_ch_prbsforceerr_12 = up_ch_prbsforceerr;
   assign up_ch_prbssel_12 = up_ch_prbssel;
   assign up_ch_prbscntreset_12 = up_ch_prbscntreset;
@@ -2694,6 +2741,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_13 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_13 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_13 = up_ch_tx_precursor;
+  assign up_ch_loopback_13 = up_ch_loopback;
   assign up_ch_prbsforceerr_13 = up_ch_prbsforceerr;
   assign up_ch_prbssel_13 = up_ch_prbssel;
   assign up_ch_prbscntreset_13 = up_ch_prbscntreset;
@@ -2770,6 +2818,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_14 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_14 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_14 = up_ch_tx_precursor;
+  assign up_ch_loopback_14 = up_ch_loopback;
   assign up_ch_prbsforceerr_14 = up_ch_prbsforceerr;
   assign up_ch_prbssel_14 = up_ch_prbssel;
   assign up_ch_prbscntreset_14 = up_ch_prbscntreset;
@@ -2846,6 +2895,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_15 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_15 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_15 = up_ch_tx_precursor;
+  assign up_ch_loopback_15 = up_ch_loopback;
   assign up_ch_prbsforceerr_15 = up_ch_prbsforceerr;
   assign up_ch_prbssel_15 = up_ch_prbssel;
   assign up_ch_prbscntreset_15 = up_ch_prbscntreset;
@@ -2942,6 +2992,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_16 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_16 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_16 = up_ch_tx_precursor;
+  assign up_ch_loopback_16 = up_ch_loopback;
   assign up_ch_prbsforceerr_16 = up_ch_prbsforceerr;
   assign up_ch_prbssel_16 = up_ch_prbssel;
   assign up_ch_prbscntreset_16 = up_ch_prbscntreset;
@@ -3018,6 +3069,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_17 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_17 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_17 = up_ch_tx_precursor;
+  assign up_ch_loopback_17 = up_ch_loopback;
   assign up_ch_prbsforceerr_17 = up_ch_prbsforceerr;
   assign up_ch_prbssel_17 = up_ch_prbssel;
   assign up_ch_prbscntreset_17 = up_ch_prbscntreset;
@@ -3094,6 +3146,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_18 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_18 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_18 = up_ch_tx_precursor;
+  assign up_ch_loopback_18 = up_ch_loopback;
   assign up_ch_prbsforceerr_18 = up_ch_prbsforceerr;
   assign up_ch_prbssel_18 = up_ch_prbssel;
   assign up_ch_prbscntreset_18 = up_ch_prbscntreset;
@@ -3170,6 +3223,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_19 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_19 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_19 = up_ch_tx_precursor;
+  assign up_ch_loopback_19 = up_ch_loopback;
   assign up_ch_prbsforceerr_19 = up_ch_prbsforceerr;
   assign up_ch_prbssel_19 = up_ch_prbssel;
   assign up_ch_prbscntreset_19 = up_ch_prbscntreset;
@@ -3266,6 +3320,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_20 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_20 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_20 = up_ch_tx_precursor;
+  assign up_ch_loopback_20 = up_ch_loopback;
   assign up_ch_prbsforceerr_20 = up_ch_prbsforceerr;
   assign up_ch_prbssel_20 = up_ch_prbssel;
   assign up_ch_prbscntreset_20 = up_ch_prbscntreset;
@@ -3342,6 +3397,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_21 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_21 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_21 = up_ch_tx_precursor;
+  assign up_ch_loopback_21 = up_ch_loopback;
   assign up_ch_prbsforceerr_21 = up_ch_prbsforceerr;
   assign up_ch_prbssel_21 = up_ch_prbssel;
   assign up_ch_prbscntreset_21 = up_ch_prbscntreset;
@@ -3418,6 +3474,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_22 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_22 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_22 = up_ch_tx_precursor;
+  assign up_ch_loopback_22 = up_ch_loopback;
   assign up_ch_prbsforceerr_22 = up_ch_prbsforceerr;
   assign up_ch_prbssel_22 = up_ch_prbssel;
   assign up_ch_prbscntreset_22 = up_ch_prbscntreset;
@@ -3494,6 +3551,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_23 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_23 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_23 = up_ch_tx_precursor;
+  assign up_ch_loopback_23 = up_ch_loopback;
   assign up_ch_prbsforceerr_23 = up_ch_prbsforceerr;
   assign up_ch_prbssel_23 = up_ch_prbssel;
   assign up_ch_prbscntreset_23 = up_ch_prbscntreset;
@@ -3590,6 +3648,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_24 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_24 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_24 = up_ch_tx_precursor;
+  assign up_ch_loopback_24 = up_ch_loopback;
   assign up_ch_prbsforceerr_24 = up_ch_prbsforceerr;
   assign up_ch_prbssel_24 = up_ch_prbssel;
   assign up_ch_prbscntreset_24 = up_ch_prbscntreset;
@@ -3666,6 +3725,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_25 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_25 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_25 = up_ch_tx_precursor;
+  assign up_ch_loopback_25 = up_ch_loopback;
   assign up_ch_prbsforceerr_25 = up_ch_prbsforceerr;
   assign up_ch_prbssel_25 = up_ch_prbssel;
   assign up_ch_prbscntreset_25 = up_ch_prbscntreset;
@@ -3742,6 +3802,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_26 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_26 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_26 = up_ch_tx_precursor;
+  assign up_ch_loopback_26 = up_ch_loopback;
   assign up_ch_prbsforceerr_26 = up_ch_prbsforceerr;
   assign up_ch_prbssel_26 = up_ch_prbssel;
   assign up_ch_prbscntreset_26 = up_ch_prbscntreset;
@@ -3818,6 +3879,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_27 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_27 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_27 = up_ch_tx_precursor;
+  assign up_ch_loopback_27 = up_ch_loopback;
   assign up_ch_prbsforceerr_27 = up_ch_prbsforceerr;
   assign up_ch_prbssel_27 = up_ch_prbssel;
   assign up_ch_prbscntreset_27 = up_ch_prbscntreset;
@@ -3914,6 +3976,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_28 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_28 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_28 = up_ch_tx_precursor;
+  assign up_ch_loopback_28 = up_ch_loopback;
   assign up_ch_prbsforceerr_28 = up_ch_prbsforceerr;
   assign up_ch_prbssel_28 = up_ch_prbssel;
   assign up_ch_prbscntreset_28 = up_ch_prbscntreset;
@@ -3990,6 +4053,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_29 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_29 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_29 = up_ch_tx_precursor;
+  assign up_ch_loopback_29 = up_ch_loopback;
   assign up_ch_prbsforceerr_29 = up_ch_prbsforceerr;
   assign up_ch_prbssel_29 = up_ch_prbssel;
   assign up_ch_prbscntreset_29 = up_ch_prbscntreset;
@@ -4066,6 +4130,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_30 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_30 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_30 = up_ch_tx_precursor;
+  assign up_ch_loopback_30 = up_ch_loopback;
   assign up_ch_prbsforceerr_30 = up_ch_prbsforceerr;
   assign up_ch_prbssel_30 = up_ch_prbssel;
   assign up_ch_prbscntreset_30 = up_ch_prbscntreset;
@@ -4142,6 +4207,7 @@ module axi_adxcvr #(
   assign up_ch_tx_diffctrl_31 = up_ch_tx_diffctrl;
   assign up_ch_tx_postcursor_31 = up_ch_tx_postcursor;
   assign up_ch_tx_precursor_31 = up_ch_tx_precursor;
+  assign up_ch_loopback_31 = up_ch_loopback;
   assign up_ch_prbsforceerr_31 = up_ch_prbsforceerr;
   assign up_ch_prbssel_31 = up_ch_prbssel;
   assign up_ch_prbscntreset_31 = up_ch_prbscntreset;
@@ -4246,6 +4312,7 @@ module axi_adxcvr #(
     .FPGA_VOLTAGE(FPGA_VOLTAGE),
     .TX_OR_RX_N (TX_OR_RX_N),
     .QPLL_ENABLE (QPLL_ENABLE),
+    .LINK_OWNER_EXT (LINK_OWNER_EXT),
     .LPM_OR_DFE_N (LPM_OR_DFE_N),
     .RATE (RATE),
     .TX_DIFFCTRL (TX_DIFFCTRL),
@@ -4279,6 +4346,7 @@ module axi_adxcvr #(
     .up_ch_tx_diffctrl (up_ch_tx_diffctrl),
     .up_ch_tx_postcursor (up_ch_tx_postcursor),
     .up_ch_tx_precursor (up_ch_tx_precursor),
+    .up_ch_loopback (up_ch_loopback),
     .up_ch_sel (up_ch_sel),
     .up_ch_enb (up_ch_enb),
     .up_ch_addr (up_ch_addr),

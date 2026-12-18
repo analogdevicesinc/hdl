@@ -1,0 +1,11 @@
+#!/bin/bash
+
+SOURCE="axi_aurora_status_tb.v"
+SOURCE+=" ../axi_aurora_status.v"
+SOURCE+=" ../../common/up_axi.v"
+SOURCE+=" ../../util_cdc/sync_bits.v"
+SOURCE+=" ../../util_cdc/sync_event.v"
+SOURCE+=" ../../util_cdc/sync_gray.v"
+
+cd `dirname $0`
+source ../../common/tb/run_tb.sh

@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2014-2023 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2014-2023, 2026 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -50,6 +50,7 @@ module axi_adxcvr_up #(
   parameter   [15:0]  FPGA_VOLTAGE = 0,
   parameter   integer TX_OR_RX_N = 0,
   parameter   integer QPLL_ENABLE = 1,
+  parameter   integer LINK_OWNER_EXT = 0,
   parameter           LPM_OR_DFE_N = 1,
   parameter   [ 2:0]  RATE = 3'd0,
   parameter   [ 3:0]  TX_DIFFCTRL = 4'd8,
@@ -89,6 +90,7 @@ module axi_adxcvr_up #(
   output     [ 4:0]   up_ch_tx_diffctrl,
   output     [ 4:0]   up_ch_tx_postcursor,
   output     [ 4:0]   up_ch_tx_precursor,
+  output     [ 2:0]   up_ch_loopback,
   output     [ 7:0]   up_ch_sel,
   output              up_ch_enb,
   output     [11:0]   up_ch_addr,
@@ -135,7 +137,7 @@ module axi_adxcvr_up #(
 
   // parameters
 
-  localparam  [31:0]  VERSION = 32'h00110561;
+  localparam  [31:0]  VERSION = 32'h00110661;
 
   // internal registers
 
@@ -183,6 +185,7 @@ module axi_adxcvr_up #(
   reg             up_prbscntreset = 'd1;
   reg             up_prbsforceerr = 'd0;
   reg             up_bufstatus_rst = 'd1;
+  reg     [ 2:0]  up_loopback = 'd0;
 
   // internal signals
 
@@ -267,6 +270,7 @@ module axi_adxcvr_up #(
   assign up_ch_prbscntreset = up_prbscntreset;
   assign up_ch_prbsforceerr = up_prbsforceerr;
   assign up_ch_bufstatus_rst = up_bufstatus_rst;
+  assign up_ch_loopback = up_loopback;
 
   always @(negedge up_rstn or posedge up_clk) begin
     if (up_rstn == 0) begin
@@ -280,6 +284,7 @@ module axi_adxcvr_up #(
       up_prbssel <= 4'b0;
       up_prbscntreset <= 1'b1;
       up_prbsforceerr <= 1'b0;
+      up_loopback <= 3'd0;
     end else begin
       if ((up_wreq == 1'b1) && (up_waddr == 10'h008)) begin
         up_lpm_dfe_n <= up_wdata[12];
@@ -300,6 +305,9 @@ module axi_adxcvr_up #(
         up_prbssel <= up_wdata[3:0];
         up_prbscntreset <= up_wdata[8];
         up_prbsforceerr <= up_wdata[16];
+      end
+      if ((up_wreq == 1'b1) && (up_waddr == 10'h062)) begin
+        up_loopback <= up_wdata[2:0];
       end
     end
   end
@@ -510,7 +518,8 @@ module axi_adxcvr_up #(
 
   // xilinx specific
 
-  assign up_rparam_s[23:21] = 3'd0;
+  assign up_rparam_s[23:22] = 2'd0;
+  assign up_rparam_s[21:21] = (LINK_OWNER_EXT == 0) ? 1'b0 : 1'b1;
   assign up_rparam_s[20:20] = (QPLL_ENABLE == 0) ? 1'b0 : 1'b1;
   assign up_rparam_s[19:16] = XCVR_TYPE[3:0];
 
@@ -565,6 +574,7 @@ module axi_adxcvr_up #(
           10'h061: up_rdata_d <= {16'b0,
                                   7'b0,up_ch_prbserr,
                                   7'b0,up_ch_prbslocked};
+          10'h062: up_rdata_d <= {29'd0, up_loopback};
           default: up_rdata_d <= 32'd0;
         endcase
       end else begin
