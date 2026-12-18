@@ -158,7 +158,8 @@ module system_top #(
 );
 
   localparam      CLK_FWD_PAT = 8'h55;
-  localparam      SYNC_W = (ASYMMETRIC_A_B_MODE == 1)? 2 : RX_NUM_LINKS;
+  localparam      RX_SYNC_W = (ASYMMETRIC_A_B_MODE == 1)? 2 : RX_NUM_LINKS;
+  localparam      TX_SYNC_W = (ASYMMETRIC_A_B_MODE == 1)? 2 : TX_NUM_LINKS;
 
   // internal signals
 
@@ -184,8 +185,12 @@ module system_top #(
   wire    [ 3:0]    fsrc_trig_out;
   wire    [ 3:0]    adf4030_trig_channel;
   wire              adf4030_sysref;
-  wire [SYNC_W-1:0] tx_syncin;
-  wire [SYNC_W-1:0] rx_syncout;
+  wire [TX_SYNC_W-1:0] tx_syncin;
+  wire [RX_SYNC_W-1:0] rx_syncout;
+  wire [TX_NUM_LINKS-1:0] tx_sync_side_a;
+  wire [TX_NUM_LINKS-1:0] tx_sync_side_b;
+  wire [RX_NUM_LINKS-1:0] rx_sync_side_a;
+  wire [RX_NUM_LINKS-1:0] rx_sync_side_b;
 
   wire            clkin0;
   wire            clkin1;
@@ -280,15 +285,28 @@ module system_top #(
     .O (syncinb_a0_p),
     .OB (syncinb_a0_n));
 
-  IBUFDS i_ibufds_syncin1 (
-    .I (syncoutb_b0_p),
-    .IB (syncoutb_b0_n),
-    .O (tx_syncin[1]));
+  generate
+    if (TX_SYNC_W > 1) begin
+      IBUFDS i_ibufds_syncin1 (
+        .I (syncoutb_b0_p),
+        .IB (syncoutb_b0_n),
+        .O (tx_syncin[1]));
+    end
+  endgenerate
 
-  OBUFDS i_obufds_syncout1 (
-    .I (rx_syncout[1]),
-    .O (syncinb_b0_p),
-    .OB (syncinb_b0_n));
+  generate
+    if (RX_SYNC_W > 1) begin
+      OBUFDS i_obufds_syncout1 (
+        .I (rx_syncout[1]),
+        .O (syncinb_b0_p),
+        .OB (syncinb_b0_n));
+    end else begin
+      OBUFDS i_obufds_syncout1 (
+        .I (1'b1),
+        .O (syncinb_b0_p),
+        .OB (syncinb_b0_n));
+    end
+  endgenerate
 
   BUFG i_rx_device_clk (
     .I (clkin0),
@@ -372,6 +390,18 @@ module system_top #(
       assign sysref_loc = sysref;
     else
       assign sysref_loc = 0;
+  endgenerate
+
+  // In asymmetric mode, we have one SYNC signal per side, per direction (TX or RX).
+  // In non-asymmetric mode, we have just one side (A), with up to 2 links for it
+  // (depending on TX_NUM_LINKS/RX_NUM_LINKS).
+  assign tx_sync_side_a = (ASYMMETRIC_A_B_MODE == 1) ? tx_syncin[0] : tx_syncin;
+  assign tx_sync_side_b = (ASYMMETRIC_A_B_MODE == 1) ? tx_syncin[1] : {TX_NUM_LINKS{1'b0}};
+  assign rx_syncout[0] = rx_sync_side_a[0];
+  generate
+    if (RX_SYNC_W > 1) begin
+      assign rx_syncout[1] = (ASYMMETRIC_A_B_MODE == 1) ? rx_sync_side_b[0] : rx_sync_side_a[1];
+    end
   endgenerate
 
   // trigger_generator trig_i (
@@ -605,10 +635,10 @@ module system_top #(
     .hsci_vtc_rdy_bsc_rx (hsci_vtc_rdy_bsc_rx),
     .hsci_dly_rdy_bsc_rx (hsci_dly_rdy_bsc_rx),
 
-    .rx_sync_0 (rx_syncout[0]),
-    .tx_sync_0 (tx_syncin[0]),
-    .rx_sync_12 (rx_syncout[1]),
-    .tx_sync_12 (tx_syncin[1]),
+    .rx_sync_0 (rx_sync_side_a),
+    .tx_sync_0 (tx_sync_side_a),
+    .rx_sync_12 (rx_sync_side_b),
+    .tx_sync_12 (tx_sync_side_b),
     .adf4030_bsync_p (sysref_in_p),
     .adf4030_bsync_n (sysref_in_n),
     .adf4030_clk (rx_device_clk),

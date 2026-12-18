@@ -500,7 +500,7 @@ if {$ADI_PHY_SEL} {
   create_bd_port -dir O rx_sync_12
   create_bd_port -dir I tx_sync_12
   create_bd_port -dir O -from [expr $RX_NUM_LINKS - 1] -to 0 rx_sync_0
-  create_bd_port -dir I -from [expr $RX_NUM_LINKS - 1] -to 0 tx_sync_0
+  create_bd_port -dir I -from [expr $TX_NUM_LINKS - 1] -to 0 tx_sync_0
 
   set REF_CLK_RATE $ad_project_params(REF_CLK_RATE)
   set CONSECUTIVE_QUAD_MODE [expr { $ASYMMETRIC_A_B_MODE == 1 ? true : false }]
@@ -844,7 +844,7 @@ if {$ADI_PHY_SEL} {
     if {$JESD_MODE == "8B10B"} {
     ad_connect axi_apollo_rx_b_jesd/phy_en_char_align jesd204_phy_b/en_char_align
     ad_connect axi_apollo_rx_b_jesd/sync rx_sync_12
-    ad_connect axi_apollo_tx_b_jesd/sync tx_sync_0
+    ad_connect axi_apollo_tx_b_jesd/sync tx_sync_12
     }
   }
 
