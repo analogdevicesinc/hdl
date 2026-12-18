@@ -44,7 +44,13 @@ module up_adc_channel #(
   parameter   USERPORTS_DISABLE = 0,
   parameter   DATAFORMAT_DISABLE = 0,
   parameter   DCFILTER_DISABLE = 0,
-  parameter   IQCORRECTION_DISABLE = 0
+  parameter   IQCORRECTION_DISABLE = 0,
+  // 1: clearing the PN err/oos flags is synchronised with the adc_clk domain.
+  //    The clear request makes a round trip through up_xfer_cntrl (up -> adc) and
+  //    up_xfer_status (adc -> up), so no stale value still in the CDC pipeline can
+  //    set the flags again. Status register bit 3 is the busy flag, set until the
+  //    round trip is done. The flags are not updated while the round trip is running.
+  parameter   PN_CLEAR_SYNC = 0
 ) (
 
   // adc interface
@@ -122,6 +128,9 @@ module up_adc_channel #(
   reg             up_adc_pn_err_int = 'd0;
   reg             up_adc_pn_oos_int = 'd0;
   reg             up_adc_or_int = 'd0;
+  reg     [ 1:0]  up_pn_state = 'd0;
+  reg             up_pn_pending = 'd0;
+  reg             up_pn_c = 'd0;
   reg     [15:0]  up_adc_dcfilt_offset = 'd0;
   reg     [15:0]  up_adc_dcfilt_coeff = 'd0;
   reg     [15:0]  up_adc_iqcor_coeff_1 = 'd0;
@@ -150,6 +159,15 @@ module up_adc_channel #(
   wire            up_adc_crc_err_s;
   wire            up_adc_pn_err_s;
   wire            up_adc_pn_oos_s;
+  wire            up_pn_e_s;
+  wire            adc_pn_c_s;
+  wire            up_pn_clr_s;
+  wire            up_pn_busy_s;
+  wire            up_pn_set_en_s;
+
+  localparam      PN_IDLE = 2'd0; // flags follow the status transfer
+  localparam      PN_SENT = 2'd1; // clear sent, waiting for the echo
+  localparam      PN_REL  = 2'd2; // clear released, waiting for the echo to drop
   wire            up_adc_or_s;
   wire    [31:0]  up_adc_read_data_s;
   wire    [ 7:0]  up_adc_status_header_s;
@@ -204,6 +222,55 @@ module up_adc_channel #(
         up_adc_lb_enb <= up_wdata[11];
         up_adc_pn_sel <= up_wdata[10];
       end
+    end
+  end
+
+  // clear request: write to the status register with the err or oos bit set
+  assign up_pn_clr_s = (PN_CLEAR_SYNC == 1) && (up_wreq_s == 1'b1) &&
+                       (up_waddr[3:0] == 4'h1) && (up_wdata[2:1] != 2'b00);
+  assign up_pn_busy_s = (up_pn_state != PN_IDLE);
+  // the status values in the CDC pipeline are stale until the round trip is done
+  assign up_pn_set_en_s = (up_pn_clr_s == 1'b0) && (up_pn_state == PN_IDLE);
+
+  // PN clear round trip. The clear request (up_pn_c) goes to the adc side through
+  // up_xfer_cntrl and comes back unchanged through up_xfer_status, which ORs the value
+  // over its transfer window. The flags stay blocked until the request returns and is
+  // released again: the echo only reads 0 when a whole transfer window started after the
+  // release, so the flags are only updated with results that are newer than the clear.
+  always @(posedge up_clk) begin
+    if (up_rstn == 1'b0) begin
+      up_pn_state <= PN_IDLE;
+      up_pn_pending <= 1'b0;
+      up_pn_c <= 1'b0;
+    end else if (PN_CLEAR_SYNC == 1) begin
+      if ((up_pn_clr_s == 1'b1) && (up_pn_state != PN_IDLE)) begin
+        up_pn_pending <= 1'b1;
+      end
+      case (up_pn_state)
+        PN_IDLE: begin
+          if (up_pn_clr_s == 1'b1) begin
+            up_pn_c <= 1'b1;
+            up_pn_state <= PN_SENT;
+          end
+        end
+        PN_SENT: begin
+          if (up_pn_e_s == 1'b1) begin
+            up_pn_c <= 1'b0;
+            up_pn_state <= PN_REL;
+          end
+        end
+        default: begin
+          if (up_pn_e_s == 1'b0) begin
+            if ((up_pn_pending == 1'b1) || (up_pn_clr_s == 1'b1)) begin
+              up_pn_pending <= 1'b0;
+              up_pn_c <= 1'b1;
+              up_pn_state <= PN_SENT;
+            end else begin
+              up_pn_state <= PN_IDLE;
+            end
+          end
+        end
+      endcase
     end
   end
 
@@ -285,12 +352,12 @@ module up_adc_channel #(
       end else if ((up_wreq_s == 1'b1) && (up_waddr[3:0] == 4'h1)) begin
         up_adc_crc_err_int <= up_adc_crc_err_int & ~up_wdata[12];
       end
-      if (up_adc_pn_err_s == 1'b1) begin
+      if ((up_adc_pn_err_s == 1'b1) && (up_pn_set_en_s == 1'b1)) begin
         up_adc_pn_err_int <= 1'b1;
       end else if ((up_wreq_s == 1'b1) && (up_waddr[3:0] == 4'h1)) begin
         up_adc_pn_err_int <= up_adc_pn_err_int & ~up_wdata[2];
       end
-      if (up_adc_pn_oos_s == 1'b1) begin
+      if ((up_adc_pn_oos_s == 1'b1) && (up_pn_set_en_s == 1'b1)) begin
         up_adc_pn_oos_int <= 1'b1;
       end else if ((up_wreq_s == 1'b1) && (up_waddr[3:0] == 4'h1)) begin
         up_adc_pn_oos_int <= up_adc_pn_oos_int & ~up_wdata[1];
@@ -422,7 +489,9 @@ module up_adc_channel #(
                                   up_adc_iqcor_enb, up_adc_dcfilt_enb,
                                   1'd0, up_adc_dfmt_se, up_adc_dfmt_type, up_adc_dfmt_enable,
                                   2'd0, up_adc_pn_type, up_adc_enable};
-          4'h1: up_rdata_int <= { 19'd0, up_adc_crc_err_int, up_adc_status_header_s, 1'd0, up_adc_pn_err_int, up_adc_pn_oos_int, up_adc_or_int};
+          4'h1: up_rdata_int <= { 19'd0, up_adc_crc_err_int, up_adc_status_header_s,
+                                  up_pn_busy_s, up_adc_pn_err_int, up_adc_pn_oos_int,
+                                  up_adc_or_int};
           4'h2: up_rdata_int <= { up_adc_read_data_s};
           4'h4: up_rdata_int <= { up_adc_dcfilt_offset, up_adc_dcfilt_coeff};
           4'h5: up_rdata_int <= { up_adc_iqcor_coeff_1, up_adc_iqcor_coeff_2};
@@ -475,7 +544,7 @@ module up_adc_channel #(
   // adc control & status
 
   up_xfer_cntrl #(
-    .DATA_WIDTH(81)
+    .DATA_WIDTH(82)
   ) i_xfer_cntrl (
     .up_rstn (up_rstn),
     .up_clk (up_clk),
@@ -491,7 +560,8 @@ module up_adc_channel #(
                       up_adc_iqcor_coeff_tc_2,
                       up_adc_pnseq_sel_m,
                       up_adc_data_sel_m,
-                      up_adc_softspan_s}),
+                      up_adc_softspan_s,
+                      up_pn_c}),
     .up_xfer_done (),
     .d_rst (adc_rst),
     .d_clk (adc_clk),
@@ -507,10 +577,11 @@ module up_adc_channel #(
                       adc_iqcor_coeff_2,
                       adc_pnseq_sel,
                       adc_data_sel,
-                      adc_softspan}));
+                      adc_softspan,
+                      adc_pn_c_s}));
 
   up_xfer_status #(
-    .DATA_WIDTH(44)
+    .DATA_WIDTH(45)
   ) i_xfer_status (
     .up_rstn (up_rstn),
     .up_clk (up_clk),
@@ -519,7 +590,8 @@ module up_adc_channel #(
                       up_adc_pn_err_s,
                       up_adc_pn_oos_s,
                       up_adc_or_s,
-                      up_adc_read_data_s}),
+                      up_adc_read_data_s,
+                      up_pn_e_s}),
     .d_rst (adc_rst),
     .d_clk (adc_clk),
     .d_data_status ({ adc_status_header,
@@ -527,6 +599,7 @@ module up_adc_channel #(
                       adc_pn_err,
                       adc_pn_oos,
                       adc_or,
-                      adc_read_data}));
+                      adc_read_data,
+                      adc_pn_c_s}));
 
 endmodule

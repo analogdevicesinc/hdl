@@ -271,7 +271,8 @@ module axi_adrv9001_rx_channel #(
     .USERPORTS_DISABLE(1),
     .DATAFORMAT_DISABLE(DATAFORMAT_DISABLE),
     .DCFILTER_DISABLE(DCFILTER_DISABLE),
-    .IQCORRECTION_DISABLE(IQCORRECTION_DISABLE)
+    .IQCORRECTION_DISABLE(IQCORRECTION_DISABLE),
+    .PN_CLEAR_SYNC(1)
   ) i_up_adc_channel (
     .adc_clk (adc_clk),
     .adc_rst (adc_rst),
