@@ -148,10 +148,67 @@ the AXI_ADXCVR eye scan and DRP access do not work in this build.
 Results
 -------------------------------------------------------------------------------
 
-Measured on 2026-12-17 on a ZCU102 rev 1.0. The SFP+ cages turned out to be
-cabled to a 4x SFP+ breakout into a 10GBASE-R NIC, not SFP0 to SFP1: the four
-SFP EEPROMs read the same cable serial number. So the A-to-B link was not
-measured. Each core reaches ``lane_up`` on the NIC signal but never
+Cross-link over a direct-attach cable
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Measured on 2026-12-17 on a ZCU102 rev 1.0 with a 1 m passive SFP28
+direct-attach copper cable between SFP0 and SFP1, so core A transmits to core
+B and core B to core A (``loopback`` = 0 on both AXI_ADXCVR). Holding the
+``pma_init`` of either core drops the channel of the other one, which shows
+the data goes through the cable.
+
+.. list-table::
+   :header-rows: 1
+
+   * - LANE_RATE [Gbps]
+     - Payload soak, 10 min (A, B)
+     - GT PRBS31 (A to B, B to A)
+     - Eye A, error-free (1e-12) [UI, mV]
+     - Eye B, error-free (1e-12) [UI, mV]
+   * - 6.25
+     - 0 errors, 0 drops, 5.7e10 words each
+     - locked, 0 errors in 60 s
+     - 0.677, 201.0 (0.648, 187.2)
+     - 0.692, 202.5 (0.683, 191.3)
+   * - 10.3125
+     - 0 errors, 0 drops, 9.4e10 words each
+     - locked, 0 errors in 60 s
+     - 0.615, 178.5 (0.576, 165.2)
+     - 0.585, 169.5 (0.558, 155.5)
+   * - 12.5
+     - 0 errors, 0 drops, 1.1e11 words each
+     - locked, 0 errors in 60 s
+     - 0.615, 166.5 (0.563, 141.6)
+     - 0.615, 163.5 (0.607, 138.2)
+
+* Both eye scans (``--prescale 6``, lane 0, DFE, 1.5 mV per code) ran at the
+  same time inside the payload soak. ``channel_up`` stayed 1 and
+  ``link_drops``, ``soft_errors``, ``hard_errors`` and ``payload_errors``
+  stayed 0. At 6.25 Gbps a scan takes about 10 min, so the eye of core B was
+  taken again on its own with a longer ``--timeout``.
+* GT PRBS31: each checker checks the generator of the other core. One error
+  inject adds 2 to RX_PRBS_ERR_CNT of the other core at every rate, and a
+  counter reset clears the counter of its own core only. Setting PRBS back to
+  0 brings both channels up in about 2 s with no ``pma_init``.
+* After boot, ``gt_recoveries`` and ``link_drops`` read 1 on both cores: the
+  GT reset recovery relocked the PLL after Linux set up the Si570 reference
+  clock.
+* Core A carries the shared logic, so core B runs from the QPLL of core A.
+  While ``pma_init`` of core A is held, ``gt_pll_lock`` of core B is 0 and the
+  GT reset recovery of core B pulses its ``pma_init`` about every 0.17 s
+  (2^24 ``up_clk`` cycles at 100 MHz) until the QPLL locks again; ``gt_recoveries`` of
+  core B counts those pulses.
+* Software used: HDL bitstreams built at commit ``e32b04d44``, Linux
+  ``6.12.0-zynqmp-27905-g4dae738f658c``, jesd-eye-scan-gtk ``ea61f4d``, with
+  the same boot files as below.
+
+Near-end PMA loopback
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Measured on 2026-12-17 on a ZCU102 rev 1.0, before the cable was installed.
+The SFP+ cages were then cabled to a 4x SFP+ breakout into a 10GBASE-R NIC:
+the four SFP EEPROMs read the same cable serial number. So the A-to-B link
+was not measured in this run. Each core reaches ``lane_up`` on the NIC signal but never
 ``channel_up``. All the numbers below are with each core in near-end PMA
 loopback (``loopback`` = 2 on its AXI_ADXCVR).
 
