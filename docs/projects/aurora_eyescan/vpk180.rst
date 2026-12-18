@@ -188,7 +188,78 @@ Both outputs are 0 after reset: module out of reset, high power mode.
 Hardware results
 -------------------------------------------------------------------------------
 
-Measured on 2026-12-17 on a VPK180 Rev.A with a QSFP-DD loopback module in
+With the GT reset fixes
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Measured on 2026-12-18 on the same board and loopback module as the first
+measurements below, with the ``gt_pll_lock`` and GT PRBS reset fixes in this
+design and the ``axi-aurora-status`` driver that waits for the quad after a
+GT reset. One SD boot per lane rate.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Check
+     - 10.3125 Gbps
+     - 12.5 Gbps
+     - 25.78125 Gbps
+   * - After boot: ``gt_pll_lock``, ``gt_recoveries``, lanes up
+     - 1, 0, 4
+     - 1, 0, 4
+     - 1, 0, 4
+   * - Payload soak, 601 s: payload, soft and hard errors, link drops
+     - **770**, 0, 0, 0
+     - 0, 0, 0, 0
+     - 0, 0, 0, 0
+   * - GT PRBS-31 errors over 60.7 s, lanes 0 to 3
+     - 0, 0, 0, **23** (3.4e-11)
+     - 0, 0, 0, 0 (< 3.7e-12)
+     - 0, 0, 0, 0 (< 1.8e-12)
+   * - One injected error (``laneN_gt_prbs_error_inject``)
+     - counted once on each lane
+     - counted once on each lane
+     - counted once on each lane
+   * - PRBS select back to 0: ``gt_recoveries`` increment, channel up after,
+       quad attributes return ``-EAGAIN`` for
+     - 1, 4.1 s, 4.0 s
+     - 1, 4.1 s, 4.0 s
+     - 1, 4.1 s, 4.0 s
+
+At 12.5 and 25.78125 Gbps the link was free of errors after the PRBS test and
+its GT reset. Software no longer needs a ``pma_init`` pulse after a GT PRBS
+test, and ``gt_pll_lock`` reads 1 with the link up.
+
+Known issue: 10.3125 Gbps
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+At 10.3125 Gbps the link comes up on all four lanes after every GT reset, but
+often with a low error rate that the GT reset recovery does not see (the LCPLL
+is locked and the resets are done). In ten GT resets in a row (each a PRBS
+select back to 0), each followed by 10 s of payload and 10 s of GT PRBS-31:
+
+* the payload had errors after 7 of the 10 resets: 2 to 12 words after 5 of
+  them, and 9.7 k and 23.5 k words, with 303 and 759 soft error cycles,
+  after the other 2;
+* the GT PRBS-31 checker counted errors on lane 0 or lane 3 after 3 of the
+  10 resets (6, 1 and 121 errors);
+* only one reset left the link with neither payload nor PRBS errors;
+* the first ``laneN_gt_eq_codes`` word (register 0x0887, adaptation loop
+  0x08) was between 0x00 and 0x5B on every lane, against 0x7D to 0xA6 at
+  12.5 Gbps after boot.
+
+After the first PRBS test of the run in the table, the link had
+61 k soft error cycles and 2.2 M payload word errors.
+
+The receiver settings of the transceiver wizard are the same at all three
+rates (auto equalization, 20 dB insertion loss at Nyquist), and the generated
+channel equalizer and adaptation attributes are identical at 10.3125 and
+12.5 Gbps. The cause is not known yet. Use 12.5 or 25.78125 Gbps for link
+tests on this board.
+
+First measurements
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Before the GT reset fixes. Measured on 2026-12-17 on a VPK180 Rev.A with a QSFP-DD loopback module in
 QSFPDD3 (J355). Each lane rate was booted from SD with its own ``BOOT.BIN``
 (the ``system_top.pdi`` of that build, plus the A72 U-Boot device tree, TF-A
 and U-Boot of the ADI 2026_R1 VPK180 boot files) and the ADI Linux kernel with
