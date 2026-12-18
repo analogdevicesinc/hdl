@@ -33,4 +33,12 @@ LIB_DEPS += util_pack/util_upack2
 LIB_DEPS += xilinx/axi_adxcvr
 LIB_DEPS += xilinx/util_adxcvr
 
+OPEN_ETH_MAC ?= 0
+
+ifeq ($(OPEN_ETH_MAC), 1)
+	M_DEPS += ../../common/vcu118/vcu118_system_constr_open_eth.xdc
+
+	LIB_DEPS += axi_eth_mac_1g
+endif
+
 include ../../scripts/project-xilinx.mk

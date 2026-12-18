@@ -27,6 +27,12 @@ The overwritable parameters from the environment are:
 - [RX/TX]_JESD_L - [RX/TX] number of lanes per link
 - [RX/TX]_JESD_S - [RX/TX] number of samples per converter per frame
 
+#### Ethernet MAC
+
+- OPEN_ETH_MAC - The 1G Ethernet MAC of the base design
+  - 0 - AXI Ethernet Subsystem (default); the bitstream requires a Tri-Mode Ethernet MAC license
+  - 1 - [axi_eth_mac_1g](https://analogdevicesinc.github.io/hdl/library/axi_eth_mac_1g/index.html); no license required. The [Corundum](https://github.com/analogdevicesinc/hdl/blob/main/library/corundum/Readme.md) repository must be cloned next to the HDL repository, and the device tree must describe the Ethernet core as shown in the documentation of the IP
+
 #### XCVR build parameters
 
 - PLL_TYPE - The PLL used for driving the XCVR link [CPLL/QPLL0/QPLL1]
