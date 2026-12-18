@@ -94,7 +94,10 @@ ad_ip_files axi_adrv9001 [list\
 # parameters
 
 ad_ip_parameter ID INTEGER 0
-ad_ip_parameter CMOS_LVDS_N INTEGER 0
+ad_ip_parameter RX1_CMOS_LVDS_N INTEGER 0
+ad_ip_parameter RX2_CMOS_LVDS_N INTEGER 0
+ad_ip_parameter TX1_CMOS_LVDS_N INTEGER 0
+ad_ip_parameter TX2_CMOS_LVDS_N INTEGER 0
 ad_ip_parameter IO_DELAY_GROUP STRING {dev_if_delay_group}
 ad_ip_parameter EN_RX_MCS_TO_STRB_M INTEGER 0
 ad_ip_parameter ENABLE_REF_CLK_MON INTEGER 0
@@ -232,7 +235,10 @@ add_interface_port tdd_if tdd_sync tdd_sync_in Input 1
 
 proc axi_adrv9001_elab {} {
   set m_fpga_technology [get_parameter_value "FPGA_TECHNOLOGY"]
-  set m_cmos_lvds_n [get_parameter_value "CMOS_LVDS_N"]
+  set m_rx1_cmos_lvds_n [get_parameter_value "RX1_CMOS_LVDS_N"]
+  set m_rx2_cmos_lvds_n [get_parameter_value "RX2_CMOS_LVDS_N"]
+  set m_tx1_cmos_lvds_n [get_parameter_value "TX1_CMOS_LVDS_N"]
+  set m_tx2_cmos_lvds_n [get_parameter_value "TX2_CMOS_LVDS_N"]
 
   add_hdl_instance adrv9001_gpio_in altera_gpio
   set_instance_parameter_value adrv9001_gpio_in {DEVICE_FAMILY} {Arria 10}
@@ -254,8 +260,7 @@ proc axi_adrv9001_elab {} {
   set_interface_property device_if associatedClock none
   set_interface_property device_if associatedReset none
 
-  if {$m_cmos_lvds_n == 1} {
-
+  if {$m_rx1_cmos_lvds_n == 1} {
     add_interface_port device_if rx1_dclk_in_p_dclk_in     rx1_dclk_in_p_dclk_in     Input 1
     add_interface_port device_if rx1_idata_in_n_idata0     rx1_idata_in_n_idata0     Input 1
     add_interface_port device_if rx1_idata_in_p_idata1     rx1_idata_in_p_idata1     Input 1
@@ -263,7 +268,9 @@ proc axi_adrv9001_elab {} {
     add_interface_port device_if rx1_qdata_in_p_qdata3     rx1_qdata_in_p_qdata3     Input 1
     add_interface_port device_if rx1_strobe_in_p_strobe_in rx1_strobe_in_p_strobe_in Input 1
     add_interface_port device_if rx1_enable                rx1_enable                Output 1
+  }
 
+  if {$m_rx2_cmos_lvds_n == 1} {
     add_interface_port device_if rx2_dclk_in_p_dclk_in     rx2_dclk_in_p_dclk_in     Input 1
     add_interface_port device_if rx2_idata_in_n_idata0     rx2_idata_in_n_idata0     Input 1
     add_interface_port device_if rx2_idata_in_p_idata1     rx2_idata_in_p_idata1     Input 1
@@ -271,7 +278,9 @@ proc axi_adrv9001_elab {} {
     add_interface_port device_if rx2_qdata_in_p_qdata3     rx2_qdata_in_p_qdata3     Input 1
     add_interface_port device_if rx2_strobe_in_p_strobe_in rx2_strobe_in_p_strobe_in Input 1
     add_interface_port device_if rx2_enable                rx2_enable                Output 1
+  }
 
+  if {$m_tx1_cmos_lvds_n == 1} {
     add_interface_port device_if tx1_dclk_out_p_dclk_out     tx1_dclk_out_p_dclk_out     Output 1
     add_interface_port device_if tx1_dclk_in_p_dclk_in       tx1_dclk_in_p_dclk_in       Input 1
     add_interface_port device_if tx1_idata_out_n_idata0      tx1_idata_out_n_idata0      Output 1
@@ -280,7 +289,9 @@ proc axi_adrv9001_elab {} {
     add_interface_port device_if tx1_qdata_out_p_qdata3      tx1_qdata_out_p_qdata3      Output 1
     add_interface_port device_if tx1_strobe_out_p_strobe_out tx1_strobe_out_p_strobe_out Output 1
     add_interface_port device_if tx1_enable                  tx1_enable                  Output 1
+  }
 
+  if {$m_tx2_cmos_lvds_n == 1} {
     add_interface_port device_if tx2_dclk_out_p_dclk_out     tx2_dclk_out_p_dclk_out     Output 1
     add_interface_port device_if tx2_dclk_in_p_dclk_in       tx2_dclk_in_p_dclk_in       Input 1
     add_interface_port device_if tx2_idata_out_n_idata0      tx2_idata_out_n_idata0      Output 1

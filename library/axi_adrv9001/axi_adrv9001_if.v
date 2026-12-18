@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2020-2025 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2020-2026 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -36,10 +36,14 @@
 `timescale 1ns/100ps
 
 module axi_adrv9001_if #(
-  parameter CMOS_LVDS_N = 0,
+  parameter RX1_CMOS_LVDS_N = 0,
+  parameter RX2_CMOS_LVDS_N = 0,
+  parameter TX1_CMOS_LVDS_N = 0,
+  parameter TX2_CMOS_LVDS_N = 0,
   parameter FPGA_TECHNOLOGY = 0,
   parameter EN_RX_MCS_TO_STRB_M = 0,
-  parameter NUM_LANES = 3,
+  parameter RX1_NUM_LANES = 3,
+  parameter RX2_NUM_LANES = 3,
   parameter DRP_WIDTH = 5,
   parameter RX_USE_BUFG = 0,
   parameter TX_USE_BUFG = 0,
@@ -108,13 +112,13 @@ module axi_adrv9001_if #(
 
   input             up_clk,
 
-  input   [NUM_LANES-1:0]           up_rx1_dld,
-  input   [DRP_WIDTH*NUM_LANES-1:0] up_rx1_dwdata,
-  output  [DRP_WIDTH*NUM_LANES-1:0] up_rx1_drdata,
+  input   [RX1_NUM_LANES-1:0]           up_rx1_dld,
+  input   [DRP_WIDTH*RX1_NUM_LANES-1:0] up_rx1_dwdata,
+  output  [DRP_WIDTH*RX1_NUM_LANES-1:0] up_rx1_drdata,
 
-  input   [NUM_LANES-1:0]           up_rx2_dld,
-  input   [DRP_WIDTH*NUM_LANES-1:0] up_rx2_dwdata,
-  output  [DRP_WIDTH*NUM_LANES-1:0] up_rx2_drdata,
+  input   [RX2_NUM_LANES-1:0]           up_rx2_dld,
+  input   [DRP_WIDTH*RX2_NUM_LANES-1:0] up_rx2_dwdata,
+  output  [DRP_WIDTH*RX2_NUM_LANES-1:0] up_rx2_drdata,
 
   // upper layer data interface
 
@@ -174,7 +178,8 @@ module axi_adrv9001_if #(
 );
 
   // Tx has an extra lane to drive the clock
-  localparam TX_NUM_LANES = NUM_LANES + 1;
+  localparam TX1_NUM_LANES = (TX1_CMOS_LVDS_N ? 5 : 3) + 1;
+  localparam TX2_NUM_LANES = (TX2_CMOS_LVDS_N ? 5 : 3) + 1;
 
   wire        adc_1_clk_div;
   wire  [7:0] adc_1_data_0;
@@ -221,10 +226,10 @@ module axi_adrv9001_if #(
   if (DISABLE_RX1_SSI == 0) begin
 
     adrv9001_rx #(
-      .CMOS_LVDS_N (CMOS_LVDS_N),
+      .CMOS_LVDS_N (RX1_CMOS_LVDS_N),
       .FPGA_TECHNOLOGY (FPGA_TECHNOLOGY),
       .EN_RX_MCS_TO_STRB_M (EN_RX_MCS_TO_STRB_M),
-      .NUM_LANES (NUM_LANES),
+      .NUM_LANES (RX1_NUM_LANES),
       .DRP_WIDTH (DRP_WIDTH),
       .IODELAY_CTRL (IODELAY_CTRL),
       .IODELAY_ENABLE (IODELAY_ENABLE),
@@ -267,7 +272,7 @@ module axi_adrv9001_if #(
       .mssi_sync (mssi_sync));
 
     adrv9001_rx_link #(
-      .CMOS_LVDS_N (CMOS_LVDS_N)
+      .CMOS_LVDS_N (RX1_CMOS_LVDS_N)
     ) i_rx_1_link (
       .adc_rst (rx1_if_rst),
       .adc_clk_div (adc_1_clk_div),
@@ -301,10 +306,10 @@ module axi_adrv9001_if #(
 
   if (DISABLE_RX2_SSI == 0) begin
     adrv9001_rx #(
-      .CMOS_LVDS_N (CMOS_LVDS_N),
+      .CMOS_LVDS_N (RX2_CMOS_LVDS_N),
       .FPGA_TECHNOLOGY (FPGA_TECHNOLOGY),
       .EN_RX_MCS_TO_STRB_M (EN_RX_MCS_TO_STRB_M),
-      .NUM_LANES (NUM_LANES),
+      .NUM_LANES (RX2_NUM_LANES),
       .DRP_WIDTH (DRP_WIDTH),
       .IODELAY_CTRL (DISABLE_RX1_SSI),
       .IODELAY_ENABLE (IODELAY_ENABLE),
@@ -345,7 +350,7 @@ module axi_adrv9001_if #(
       .mssi_sync (mssi_sync));
 
     adrv9001_rx_link #(
-      .CMOS_LVDS_N (CMOS_LVDS_N)
+      .CMOS_LVDS_N (RX2_CMOS_LVDS_N)
     ) i_rx_2_link (
       .adc_rst (rx2_if_rst),
       .adc_clk_div (adc_2_clk_div),
@@ -389,8 +394,8 @@ module axi_adrv9001_if #(
     end
 
   adrv9001_tx #(
-    .CMOS_LVDS_N (CMOS_LVDS_N),
-    .NUM_LANES (TX_NUM_LANES),
+    .CMOS_LVDS_N (TX1_CMOS_LVDS_N),
+    .NUM_LANES (TX1_NUM_LANES),
     .FPGA_TECHNOLOGY (FPGA_TECHNOLOGY),
     .USE_BUFG (TX_USE_BUFG),
     .USE_RX_CLK_FOR_TX (USE_RX_CLK_FOR_TX1)
@@ -430,7 +435,7 @@ module axi_adrv9001_if #(
     .mssi_sync (mssi_sync));
 
   adrv9001_tx_link #(
-    .CMOS_LVDS_N (CMOS_LVDS_N),
+    .CMOS_LVDS_N (TX1_CMOS_LVDS_N),
     .CLK_DIV_IS_FAST_CLK (FPGA_TECHNOLOGY >= 100)
   ) i_tx_1_link (
     .dac_clk_div (dac_1_clk_div),
@@ -477,8 +482,8 @@ module axi_adrv9001_if #(
     end
 
     adrv9001_tx #(
-      .CMOS_LVDS_N (CMOS_LVDS_N),
-      .NUM_LANES (TX_NUM_LANES),
+      .CMOS_LVDS_N (TX2_CMOS_LVDS_N),
+      .NUM_LANES (TX2_NUM_LANES),
       .FPGA_TECHNOLOGY (FPGA_TECHNOLOGY),
       .USE_BUFG (TX_USE_BUFG),
       .USE_RX_CLK_FOR_TX (USE_RX_CLK_FOR_TX2)
@@ -515,7 +520,7 @@ module axi_adrv9001_if #(
       .mssi_sync (mssi_sync));
 
     adrv9001_tx_link #(
-      .CMOS_LVDS_N (CMOS_LVDS_N),
+      .CMOS_LVDS_N (TX2_CMOS_LVDS_N),
       .CLK_DIV_IS_FAST_CLK (FPGA_TECHNOLOGY >= 100)
     ) i_tx_2_link (
       .dac_clk_div (dac_2_clk_div),

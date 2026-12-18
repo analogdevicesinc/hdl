@@ -753,6 +753,16 @@ The status header sent by the ADC.(compatible with AD7768/AD7768-4/AD777x).
 ENDFIELD
 
 FIELD
+[3] 0x00000000
+PN_CLEAR_BUSY
+RO
+Set while a PN_ERR/PN_OOS clear is synchronised with the ADC clock domain, PN_ERR and
+PN_OOS are not updated until it is cleared. Software must wait for this bit to be cleared
+after clearing PN_ERR/PN_OOS and before reading them. Only implemented by cores that enable
+PN_CLEAR_SYNC (e.g. axi_adrv9001), reads 0 otherwise.
+ENDFIELD
+
+FIELD
 [2] 0x00000000
 PN_ERR
 RW1C
