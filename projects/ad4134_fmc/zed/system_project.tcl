@@ -36,7 +36,12 @@ source ../../../scripts/adi_env.tcl
 source $ad_hdl_dir/projects/scripts/adi_project_xilinx.tcl
 source $ad_hdl_dir/projects/scripts/adi_board.tcl
 
-adi_project ad4134_fmc_zed
+# DAISY_CHAIN - AD4134 data interface format
+#   0 = quad-channel parallel, 4 DOUT lines (default)
+#   1 = single-channel daisy chain, all 4 channels on DOUT0
+
+adi_project ad4134_fmc_zed 0 [list \
+  DAISY_CHAIN [get_env_param DAISY_CHAIN 0] ]
 
 adi_project_files ad4134_fmc_zed [list \
     "$ad_hdl_dir/library/common/ad_iobuf.v" \

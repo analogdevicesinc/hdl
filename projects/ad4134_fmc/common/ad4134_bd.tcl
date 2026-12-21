@@ -32,7 +32,19 @@
 ## THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ###############################################################################
 
-set NUM_OF_SDI 4
+# DAISY_CHAIN = 0 : quad-channel parallel, 4 DOUT lines
+# DAISY_CHAIN = 1 : single-channel daisy chain, all 4 channels on DOUT0
+#                   (4 x 32 bit per ODR on one line, so the ODR period grows)
+
+set DAISY_CHAIN $ad_project_params(DAISY_CHAIN)
+
+if {$DAISY_CHAIN == 1} {
+  set NUM_OF_SDI 1
+  set odr_period 600
+} else {
+  set NUM_OF_SDI 4
+  set odr_period 85
+}
 
 create_bd_port -dir O ad4134_spi_sclk
 create_bd_port -dir O ad4134_spi_cs
@@ -79,10 +91,10 @@ ad_ip_parameter axi_ad4134_dma CONFIG.DMA_DATA_WIDTH_DEST 64
 
 ad_ip_instance axi_pwm_gen odr_generator
 ad_ip_parameter odr_generator CONFIG.N_PWMS 2
-ad_ip_parameter odr_generator CONFIG.PULSE_0_PERIOD 85
+ad_ip_parameter odr_generator CONFIG.PULSE_0_PERIOD $odr_period
 ad_ip_parameter odr_generator CONFIG.PULSE_0_WIDTH 1
 ad_ip_parameter odr_generator CONFIG.PULSE_0_OFFSET 3
-ad_ip_parameter odr_generator CONFIG.PULSE_1_PERIOD 85
+ad_ip_parameter odr_generator CONFIG.PULSE_1_PERIOD $odr_period
 ad_ip_parameter odr_generator CONFIG.PULSE_1_WIDTH 13
 
 ad_connect odr_generator/ext_clk axi_ad4134_clkgen/clk_0

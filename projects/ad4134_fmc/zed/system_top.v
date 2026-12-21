@@ -35,7 +35,9 @@
 
 `timescale 1ns/100ps
 
-module system_top (
+module system_top #(
+  parameter DAISY_CHAIN = 0
+) (
 
   inout   [14:0]  ddr_addr,
   inout   [ 2:0]  ddr_ba,
@@ -114,6 +116,9 @@ module system_top (
   inout           ad4134_dclkio
 );
 
+  // DAISY_CHAIN = 1: DOUT0 carries all 4 channels, DOUT1-3 are not read.
+  localparam NUM_OF_SDI = (DAISY_CHAIN == 1) ? 1 : 4;
+
   // internal signals
 
   wire    [63:0]  gpio_i;
@@ -127,7 +132,7 @@ module system_top (
   wire            iic_mux_sda_t_s;
 
   wire            ad4134_sclk_s;
-  wire     [3:0]  ad4134_sdi_s;
+  wire [NUM_OF_SDI-1:0] ad4134_sdi_s;
 
   // instantiations
 
@@ -136,7 +141,13 @@ module system_top (
   assign ad4134_dclk     = ad4134_sclk_s;
 
   // SDI[0] muxed between SDO and DOUT0 via gpio_o[46]
-  assign ad4134_sdi_s = {ad4134_din[3:1], (gpio_o[46] ? ad4134_spi_sdi : ad4134_din[0])};
+  generate
+    if (NUM_OF_SDI == 1) begin
+      assign ad4134_sdi_s = gpio_o[46] ? ad4134_spi_sdi : ad4134_din[0];
+    end else begin
+      assign ad4134_sdi_s = {ad4134_din[3:1], (gpio_o[46] ? ad4134_spi_sdi : ad4134_din[0])};
+    end
+  endgenerate
 
   assign gpio_i[63:47] = gpio_o[63:47];
   ad_iobuf #(
