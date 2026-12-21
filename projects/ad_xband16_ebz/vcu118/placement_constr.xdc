@@ -65,11 +65,8 @@ add_cells_to_pblock [get_pblocks Pblock_SLR1] [get_cells -hierarchical -filter {
 add_cells_to_pblock [get_pblocks Pblock_SLR1] [get_cells -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/mode_64b66b.gen_lane[5].i_output_pipeline_stage}]
 add_cells_to_pblock [get_pblocks Pblock_SLR1] [get_cells -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/mode_64b66b.gen_lane[6].i_output_pipeline_stage}]
 add_cells_to_pblock [get_pblocks Pblock_SLR1] [get_cells -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/mode_64b66b.gen_lane[7].i_output_pipeline_stage}]
-# Putting each JESD204 RX lane all_buffer_ready pipeline stage in a single SLR, where its lane is also located.
-add_cells_to_pblock [get_pblocks Pblock_SLR1] [get_cells -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/mode_64b66b.gen_lane[0].i_all_buffer_ready_pipeline_stage_1}]
-add_cells_to_pblock [get_pblocks Pblock_SLR1] [get_cells -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/mode_64b66b.gen_lane[0].i_all_buffer_ready_pipeline_stage_2}]
-add_cells_to_pblock [get_pblocks Pblock_SLR1] [get_cells -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/mode_64b66b.gen_lane[0].i_all_buffer_ready_pipeline_stage_3}]
-add_cells_to_pblock [get_pblocks Pblock_SLR1] [get_cells -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/mode_64b66b.gen_lane[0].i_all_buffer_ready_pipeline_stage_4}]
+# Putting each JESD204 RX all_buffer_ready pipeline stage in a single SLR, where its corresponding lanes are also located.
+add_cells_to_pblock [get_pblocks Pblock_SLR1] [get_cells -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/mode_64b66b.gen_lane[0].i_buffer_ready_pipeline_stage}]
 resize_pblock [get_pblocks Pblock_SLR1] -add {SLICE_X0Y300:SLICE_X168Y599}
 resize_pblock [get_pblocks Pblock_SLR1] -add {DSP48E2_X0Y120:DSP48E2_X18Y239}
 resize_pblock [get_pblocks Pblock_SLR1] -add {RAMB18_X0Y120:RAMB18_X11Y239}
@@ -105,11 +102,8 @@ add_cells_to_pblock [get_pblocks Pblock_SLR0] [get_cells -hierarchical -filter {
 add_cells_to_pblock [get_pblocks Pblock_SLR0] [get_cells -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/mode_64b66b.gen_lane[13].i_output_pipeline_stage}]
 add_cells_to_pblock [get_pblocks Pblock_SLR0] [get_cells -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/mode_64b66b.gen_lane[14].i_output_pipeline_stage}]
 add_cells_to_pblock [get_pblocks Pblock_SLR0] [get_cells -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/mode_64b66b.gen_lane[15].i_output_pipeline_stage}]
-# Putting each JESD204 RX lane all_buffer_ready pipeline stage in a single SLR, where its lane is also located.
-add_cells_to_pblock [get_pblocks Pblock_SLR0] [get_cells -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/mode_64b66b.gen_lane[8].i_all_buffer_ready_pipeline_stage_1}]
-add_cells_to_pblock [get_pblocks Pblock_SLR0] [get_cells -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/mode_64b66b.gen_lane[8].i_all_buffer_ready_pipeline_stage_2}]
-add_cells_to_pblock [get_pblocks Pblock_SLR0] [get_cells -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/mode_64b66b.gen_lane[8].i_all_buffer_ready_pipeline_stage_3}]
-add_cells_to_pblock [get_pblocks Pblock_SLR0] [get_cells -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/mode_64b66b.gen_lane[8].i_all_buffer_ready_pipeline_stage_4}]
+# Putting each JESD204 RX lane all_buffer_ready pipeline stage in a single SLR, where its corresponding lanes are also located.
+add_cells_to_pblock [get_pblocks Pblock_SLR0] [get_cells -hierarchical -filter {NAME =~ */axi_apollo_rx_jesd/rx/inst/mode_64b66b.gen_lane[8].i_buffer_ready_pipeline_stage}]
 resize_pblock [get_pblocks Pblock_SLR0] -add {SLICE_X0Y0:SLICE_X168Y299}
 resize_pblock [get_pblocks Pblock_SLR0] -add {DSP48E2_X0Y0:DSP48E2_X18Y119}
 resize_pblock [get_pblocks Pblock_SLR0] -add {RAMB18_X0Y0:RAMB18_X11Y119}
