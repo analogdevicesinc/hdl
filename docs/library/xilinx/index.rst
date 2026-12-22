@@ -11,3 +11,4 @@ AMD Xilinx Specific IPs
    :maxdepth: 2
 
    UTIL_ADXCVR <util_adxcvr/index>
+   UTIL_ADXCVR_AURORA <util_adxcvr_aurora/index>

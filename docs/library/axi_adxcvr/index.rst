@@ -24,6 +24,9 @@ Features
 -  Reconfiguration interface control with broadcast capability for AMD Xilinx.
 -  Access to the Statistical eye scan interface of the PHY (AMD Xilinx).
 -  Supports up to 16 transceiver lanes per link (AMD Xilinx).
+-  Monitor-only mode for transceivers owned by another core, e.g. Aurora
+   64B66B (AMD Xilinx), through
+   :ref:`UTIL_ADXCVR_AURORA <util_adxcvr_aurora>`.
 
 .. _axi_adxcvr intel:
 
@@ -118,7 +121,9 @@ Parameters
    * - NUM_OF_LANES
      - The number of lanes (primitives) used in this link
    * - XCVR_TYPE
-     - Define the current GT type, GTXE2(2), GTHE3(5), GTHE4(7)
+     - Define the current GT type, GTXE2(2), GTHE3(5), GTHE4(8), GTYE4(9);
+       see :git-hdl:`library/scripts/adi_xilinx_device_info_enc.tcl`, which
+       also reserves GTYE5(11), GTYP(12) and GTME5(13)
    * - FPGA_TECHNOLOGY
      - Encoded value describing the technology/generation of the FPGA device
        (7series/ultrascale)
@@ -155,6 +160,12 @@ Parameters
    * - OUT_CLK_SEL
      - select the transceiver reference clock as the source of TXOUTCLK
        :ref:`Table 2 <axi_adxcvr table_two_label>`
+   * - LINK_OWNER_EXT
+     - If set (0x1), the transceivers are owned by another core (for example
+       Aurora 64B66B through
+       :ref:`UTIL_ADXCVR_AURORA <util_adxcvr_aurora>`), which drives their
+       resets, clocks and rate. Reported in bit 21 of GENERIC_INFO (0x0009).
+       See :ref:`axi_adxcvr external_link_owner`.
 
 Interfaces
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -199,6 +210,27 @@ a combined mask. That is, the error counter will be zero ONLY if all the
 transceiver error counters are zero. To start eye-scan, set ES_REQ to 0x1 and
 wait for the same bit to self-clear. If eye-scan needs to be stopped, set the
 ES_REQ bit to 0x0.
+
+The LOOPBACK register (0x0062) drives the LOOPBACK port of all transceivers of
+the link (broadcast). Its reset value 0 is normal operation.
+
+.. _axi_adxcvr external_link_owner:
+
+External link owner
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+With LINK_OWNER_EXT set, another core (such as Aurora 64B66B) owns the
+transceivers: it resets them, provides their clocks and sets the lane rate. The
+core then only monitors the link. GENERIC_INFO (0x0009) bit 21 reads 1, so
+software can tell from the hardware (version 17.6.a or later). In this mode:
+
+* the RESETN register does not reset the link; STATUS reads 0 unless RESETN is
+  written, and software should not rely on it;
+* the DRP access, the eye scan, the PRBS controls, the loopback and the TX
+  driver controls (TX_DIFFCTRL, TX_POSTCURSOR, TX_PRECURSOR, LPM_DFE_N) work
+  as with UTIL_ADXCVR;
+* the core should be an RX type (TX_OR_RX_N = 0), so that the eye-scan engine
+  is present.
 
 .. _axi_adxcvr table_one_label:
 

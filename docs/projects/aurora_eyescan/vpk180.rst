@@ -1,0 +1,411 @@
+.. _aurora_eyescan vpk180:
+
+AURORA-EYESCAN on VPK180
+===============================================================================
+
+Overview
+-------------------------------------------------------------------------------
+
+One four lane Aurora 64B66B link on GTM quad 111 of the :xilinx:`VPK180`,
+wired to the QSFPDD3 cage (J355). Close the link with a QSFP-DD loopback
+module in QSFPDD3, or connect the cage to a far end running the same design.
+
+.. list-table::
+   :header-rows: 1
+
+   * - QSFPDD3 lane
+     - Transceiver
+     - Package pins (RX P/N, TX P/N)
+   * - 1
+     - GTM_QUAD_X0Y9 channel 0
+     - Y4/Y3, AD9/AD8
+   * - 2
+     - GTM_QUAD_X0Y9 channel 1
+     - W2/W1, AC7/AC6
+   * - 3
+     - GTM_QUAD_X0Y9 channel 2
+     - W6/W5, AC11/AC10
+   * - 4
+     - GTM_QUAD_X0Y9 channel 3
+     - V4/V3, AB9/AB8
+
+The design has:
+
+* an Aurora 64B66B core (``aurora``), four lanes, streaming;
+* a transceiver wizard subsystem (``aurora_xcvr``, ``gtwiz_versal``) holding
+  the ``gt_quad_base`` of quad 111, with the register interface of the quad on
+  AXI4-Lite;
+* an :ref:`aurora_prbs_gen_check` on the Aurora user interface;
+* an :ref:`axi_aurora_status` with ``GT_PRBS_CTRL = 1``, which also drives the
+  PRBS controls of the four GTM channels.
+
+There is no :ref:`AXI_ADXCVR <axi_adxcvr>` and no eye scan: the GTM has no
+statistical eye scan reachable from the fabric. The link margin is measured
+as a bit error rate from the PRBS checker of each GTM channel instead.
+
+Lane rate
+-------------------------------------------------------------------------------
+
+The ``LANE_RATE`` build parameter selects the lane rate, from the 156.25 MHz
+reference clock (RC21008A ``GTCLK2_OUT2`` on GTREFCLK0 of quad 111, the
+RC21008A power-up frequency):
+
+.. list-table::
+   :header-rows: 1
+
+   * - ``LANE_RATE``
+     - Lane rate
+     - User clock
+   * - 10.3125 (default)
+     - 10.3125 Gbps NRZ
+     - 161.13 MHz
+   * - 12.5
+     - 12.5 Gbps NRZ
+     - 195.31 MHz
+   * - 25.78125
+     - 25.78125 Gbps NRZ
+     - 402.83 MHz
+
+All three use the LCPLL of the quad, a 64-bit internal and user data width,
+and RAW encoding (the 64B/66B gearbox is in the Aurora core). The PRBS RX
+cycle counter does not follow the configured width (see
+`GT PRBS bit error rate`_).
+
+Clocking
+-------------------------------------------------------------------------------
+
+* ``sys_cpu_clk`` (100 MHz) runs the AXI registers, the register interface
+  and reset controller of the quad (``gtwiz_freerun_clk``), the Aurora
+  ``init_clk`` and the digital monitor clock of each channel.
+* The user clock is the TX user clock of the quad (``INTF0_TX_usrclk``). The
+  Aurora core, the payload generator and checker and the GT PRBS controls of
+  :ref:`axi_aurora_status` run on it.
+
+GT PRBS bit error rate
+-------------------------------------------------------------------------------
+
+:ref:`axi_aurora_status` selects the GTM PRBS pattern
+(``CONTROL[15:12]``: 0 off, 1 PRBS-7, 2 PRBS-9, 3 PRBS-15, 4 PRBS-23,
+5 PRBS-31) on the TX generator and RX checker of all four channels, resets
+the error counters (``ACTION[2]``) and injects one error on each TX
+(``ACTION[3]``). While a pattern is selected, it replaces the Aurora data on
+the line, so the Aurora link goes down; select 0 to restore it. The Aurora
+RX datapath reset requests are held off and the Aurora ``reset_pb`` is held
+while a pattern is selected, so they do not restart the checker.
+
+The link does not come back after the select returns to 0 until the quad is
+reset (``pma_init``; ``reset_pb`` and the RX datapath resets of the Aurora
+core do not bring it back), so :ref:`axi_aurora_status` pulses ``pma_init``
+on that change itself (see `Resets`_).
+
+The error and cycle counters are read through the quad registers (APB3,
+AXI byte offset = register address x 4):
+
+.. list-table::
+   :header-rows: 1
+
+   * - Register (channel n = 0 to 3)
+     - APB3 address
+     - Content
+   * - ``CHn_COE_STATUS_PRBSERR_CNT0/1``
+     - 0x0840 + 0x100 n, 0x0841 + 0x100 n
+     - Bit error count (read CNT0 first; it latches the other counters)
+   * - ``CHn_COE_STATUS_RX_CYCLECNT0/1``
+     - 0x0842 + 0x100 n, 0x0843 + 0x100 n
+     - RX PHY clock cycles in the same interval
+
+The RX cycle counter advances by the lane rate / 80 per second (measured at
+all three lane rates, see `Hardware results`_), so each count stands for 80
+bits and the bit error rate is ``PRBSERR_CNT / (RX_CYCLECNT x 80)``.
+
+Resets
+-------------------------------------------------------------------------------
+
+* ``pma_init`` of :ref:`axi_aurora_status` resets the whole quad interface
+  (``INTF0_rst_all_in``) and the Aurora core; ``reset_pb`` the Aurora core.
+* ``gt_pll_lock`` of :ref:`axi_aurora_status` is the lock of the HSCLK0 LCPLL,
+  which clocks all four channels (the HSCLK1 LCPLL has no reference clock and
+  never locks), and the TX and RX reset done of the interface.
+* GT reset recovery (``GT_RECOVERY = 1``): if ``gt_pll_lock`` stays low for
+  2^28 AXI clock cycles (2.7 s, longer than the 1.3 s reset done timeout of
+  the quad reset controller), ``pma_init`` is pulsed, and again at that
+  interval while it stays low. The same pulse follows every GT PRBS select
+  change to 0. ``CONTROL[8]`` disables both; ``GT_RECOVERIES`` counts them.
+* Every quad reset makes the quad reset controller rewrite the quad
+  registers, so software waits about 4 s after it before it accesses them,
+  and settings made through them (the loopback mode) may be lost.
+
+CPU/Memory interconnects addresses
+-------------------------------------------------------------------------------
+
+.. list-table::
+   :header-rows: 1
+
+   * - Instance
+     - Address
+     - Size
+   * - ``aurora_xcvr`` (``Quad0_AXI_LITE``, quad 111 registers)
+     - 0xA4C0_0000
+     - 256 KiB
+   * - ``axi_aurora_status``
+     - 0xA4D0_0000
+     - 4 KiB
+   * - ``axi_sysid_0``
+     - 0xA500_0000
+     - 64 KiB
+
+GPIOs
+-------------------------------------------------------------------------------
+
+The QSFPDD3 module control pins (``ResetL``, ``InitMode``, ``ModPrsL``,
+``IntL``) are on PL bank 711. The ``QSFPDD_SIDEBAND=1`` build parameter
+connects them to the PS GPIO EMIO; their package pins must be set in
+``system_constr_qsfpdd_sideband.xdc`` first (they are not listed in the board
+user guide). By default (``QSFPDD_SIDEBAND=0``) the pins are left to the
+board, and the module runs in its power-up state.
+
+.. list-table::
+   :header-rows: 1
+
+   * - EMIO bit
+     - Linux GPIO offset (``gpio@ff0b0000``)
+     - Signal
+   * - 10 (out)
+     - 36
+     - QSFPDD3 reset, active high (``ResetL`` = not bit 10)
+   * - 11 (out)
+     - 37
+     - ``InitMode`` (0: high power mode)
+   * - 12 (in)
+     - 38
+     - ``ModPrsL``
+   * - 13 (in)
+     - 39
+     - ``IntL``
+
+Both outputs are 0 after reset: module out of reset, high power mode.
+
+Hardware results
+-------------------------------------------------------------------------------
+
+With the GT reset fixes
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Measured on 2026-12-18 on the same board and loopback module as the first
+measurements below, with the ``gt_pll_lock`` and GT PRBS reset fixes in this
+design and the ``axi-aurora-status`` driver that waits for the quad after a
+GT reset. One SD boot per lane rate.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Check
+     - 10.3125 Gbps
+     - 12.5 Gbps
+     - 25.78125 Gbps
+   * - After boot: ``gt_pll_lock``, ``gt_recoveries``, lanes up
+     - 1, 0, 4
+     - 1, 0, 4
+     - 1, 0, 4
+   * - Payload soak, 601 s: payload, soft and hard errors, link drops
+     - **770**, 0, 0, 0
+     - 0, 0, 0, 0
+     - 0, 0, 0, 0
+   * - GT PRBS-31 errors over 60.7 s, lanes 0 to 3
+     - 0, 0, 0, **23** (3.4e-11)
+     - 0, 0, 0, 0 (< 3.7e-12)
+     - 0, 0, 0, 0 (< 1.8e-12)
+   * - One injected error (``laneN_gt_prbs_error_inject``)
+     - counted once on each lane
+     - counted once on each lane
+     - counted once on each lane
+   * - PRBS select back to 0: ``gt_recoveries`` increment, channel up after,
+       quad attributes return ``-EAGAIN`` for
+     - 1, 4.1 s, 4.0 s
+     - 1, 4.1 s, 4.0 s
+     - 1, 4.1 s, 4.0 s
+
+At 12.5 and 25.78125 Gbps the link was free of errors after the PRBS test and
+its GT reset. Software no longer needs a ``pma_init`` pulse after a GT PRBS
+test, and ``gt_pll_lock`` reads 1 with the link up.
+
+Known issue: 10.3125 Gbps
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+At 10.3125 Gbps the link comes up on all four lanes after every GT reset, but
+often with a low error rate that the GT reset recovery does not see (the LCPLL
+is locked and the resets are done). In ten GT resets in a row (each a PRBS
+select back to 0), each followed by 10 s of payload and 10 s of GT PRBS-31:
+
+* the payload had errors after 7 of the 10 resets: 2 to 12 words after 5 of
+  them, and 9.7 k and 23.5 k words, with 303 and 759 soft error cycles,
+  after the other 2;
+* the GT PRBS-31 checker counted errors on lane 0 or lane 3 after 3 of the
+  10 resets (6, 1 and 121 errors);
+* only one reset left the link with neither payload nor PRBS errors;
+* the first ``laneN_gt_eq_codes`` word (register 0x0887, adaptation loop
+  0x08) was between 0x00 and 0x5B on every lane, against 0x7D to 0xA6 at
+  12.5 Gbps after boot.
+
+After the first PRBS test of the run in the table, the link had
+61 k soft error cycles and 2.2 M payload word errors.
+
+The receiver settings of the transceiver wizard are the same at all three
+rates (auto equalization, 20 dB insertion loss at Nyquist), and the generated
+channel equalizer and adaptation attributes are identical at 10.3125 and
+12.5 Gbps. The cause is not known yet. Use 12.5 or 25.78125 Gbps for link
+tests on this board.
+
+First measurements
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Before the GT reset fixes. Measured on 2026-12-17 on a VPK180 Rev.A with a QSFP-DD loopback module in
+QSFPDD3 (J355). Each lane rate was booted from SD with its own ``BOOT.BIN``
+(the ``system_top.pdi`` of that build, plus the A72 U-Boot device tree, TF-A
+and U-Boot of the ADI 2026_R1 VPK180 boot files) and the ADI Linux kernel with
+the ``axi-aurora-status`` driver. Every check ran through the IIO attributes of
+``axi-aurora-status``; the CONTROL register was written through ``/dev/mem``
+only for the ``pma_init`` and ``reset_pb`` pulses.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Check
+     - 10.3125 Gbps
+     - 12.5 Gbps
+     - 25.78125 Gbps
+   * - Driver probe (``gt-quad`` window at 0xA4C0_0000)
+     - yes, no kernel errors
+     - yes, no kernel errors
+     - yes, no kernel errors
+   * - Link after boot, before any reset
+     - first boot: up on 4 lanes but with errors (see below); second boot:
+       up on 4 lanes, no errors
+     - up on 4 lanes, no errors
+     - up on 4 lanes, no errors
+   * - Payload soak, 601 s: payload, soft and hard errors, link drops
+     - 0, 0, 0, 0
+     - 0, 0, 0, 0
+     - 0, 0, 0, 0
+   * - Payload words in the soak (rate)
+     - 93.79e9 (155.99 M/s)
+     - 113.69e9 (189.08 M/s)
+     - 234.49e9 (389.97 M/s)
+   * - GT PRBS-31 errors, each of the 4 lanes, over 60.7 s
+     - 0
+     - 0
+     - 0
+   * - GT PRBS-31 bit error rate, each lane (0 errors, 95 % upper bound,
+       3 / bits since the counter reset)
+     - < 4.5e-12
+     - < 3.7e-12
+     - < 1.8e-12
+   * - ``RX_CYCLECNT`` rate, each lane
+     - 128.900 M/s
+     - 156.244 M/s
+     - 322.253 M/s
+   * - Ratio to lane rate / 64 (161.133, 195.313, 402.832 M/s)
+     - 0.79996
+     - 0.79997
+     - 0.79997
+   * - One injected error (``laneN_gt_prbs_error_inject``)
+     - counted once on each lane
+     - counted once on each lane
+     - counted once on each lane
+   * - Channel after PRBS select back to 0
+     - down for 60 s; ``reset_pb`` pulse: still down after 30 s;
+       ``pma_init`` pulse: up after 2 s
+     - same as 10.3125
+     - same as 10.3125
+   * - Near-end PMA loopback (``laneN_gt_loopback`` = 2, all lanes)
+     - up, 0 errors in 20 s, back to normal after writing 0
+     - up, 0 errors in 20 s, back to normal after writing 0
+     - up, 0 errors in 20 s, back to normal after writing 0
+
+Notes:
+
+* ``RX_CYCLECNT`` advances by the lane rate / 80 per second at all three
+  rates, so each count stands for 80 bits. At 12.5 Gbps, with one injected
+  error, ``laneN_gt_prbs_ber`` read 7.920e-12 against
+  1 / (``laneN_gt_prbs_cycles`` x 80) = 7.912e-12 (the cycle count was read
+  just after the bit error rate).
+* No PRBS cycle counter went backwards during the 60 s runs (sampled every
+  5 s), so nothing reset the checkers while a pattern was selected.
+* ``gt_pll_lock`` read 0 at all three rates while the channel and all four
+  lanes were up: it was the AND of the HSCLK0 and HSCLK1 LCPLL locks, and the
+  HSCLK1 LCPLL has no reference clock. Fixed after these measurements (see
+  `Resets`_).
+* After the PRBS select went back to 0 the channel stayed down until a
+  ``pma_init`` pulse, at all three rates. Fixed after these measurements:
+  :ref:`axi_aurora_status` pulses ``pma_init`` itself (see `Resets`_).
+* Before ``laneN_gt_loopback`` was first written it returned ``-ENODATA``
+  (``LOOPBACK_PIN_EN`` set). It read back 2 in loopback. At 10.3125 Gbps, with
+  the counters cleared before each change, entering and leaving loopback each
+  counted 4 link drops, and the link was up again within 1 s. At 12.5 and
+  25.78125 Gbps the counters were cleared after entering loopback, so only the
+  4 link drops of the change back were recorded. In loopback, the adaptation codes
+  of every lane
+  at 12.5 and 25.78125 Gbps were a small fraction of their values in normal
+  operation.
+* First boot at 10.3125 Gbps: with no reset, 2.6 k soft error cycles/s and
+  79 k payload word errors/s; after one ``pma_init`` pulse, 45 soft error
+  cycles/s and 1.5 k payload word errors/s. A 30 s GT PRBS-31 run in that
+  state counted 172 errors on lane 2 and none on lanes 0, 1 and 3. After the
+  PRBS run and a second ``pma_init`` pulse the link had no errors, and the
+  soak and PRBS results above are from that state. The second boot at
+  10.3125 Gbps, and the boots at 12.5 and 25.78125 Gbps, needed no pulse.
+  The GT reset recovery does not act on this state, as the LCPLL is locked
+  and the resets are done (``gt_pll_lock`` is 1); a ``pma_init`` pulse
+  through ``CONTROL[0]`` remains the workaround.
+
+Adaptation codes (``laneN_gt_eq_codes``, registers 0x0887 to 0x089B) in
+normal operation, after the PRBS and loopback tests:
+
+10.3125 Gbps:
+
+.. code-block:: none
+
+   lane0: 0008000f 0009ffff 000a0000 000b0000 000c00ff 000d00ff 000e0000 000f0100 00100000 00110000 00120000
+          00130000 00140000 00150000 00160000 00170000 00180000 00193f01 001a1f1f 001b0000 001c0000
+   lane1: 00080000 00090000 000a0000 000bff01 000c0000 000d0000 000e0000 000f0000 00100000 00110000 00120000
+          00130000 00140000 00150000 00160100 00170000 00180000 0019003f 001a1717 001b0000 001c0908
+   lane2: 00080000 00090000 000a0000 000bff01 000c0001 000d0001 000e0001 000f0000 00100000 00110000 00120000
+          00130000 001400ff 00150000 00160000 00170000 00180000 0019003f 001a1f1f 001b0000 001c0e0d
+   lane3: 00080000 00090000 000a0000 000b0001 000c0000 000d0001 000e0001 000f0000 00100000 00110000 00120000
+          00130000 00140000 00150000 00160000 00170000 00180000 0019003f 001a1f1f 001b0000 001c0c0c
+
+12.5 Gbps:
+
+.. code-block:: none
+
+   lane0: 00080099 0009fff4 000a0000 000bfd07 000c0009 000d0003 000e0004 000f0004 00100003 00110002 00120101
+          00130101 0014ffff 00150001 00160000 001700ff 0018ff01 00191f21 001a0708 001b0000 001c0e0d
+   lane1: 0008009b 0009fff6 000a0000 000bfd09 000c0009 000d0003 000e0005 000f0004 00100002 00110103 00120002
+          00130101 00140000 00150000 00160000 0017ff00 0018ff00 00191031 001a0808 001b0000 001c0f0f
+   lane2: 0008006f 0009fff8 000a0000 000bfc09 000c0009 000d0004 000e0005 000f0004 00100003 00110003 00120300
+          00130100 001401ff 00150000 001600ff 001700ff 00180000 0019132e 001a0607 001b0000 001c0f0f
+   lane3: 0008008c 0009fff6 000a0000 000bfc0a 000c0009 000d0003 000eff04 000f0003 00100002 00110002 00120101
+          00130200 001401fe 001501ff 001601fe 00170000 0018f1ff 00192021 001a0707 001b0000 001c0e0d
+
+25.78125 Gbps:
+
+.. code-block:: none
+
+   lane0: 000801cc 0009ffd9 000a0000 000b03f4 000cff04 000d0005 000e0005 000f0105 00100007 00110104 00120104
+          00130303 00140302 00150002 00160202 0017fe01 0018f101 0019162b 001a090a 001b0a0a 001c0e0d
+   lane1: 00080220 0009ffcd 000a0000 000b07f2 000cfe03 000d0107 000eff08 000f0000 0010000b 00110104 00120603
+          0013fe03 00140008 0015fe04 00160203 00170300 001823fc 0019271a 001a0809 001b0404 001c0f0f
+   lane2: 00080223 0009ffcc 000a0000 000b07f6 000cfd04 000d0105 000eff08 000f0001 0010000b 00110003 00120701
+          00130500 001405fe 00150101 00160202 001700fe 0018f103 00191e23 001a0707 001b0201 001c0f0f
+   lane3: 00080251 0009ffc8 000a0000 000b08f9 000cfdfe 000d0209 000eff06 000f0004 0010ff09 00110003 00120403
+          0013fe03 00140205 00150202 00160000 00170102 00182c02 0019221f 001a0707 001b0000 001c0f0f
+
+Building the HDL project
+-------------------------------------------------------------------------------
+
+.. shell::
+
+   $cd hdl/projects/aurora_eyescan/vpk180
+   $make
+   $make LANE_RATE=12.5
+   $make LANE_RATE=25.78125

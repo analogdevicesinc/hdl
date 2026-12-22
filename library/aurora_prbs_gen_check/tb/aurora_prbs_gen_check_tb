@@ -1,0 +1,7 @@
+#!/bin/bash
+
+SOURCE="aurora_prbs_gen_check_tb.v"
+SOURCE+=" ../aurora_prbs_gen_check.v"
+
+cd `dirname $0`
+source ../../common/tb/run_tb.sh

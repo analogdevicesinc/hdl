@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# util_adxcvr_aurora_tb with the core DRP on up_clk (DRP_CLK_ASYNC = 0)
+
+SOURCE="util_adxcvr_aurora_tb.v"
+SOURCE+=" ../util_adxcvr_aurora.v"
+SOURCE+=" ../util_adxcvr_aurora_lane.v"
+SOURCE+=" ../../util_adxcvr/util_adxcvr_drp_arb.v"
+SOURCE+=" ../../axi_adxcvr/axi_adxcvr.v"
+SOURCE+=" ../../axi_adxcvr/axi_adxcvr_up.v"
+SOURCE+=" ../../axi_adxcvr/axi_adxcvr_es.v"
+SOURCE+=" ../../axi_adxcvr/axi_adxcvr_mdrp.v"
+SOURCE+=" ../../axi_adxcvr/axi_adxcvr_mstatus.v"
+SOURCE+=" ../../../common/up_axi.v"
+SOURCE+=" ../../../util_cdc/sync_bits.v"
+
+cd `dirname $0`
+source ../../../common/tb/run_tb.sh -Putil_adxcvr_aurora_tb.DRP_CLK_ASYNC=0
