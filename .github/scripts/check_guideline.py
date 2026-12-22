@@ -680,8 +680,11 @@ avoid_list.append("cic_interp")
 
 copyright_skip_list = [
     "library/corundum/corundum_core/corundum_core.v",
+    "library/corundum/corundum_core/corundum_core_intel.v",
     "library/corundum/corundum_core/mqnic_app_block.v",
+    "library/corundum/ethernet/a5e/ethernet_a5e.v",
     "library/corundum/ethernet/adrv9009zu11eg/ethernet_adrv9009zu11eg.v",
+    "library/corundum/ethernet/fm87/ethernet_fm87.v",
     "library/corundum/ethernet/k26/ethernet_k26.v",
     "library/corundum/ethernet/vcu118/ethernet_vcu118.v",
     "library/corundum/ethernet/xcvu11p/ethernet_xcvu11p.v",

@@ -1,0 +1,13 @@
+diff --git a/fpga/lib/pcie/rtl/dma_if_axi_rd.v b/fpga/lib/pcie/rtl/dma_if_axi_rd.v
+index b80e5232..a3e244db 100644
+--- a/fpga/lib/pcie/rtl/dma_if_axi_rd.v
++++ b/fpga/lib/pcie/rtl/dma_if_axi_rd.v
+@@ -1014,7 +1014,7 @@ always @(posedge clk) begin
+         m_axi_rready_reg <= 1'b0;
+ 
+         s_axis_read_desc_ready_reg <= 1'b0;
+-        m_axis_read_desc_status_error_reg = 4'd0;
++        m_axis_read_desc_status_error_reg <= 4'd0;
+         m_axis_read_desc_status_valid_reg <= 1'b0;
+ 
+         status_busy_reg <= 1'b0;
