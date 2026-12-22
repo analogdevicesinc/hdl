@@ -79,14 +79,10 @@ module system_top  #(
   input  [RX_JESD_L*RX_NUM_LINKS-1:0]  rx_data_p,
   output [TX_JESD_L*TX_NUM_LINKS-1:0]  tx_data_n,
   output [TX_JESD_L*TX_NUM_LINKS-1:0]  tx_data_p,
-  input                                fpga_syncin_0_n,
-  input                                fpga_syncin_0_p,
-  inout                                fpga_syncin_1_n,
-  inout                                fpga_syncin_1_p,
-  output                               fpga_syncout_0_n,
-  output                               fpga_syncout_0_p,
-  inout                                fpga_syncout_1_n,
-  inout                                fpga_syncout_1_p,
+  input  [TX_NUM_LINKS-1:0]            fpga_syncin_n,
+  input  [TX_NUM_LINKS-1:0]            fpga_syncin_p,
+  output [RX_NUM_LINKS-1:0]            fpga_syncout_n,
+  output [RX_NUM_LINKS-1:0]            fpga_syncout_p,
   inout  [10:0] gpio,
   inout         hmc_gpio1,
   output        hmc_sync,
@@ -168,15 +164,15 @@ module system_top  #(
     .IB (clkin10_n),
     .O (clkin10));
 
-  IBUFDS i_ibufds_syncin_0 (
-    .I (fpga_syncin_0_p),
-    .IB (fpga_syncin_0_n),
-    .O (tx_syncin[0]));
+  IBUFDS i_ibufds_syncin [TX_NUM_LINKS-1:0] (
+    .I (fpga_syncin_p),
+    .IB (fpga_syncin_n),
+    .O (tx_syncin));
 
-  OBUFDS i_obufds_syncout_0 (
-    .I (rx_syncout[0]),
-    .O (fpga_syncout_0_p),
-    .OB (fpga_syncout_0_n));
+  OBUFDS i_obufds_syncout [RX_NUM_LINKS-1:0] (
+    .I (rx_syncout),
+    .O (fpga_syncout_p),
+    .OB (fpga_syncout_n));
 
   BUFG i_tx_device_clk (
     .I (clkin6),
@@ -239,42 +235,6 @@ module system_top  #(
   assign rx_reset_datapath = gpio_o[70];
   assign tx_reset_datapath = gpio_o[71];
 
-  genvar i;
-  generate
-  /* The FMC provides SYNC pins only for the first two links. Keep SYNC~ of the
-   * others asserted, so that a link without a SYNC pin can't go unnoticed. */
-  for (i = 2; i < TX_NUM_LINKS; i = i + 1) begin : gen_tx_syncin_unused
-    assign tx_syncin[i] = 1'b0;
-  end
-
-  if (TX_NUM_LINKS > 1 & JESD_MODE == "8B10B") begin
-    assign tx_syncin[1] = fpga_syncin_1_p;
-  end else begin
-    ad_iobuf #(
-      .DATA_WIDTH(2)
-    ) i_syncin_iobuf (
-      .dio_t (gpio_t[61:60]),
-      .dio_i (gpio_o[61:60]),
-      .dio_o (gpio_i[61:60]),
-      .dio_p ({fpga_syncin_1_n,      // 61
-               fpga_syncin_1_p}));   // 60
-  end
-
-  if (RX_NUM_LINKS > 1 & JESD_MODE == "8B10B") begin
-    assign fpga_syncout_1_p = rx_syncout[1];
-    assign fpga_syncout_1_n = 0;
-  end else begin
-    ad_iobuf #(
-      .DATA_WIDTH(2)
-    ) i_syncout_iobuf (
-      .dio_t (gpio_t[63:62]),
-      .dio_i (gpio_o[63:62]),
-      .dio_o (gpio_i[63:62]),
-      .dio_p ({fpga_syncout_1_n,      // 63
-               fpga_syncout_1_p}));   // 62
-  end
-  endgenerate
-
   /* Board GPIOS. Buttons, LEDs, etc... */
   assign gpio_led     = gpio_o[3:0];
   assign gpio_i[3:0]  = gpio_o[3:0];
@@ -282,7 +242,7 @@ module system_top  #(
   assign gpio_i[9: 8] = gpio_pb;
 
   // Unused GPIOs
-  assign gpio_i[59:57] = gpio_o[59:57];
+  assign gpio_i[63:57] = gpio_o[63:57];
   assign gpio_i[94:72] = gpio_o[94:72];
   assign gpio_i[31:10] = gpio_o[31:10];
 

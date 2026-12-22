@@ -48,48 +48,77 @@ set_property         -dict {PACKAGE_PIN BD24  IOSTANDARD LVDS15   DIFF_TERM_ADV 
 set_property         -dict {PACKAGE_PIN BD23  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100              } [get_ports clkin10_p        ]    ; ## FMC0_CLK2_IO_P      IO_L13P_T2L_N0_GC_QBC_66
 set_property         -dict {PACKAGE_PIN AP18  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100              } [get_ports clkin6_n         ]    ; ## FMC0_CLK1_M2C_N     IO_L12N_T1U_N11_GC_67
 set_property         -dict {PACKAGE_PIN AP19  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100              } [get_ports clkin6_p         ]    ; ## FMC0_CLK1_M2C_P     IO_L12P_T1U_N10_GC_67
-set_property         -dict {PACKAGE_PIN M14                                                           } [get_ports fpga_refclk_in_n ]    ; ## FMC0_GBTCLK0_M2C_N  MGTREFCLK0N_229
-set_property         -dict {PACKAGE_PIN M15                                                           } [get_ports fpga_refclk_in_p ]    ; ## FMC0_GBTCLK0_M2C_P  MGTREFCLK0P_229
-set_property  -quiet -dict {PACKAGE_PIN Y1                                                            } [get_ports rx_data_n[2]     ]    ; ## FMC0_DP2_M2C_N      MGTHRXN3_229    FPGA_SERDIN_0_N
-set_property  -quiet -dict {PACKAGE_PIN Y2                                                            } [get_ports rx_data_p[2]     ]    ; ## FMC0_DP2_M2C_P      MGTHRXP3_229    FPGA_SERDIN_0_P
-set_property  -quiet -dict {PACKAGE_PIN AB1                                                           } [get_ports rx_data_n[0]     ]    ; ## FMC0_DP0_M2C_N      MGTHRXN2_229    FPGA_SERDIN_1_N
-set_property  -quiet -dict {PACKAGE_PIN AB2                                                           } [get_ports rx_data_p[0]     ]    ; ## FMC0_DP0_M2C_P      MGTHRXP2_229    FPGA_SERDIN_1_P
-set_property  -quiet -dict {PACKAGE_PIN R3                                                            } [get_ports rx_data_n[7]     ]    ; ## FMC0_DP7_M2C_N      MGTHRXN2_228    FPGA_SERDIN_2_N
-set_property  -quiet -dict {PACKAGE_PIN R4                                                            } [get_ports rx_data_p[7]     ]    ; ## FMC0_DP7_M2C_P      MGTHRXP2_228    FPGA_SERDIN_2_P
-set_property  -quiet -dict {PACKAGE_PIN T1                                                            } [get_ports rx_data_n[6]     ]    ; ## FMC0_DP6_M2C_N      MGTHRXN0_228    FPGA_SERDIN_3_N
-set_property  -quiet -dict {PACKAGE_PIN T2                                                            } [get_ports rx_data_p[6]     ]    ; ## FMC0_DP6_M2C_P      MGTHRXP0_228    FPGA_SERDIN_3_P
-set_property  -quiet -dict {PACKAGE_PIN U3                                                            } [get_ports rx_data_n[5]     ]    ; ## FMC0_DP5_M2C_N      MGTHRXN1_228    FPGA_SERDIN_4_N
-set_property  -quiet -dict {PACKAGE_PIN U4                                                            } [get_ports rx_data_p[5]     ]    ; ## FMC0_DP5_M2C_P      MGTHRXP1_228    FPGA_SERDIN_4_P
-set_property  -quiet -dict {PACKAGE_PIN V1                                                            } [get_ports rx_data_n[4]     ]    ; ## FMC0_DP4_M2C_N      MGTHRXN3_228    FPGA_SERDIN_5_N
-set_property  -quiet -dict {PACKAGE_PIN V2                                                            } [get_ports rx_data_p[4]     ]    ; ## FMC0_DP4_M2C_P      MGTHRXP3_228    FPGA_SERDIN_5_P
-set_property  -quiet -dict {PACKAGE_PIN W3                                                            } [get_ports rx_data_n[3]     ]    ; ## FMC0_DP3_M2C_N      MGTHRXN0_229    FPGA_SERDIN_6_N
-set_property  -quiet -dict {PACKAGE_PIN W4                                                            } [get_ports rx_data_p[3]     ]    ; ## FMC0_DP3_M2C_P      MGTHRXP0_229    FPGA_SERDIN_6_P
-set_property  -quiet -dict {PACKAGE_PIN AA3                                                           } [get_ports rx_data_n[1]     ]    ; ## FMC0_DP1_M2C_N      MGTHRXN1_229    FPGA_SERDIN_7_N
-set_property  -quiet -dict {PACKAGE_PIN AA4                                                           } [get_ports rx_data_p[1]     ]    ; ## FMC0_DP1_M2C_P      MGTHRXP1_229    FPGA_SERDIN_7_P
-set_property  -quiet -dict {PACKAGE_PIN AB6                                                           } [get_ports tx_data_n[0]     ]    ; ## FMC0_DP0_C2M_N      MGTHTXN2_229    FPGA_SERDOUT_0_N
-set_property  -quiet -dict {PACKAGE_PIN AB7                                                           } [get_ports tx_data_p[0]     ]    ; ## FMC0_DP0_C2M_P      MGTHTXP2_229    FPGA_SERDOUT_0_P
-set_property  -quiet -dict {PACKAGE_PIN Y6                                                            } [get_ports tx_data_n[2]     ]    ; ## FMC0_DP2_C2M_N      MGTHTXN3_229    FPGA_SERDOUT_1_N
-set_property  -quiet -dict {PACKAGE_PIN Y7                                                            } [get_ports tx_data_p[2]     ]    ; ## FMC0_DP2_C2M_P      MGTHTXP3_229    FPGA_SERDOUT_1_P
-set_property  -quiet -dict {PACKAGE_PIN R8                                                            } [get_ports tx_data_n[7]     ]    ; ## FMC0_DP7_C2M_N      MGTHTXN2_228    FPGA_SERDOUT_2_N
-set_property  -quiet -dict {PACKAGE_PIN R9                                                            } [get_ports tx_data_p[7]     ]    ; ## FMC0_DP7_C2M_P      MGTHTXP2_228    FPGA_SERDOUT_2_P
-set_property  -quiet -dict {PACKAGE_PIN T6                                                            } [get_ports tx_data_n[6]     ]    ; ## FMC0_DP6_C2M_N      MGTHTXN0_228    FPGA_SERDOUT_3_N
-set_property  -quiet -dict {PACKAGE_PIN T7                                                            } [get_ports tx_data_p[6]     ]    ; ## FMC0_DP6_C2M_P      MGTHTXP0_228    FPGA_SERDOUT_3_P
-set_property  -quiet -dict {PACKAGE_PIN AA8                                                           } [get_ports tx_data_n[1]     ]    ; ## FMC0_DP1_C2M_N      MGTHTXN1_229    FPGA_SERDOUT_4_N
-set_property  -quiet -dict {PACKAGE_PIN AA9                                                           } [get_ports tx_data_p[1]     ]    ; ## FMC0_DP1_C2M_P      MGTHTXP1_229    FPGA_SERDOUT_4_P
-set_property  -quiet -dict {PACKAGE_PIN U8                                                            } [get_ports tx_data_n[5]     ]    ; ## FMC0_DP5_C2M_N      MGTHTXN1_228    FPGA_SERDOUT_5_N
-set_property  -quiet -dict {PACKAGE_PIN U9                                                            } [get_ports tx_data_p[5]     ]    ; ## FMC0_DP5_C2M_P      MGTHTXP1_228    FPGA_SERDOUT_5_P
-set_property  -quiet -dict {PACKAGE_PIN V6                                                            } [get_ports tx_data_n[4]     ]    ; ## FMC0_DP4_C2M_N      MGTHTXN3_228    FPGA_SERDOUT_6_N
-set_property  -quiet -dict {PACKAGE_PIN V7                                                            } [get_ports tx_data_p[4]     ]    ; ## FMC0_DP4_C2M_P      MGTHTXP3_228    FPGA_SERDOUT_6_P
-set_property  -quiet -dict {PACKAGE_PIN W8                                                            } [get_ports tx_data_n[3]     ]    ; ## FMC0_DP3_C2M_N      MGTHTXN0_229    FPGA_SERDOUT_7_N
-set_property  -quiet -dict {PACKAGE_PIN W9                                                            } [get_ports tx_data_p[3]     ]    ; ## FMC0_DP3_C2M_P      MGTHTXP0_229    FPGA_SERDOUT_7_P
-set_property  -quiet -dict {PACKAGE_PIN AY25  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100              } [get_ports fpga_syncin_0_n  ]    ; ## FMC0_LA02_N         IO_L23N_T3U_N9_66
-set_property  -quiet -dict {PACKAGE_PIN AW24  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100              } [get_ports fpga_syncin_0_p  ]    ; ## FMC0_LA02_P         IO_L23P_T3U_N8_66
-set_property  -quiet -dict {PACKAGE_PIN AW21  IOSTANDARD LVCMOS15                                     } [get_ports fpga_syncin_1_n  ]    ; ## FMC0_LA03_N         IO_L22N_T3U_N7_DBC_AD0N_66
-set_property  -quiet -dict {PACKAGE_PIN AV22  IOSTANDARD LVCMOS15                                     } [get_ports fpga_syncin_1_p  ]    ; ## FMC0_LA03_P         IO_L22P_T3U_N6_DBC_AD0P_66
-set_property  -quiet -dict {PACKAGE_PIN BD22  IOSTANDARD LVDS15                                       } [get_ports fpga_syncout_0_n ]    ; ## FMC0_LA01_CC_N      IO_L16N_T2U_N7_QBC_AD3N_66
-set_property  -quiet -dict {PACKAGE_PIN BC23  IOSTANDARD LVDS15                                       } [get_ports fpga_syncout_0_p ]    ; ## FMC0_LA01_CC_P      IO_L16P_T2U_N6_QBC_AD3P_66
-set_property  -quiet -dict {PACKAGE_PIN BD20  IOSTANDARD LVCMOS15                                     } [get_ports fpga_syncout_1_n ]    ; ## FMC0_LA06_N         IO_L19N_T3L_N1_DBC_AD9N_66
-set_property  -quiet -dict {PACKAGE_PIN BC20  IOSTANDARD LVCMOS15                                     } [get_ports fpga_syncout_1_p ]    ; ## FMC0_LA06_P         IO_L19P_T3L_N0_DBC_AD9P_66
+set_property         -dict {PACKAGE_PIN K14                                                                 } [get_ports fpga_refclk_in_n ]    ; ## FMC1_GBTCLK1_M2C_C_N GTY_REFCLKN1_202
+set_property         -dict {PACKAGE_PIN K15                                                                 } [get_ports fpga_refclk_in_p ]    ; ## FMC1_GBTCLK1_M2C_C_P GTY_REFCLKP1_202
+
+# lanes 0-3: quad 202, lanes 4-7: quad 204
+set_property         -dict {PACKAGE_PIN V1                                                                  } [get_ports rx_data_n[0]     ]    ; ## FMC1_DP4_M2C_N       GTY_RXN0_202
+set_property         -dict {PACKAGE_PIN V2                                                                  } [get_ports rx_data_p[0]     ]    ; ## FMC1_DP4_M2C_P       GTY_RXP0_202
+set_property         -dict {PACKAGE_PIN U3                                                                  } [get_ports rx_data_n[1]     ]    ; ## FMC1_DP5_M2C_N       GTY_RXN1_202
+set_property         -dict {PACKAGE_PIN U4                                                                  } [get_ports rx_data_p[1]     ]    ; ## FMC1_DP5_M2C_P       GTY_RXP1_202
+set_property         -dict {PACKAGE_PIN T1                                                                  } [get_ports rx_data_n[2]     ]    ; ## FMC1_DP6_M2C_N       GTY_RXN2_202
+set_property         -dict {PACKAGE_PIN T2                                                                  } [get_ports rx_data_p[2]     ]    ; ## FMC1_DP6_M2C_P       GTY_RXP2_202
+set_property         -dict {PACKAGE_PIN R3                                                                  } [get_ports rx_data_n[3]     ]    ; ## FMC1_DP7_M2C_N       GTY_RXN3_202
+set_property         -dict {PACKAGE_PIN R4                                                                  } [get_ports rx_data_p[3]     ]    ; ## FMC1_DP7_M2C_P       GTY_RXP3_202
+set_property         -dict {PACKAGE_PIN K1                                                                  } [get_ports rx_data_n[4]     ]    ; ## FMC2_DP0_M2C_N       GTY_RXN0_204
+set_property         -dict {PACKAGE_PIN K2                                                                  } [get_ports rx_data_p[4]     ]    ; ## FMC2_DP0_M2C_P       GTY_RXP0_204
+set_property         -dict {PACKAGE_PIN J3                                                                  } [get_ports rx_data_n[5]     ]    ; ## FMC2_DP1_M2C_N       GTY_RXN1_204
+set_property         -dict {PACKAGE_PIN J4                                                                  } [get_ports rx_data_p[5]     ]    ; ## FMC2_DP1_M2C_P       GTY_RXP1_204
+set_property         -dict {PACKAGE_PIN H1                                                                  } [get_ports rx_data_n[6]     ]    ; ## FMC2_DP2_M2C_N       GTY_RXN2_204
+set_property         -dict {PACKAGE_PIN H2                                                                  } [get_ports rx_data_p[6]     ]    ; ## FMC2_DP2_M2C_P       GTY_RXP2_204
+set_property         -dict {PACKAGE_PIN H5                                                                  } [get_ports rx_data_n[7]     ]    ; ## FMC2_DP3_M2C_N       GTY_RXN3_204
+set_property         -dict {PACKAGE_PIN H6                                                                  } [get_ports rx_data_p[7]     ]    ; ## FMC2_DP3_M2C_P       GTY_RXP3_204
+set_property         -dict {PACKAGE_PIN V6                                                                  } [get_ports tx_data_n[0]     ]    ; ## FMC1_DP4_C2M_N       GTY_TXN0_202
+set_property         -dict {PACKAGE_PIN V7                                                                  } [get_ports tx_data_p[0]     ]    ; ## FMC1_DP4_C2M_P       GTY_TXP0_202
+set_property         -dict {PACKAGE_PIN U8                                                                  } [get_ports tx_data_n[1]     ]    ; ## FMC1_DP5_C2M_N       GTY_TXN1_202
+set_property         -dict {PACKAGE_PIN U9                                                                  } [get_ports tx_data_p[1]     ]    ; ## FMC1_DP5_C2M_P       GTY_TXP1_202
+set_property         -dict {PACKAGE_PIN T6                                                                  } [get_ports tx_data_n[2]     ]    ; ## FMC1_DP6_C2M_N       GTY_TXN2_202
+set_property         -dict {PACKAGE_PIN T7                                                                  } [get_ports tx_data_p[2]     ]    ; ## FMC1_DP6_C2M_P       GTY_TXP2_202
+set_property         -dict {PACKAGE_PIN R8                                                                  } [get_ports tx_data_n[3]     ]    ; ## FMC1_DP7_C2M_N       GTY_TXN3_202
+set_property         -dict {PACKAGE_PIN R9                                                                  } [get_ports tx_data_p[3]     ]    ; ## FMC1_DP7_C2M_P       GTY_TXP3_202
+set_property         -dict {PACKAGE_PIN K6                                                                  } [get_ports tx_data_n[4]     ]    ; ## FMC2_DP0_C2M_N       GTY_TXN0_204
+set_property         -dict {PACKAGE_PIN K7                                                                  } [get_ports tx_data_p[4]     ]    ; ## FMC2_DP0_C2M_P       GTY_TXP0_204
+set_property         -dict {PACKAGE_PIN K10                                                                 } [get_ports tx_data_n[5]     ]    ; ## FMC2_DP1_C2M_N       GTY_TXN1_204
+set_property         -dict {PACKAGE_PIN K11                                                                 } [get_ports tx_data_p[5]     ]    ; ## FMC2_DP1_C2M_P       GTY_TXP1_204
+set_property         -dict {PACKAGE_PIN J8                                                                  } [get_ports tx_data_n[6]     ]    ; ## FMC2_DP2_C2M_N       GTY_TXN2_204
+set_property         -dict {PACKAGE_PIN J9                                                                  } [get_ports tx_data_p[6]     ]    ; ## FMC2_DP2_C2M_P       GTY_TXP2_204
+set_property         -dict {PACKAGE_PIN H10                                                                 } [get_ports tx_data_n[7]     ]    ; ## FMC2_DP3_C2M_N       GTY_TXN3_204
+set_property         -dict {PACKAGE_PIN H11                                                                 } [get_ports tx_data_p[7]     ]    ; ## FMC2_DP3_C2M_P       GTY_TXP3_204
+
+# SYNC~ of link n. Placeholder pins, update them for the board
+set_property         -dict {PACKAGE_PIN AY25  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100                    } [get_ports fpga_syncin_n[0] ]    ; ## FMC1_LA02_N          IO_L17N_N5P5_M2P35_706
+set_property         -dict {PACKAGE_PIN AW24  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100                    } [get_ports fpga_syncin_p[0] ]    ; ## FMC1_LA02_P          IO_L17P_N5P4_M2P34_706
+set_property         -dict {PACKAGE_PIN AW21  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100                    } [get_ports fpga_syncin_n[1] ]    ; ## FMC1_LA03_N          IO_L14N_N4P5_M2P29_706
+set_property         -dict {PACKAGE_PIN AV22  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100                    } [get_ports fpga_syncin_p[1] ]    ; ## FMC1_LA03_P          IO_L14P_N4P4_M2P28_706
+set_property         -dict {PACKAGE_PIN BB19  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100                    } [get_ports fpga_syncin_n[2] ]    ; ## FMC1_LA23_N          IO_L1N_N0P3_M2P57_707
+set_property         -dict {PACKAGE_PIN BB20  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100                    } [get_ports fpga_syncin_p[2] ]    ; ## FMC1_LA23_P          IO_L1P_N0P2_M2P56_707
+set_property         -dict {PACKAGE_PIN BA19  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100                    } [get_ports fpga_syncin_n[3] ]    ; ## FMC1_LA24_N          IO_L5N_N1P5_M2P65_707
+set_property         -dict {PACKAGE_PIN BA20  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100                    } [get_ports fpga_syncin_p[3] ]    ; ## FMC1_LA24_P          IO_L5P_N1P4_M2P64_707
+set_property         -dict {PACKAGE_PIN BG13  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100                    } [get_ports fpga_syncin_n[4] ]    ; ## FMC2_LA02_N          IO_L0N_XCC_N0P1_M2P109_708
+set_property         -dict {PACKAGE_PIN BF14  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100                    } [get_ports fpga_syncin_p[4] ]    ; ## FMC2_LA02_P          IO_L0P_XCC_N0P0_M2P108_708
+set_property         -dict {PACKAGE_PIN BF12  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100                    } [get_ports fpga_syncin_n[5] ]    ; ## FMC2_LA03_N          IO_L2N_N0P5_M2P113_708
+set_property         -dict {PACKAGE_PIN BE11  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100                    } [get_ports fpga_syncin_p[5] ]    ; ## FMC2_LA03_P          IO_L2P_N0P4_M2P112_708
+set_property         -dict {PACKAGE_PIN BG11  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100                    } [get_ports fpga_syncin_n[6] ]    ; ## FMC2_LA04_N          IO_L4N_N1P3_M2P117_708
+set_property         -dict {PACKAGE_PIN BF11  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100                    } [get_ports fpga_syncin_p[6] ]    ; ## FMC2_LA04_P          IO_L4P_N1P2_M2P116_708
+set_property         -dict {PACKAGE_PIN BA13  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100                    } [get_ports fpga_syncin_n[7] ]    ; ## FMC2_LA05_N          IO_L25N_N8P3_M2P159_708
+set_property         -dict {PACKAGE_PIN AY14  IOSTANDARD LVDS15   DIFF_TERM_ADV TERM_100                    } [get_ports fpga_syncin_p[7] ]    ; ## FMC2_LA05_P          IO_L25P_N8P2_M2P158_708
+set_property         -dict {PACKAGE_PIN BD22  IOSTANDARD LVDS15                                             } [get_ports fpga_syncout_n[0]]    ; ## FMC1_LA01_CC_N       IO_L9N_GC_XCC_N3P1_M2P19_706
+set_property         -dict {PACKAGE_PIN BC23  IOSTANDARD LVDS15                                             } [get_ports fpga_syncout_p[0]]    ; ## FMC1_LA01_CC_P       IO_L9P_GC_XCC_N3P0_M2P18_706
+set_property         -dict {PACKAGE_PIN BD20  IOSTANDARD LVDS15                                             } [get_ports fpga_syncout_n[1]]    ; ## FMC1_LA06_N          IO_L10N_N3P3_M2P21_706
+set_property         -dict {PACKAGE_PIN BC20  IOSTANDARD LVDS15                                             } [get_ports fpga_syncout_p[1]]    ; ## FMC1_LA06_P          IO_L10P_N3P2_M2P20_706
+set_property         -dict {PACKAGE_PIN BG16  IOSTANDARD LVDS15                                             } [get_ports fpga_syncout_n[2]]    ; ## FMC1_LA25_N          IO_L10N_N3P3_M2P75_707
+set_property         -dict {PACKAGE_PIN BF16  IOSTANDARD LVDS15                                             } [get_ports fpga_syncout_p[2]]    ; ## FMC1_LA25_P          IO_L10P_N3P2_M2P74_707
+set_property         -dict {PACKAGE_PIN BD18  IOSTANDARD LVDS15                                             } [get_ports fpga_syncout_n[3]]    ; ## FMC1_LA26_N          IO_L3N_XCC_N1P1_M2P61_707
+set_property         -dict {PACKAGE_PIN BC18  IOSTANDARD LVDS15                                             } [get_ports fpga_syncout_p[3]]    ; ## FMC1_LA26_P          IO_L3P_XCC_N1P0_M2P60_707
+set_property         -dict {PACKAGE_PIN AU11  IOSTANDARD LVDS15                                             } [get_ports fpga_syncout_n[4]]    ; ## FMC2_LA06_N          IO_L14N_N4P5_M2P137_708
+set_property         -dict {PACKAGE_PIN AU12  IOSTANDARD LVDS15                                             } [get_ports fpga_syncout_p[4]]    ; ## FMC2_LA06_P          IO_L14P_N4P4_M2P136_708
+set_property         -dict {PACKAGE_PIN BG14  IOSTANDARD LVDS15                                             } [get_ports fpga_syncout_n[5]]    ; ## FMC2_LA07_N          IO_L5N_N1P5_M2P119_708
+set_property         -dict {PACKAGE_PIN BG15  IOSTANDARD LVDS15                                             } [get_ports fpga_syncout_p[5]]    ; ## FMC2_LA07_P          IO_L5P_N1P4_M2P118_708
+set_property         -dict {PACKAGE_PIN AV14  IOSTANDARD LVDS15                                             } [get_ports fpga_syncout_n[6]]    ; ## FMC2_LA08_N          IO_L17N_N5P5_M2P143_708
+set_property         -dict {PACKAGE_PIN AV15  IOSTANDARD LVDS15                                             } [get_ports fpga_syncout_p[6]]    ; ## FMC2_LA08_P          IO_L17P_N5P4_M2P142_708
+set_property         -dict {PACKAGE_PIN BD14  IOSTANDARD LVDS15                                             } [get_ports fpga_syncout_n[7]]    ; ## FMC2_LA09_N          IO_L11N_N3P5_M2P131_708
+set_property         -dict {PACKAGE_PIN BD15  IOSTANDARD LVDS15                                             } [get_ports fpga_syncout_p[7]]    ; ## FMC2_LA09_P          IO_L11P_N3P4_M2P130_708
+
 set_property         -dict {PACKAGE_PIN AY22  IOSTANDARD LVCMOS15                                     } [get_ports gpio[0]          ]    ; ## FMC0_LA15_P         IO_L6P_T0U_N10_AD6P_66
 set_property         -dict {PACKAGE_PIN AY23  IOSTANDARD LVCMOS15                                     } [get_ports gpio[1]          ]    ; ## FMC0_LA15_N         IO_L6N_T0U_N11_AD6N_66
 set_property         -dict {PACKAGE_PIN BA17  IOSTANDARD LVCMOS15                                     } [get_ports gpio[2]          ]    ; ## FMC0_LA19_P         IO_L23P_T3U_N8_67

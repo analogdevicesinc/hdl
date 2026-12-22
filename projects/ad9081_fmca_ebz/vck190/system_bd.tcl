@@ -45,6 +45,8 @@ source $ad_hdl_dir/projects/common/xilinx/dacfifo_bd.tcl
 set ADI_PHY_SEL 0
 set TRANSCEIVER_TYPE GTY
 set EXTERNAL_LINK_CLK 0
+# lanes 0-3 are in quad 202, lanes 4-7 in quad 204
+set CONSECUTIVE_QUAD_MODE 0
 
 source $ad_hdl_dir/projects/ad9081_fmca_ebz/common/ad9081_fmca_ebz_bd.tcl
 source $ad_hdl_dir/projects/scripts/adi_pd.tcl
