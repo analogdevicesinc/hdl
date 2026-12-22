@@ -38,8 +38,10 @@
 module axi_ad485x_cmos #(
 
   parameter FPGA_TECHNOLOGY = 0,
+  parameter DRP_WIDTH = 5,
   parameter RESOLUTION = 20,
   parameter DELAY_REFCLK_FREQ = 200,
+  parameter IODELAY_CTRL = 1,
   parameter IODELAY_ENABLE = 1,
   parameter IODELAY_GROUP = "dev_if_delay_group",
   parameter ACTIVE_LANE = 8'b11111111,
@@ -75,8 +77,8 @@ module axi_ad485x_cmos #(
 
   input                   up_clk,
   input       [ 7:0]      up_adc_dld,
-  input       [39:0]      up_adc_dwdata,
-  output      [39:0]      up_adc_drdata,
+  input       [DRP_WIDTH*8-1:0] up_adc_dwdata,
+  output      [DRP_WIDTH*8-1:0] up_adc_drdata,
   input                   delay_clk,
   input                   delay_rst,
   output                  delay_locked
@@ -100,12 +102,11 @@ module axi_ad485x_cmos #(
   reg         [31:0]  adc_lane_6;
   reg         [31:0]  adc_lane_7;
 
-  reg         [ 1:0]  packet_format;
-  reg         [ 5:0]  data_counter = 6'h0;
+  reg         [ 1:0]  packet_format = 'h0;
   reg         [ 5:0]  scki_counter = 6'h0;
-  reg                 adc_captured;
-  reg                 adc_captured_d;
-  reg         [ 6:0]  capture_cnt;
+  reg                 adc_captured = 'h0;
+  reg                 adc_captured_d = 'h0;
+  reg         [ 6:0]  capture_cnt = 'h0;
 
   reg                 scki_i;
   reg                 scki_d;
@@ -142,21 +143,21 @@ module axi_ad485x_cmos #(
   reg                 cnvs_d;
   reg         [31:0]  period_cnt;
 
-  reg                 adc_valid_d;
+  reg                 adc_valid_d = 'h0;
   reg                 conversion_quiet_time;
   reg                 run_busy_period_cnt;
   reg         [31:0]  busy_conversion_cnt;
   reg         [31:0]  busy_measure_value;
   reg                 start_transfer;
 
-  reg                 crc_enable_window;
-  reg                 run_crc;
-  reg                 run_crc_d;
+  reg                 crc_enable_window = 'h0;
+  reg                 run_crc = 'h0;
+  reg                 run_crc_d = 'h0;
   reg        [FBW:0]  crc_data_in;
   reg        [FBW:0]  crc_data_in_sh;
   reg         [15:0]  crc_cnt;
   reg         [ 7:0]  data_in_byte;
-  reg         [15:0]  crc_data_length;
+  reg         [15:0]  crc_data_length = 'h0;
 
   reg         [ 3:0]  ch_0_index = 4'd0;
   reg         [ 3:0]  ch_1_index = 4'd1;
@@ -181,8 +182,6 @@ module axi_ad485x_cmos #(
   // internal wires
 
   wire        [ 7:0]  db_s;
-
-  wire        [31:0]  status_and_crc_data;
 
   wire                aquire_data;
   wire                scki_cnt_rst;
@@ -374,12 +373,12 @@ module axi_ad485x_cmos #(
 
   genvar i;
   generate
-    if (IODELAY_ENABLE == 1) begin
+    if (1'b1) begin: g_rx_lane_0
       ad_data_in #(
         .SINGLE_ENDED (1),
         .DDR_SDR_N (0),
         .FPGA_TECHNOLOGY (FPGA_TECHNOLOGY),
-        .IODELAY_CTRL (1),
+        .IODELAY_CTRL (IODELAY_CTRL),
         .IODELAY_ENABLE (IODELAY_ENABLE),
         .IODELAY_GROUP (IODELAY_GROUP),
         .REFCLK_FREQUENCY (DELAY_REFCLK_FREQ)
@@ -391,8 +390,8 @@ module axi_ad485x_cmos #(
         .rx_data_n (),
         .up_clk (up_clk),
         .up_dld (up_adc_dld[0]),
-        .up_dwdata (up_adc_dwdata[4:0]),
-        .up_drdata (up_adc_drdata[4:0]),
+        .up_dwdata (up_adc_dwdata[DRP_WIDTH-1:0]),
+        .up_drdata (up_adc_drdata[DRP_WIDTH-1:0]),
         .delay_clk (delay_clk),
         .delay_rst (delay_rst),
         .delay_locked (delay_locked));
@@ -415,8 +414,8 @@ module axi_ad485x_cmos #(
           .rx_data_n (),
           .up_clk (up_clk),
           .up_dld (up_adc_dld[i]),
-          .up_dwdata (up_adc_dwdata[((i*5)+4):(i*5)]),
-          .up_drdata (up_adc_drdata[((i*5)+4):(i*5)]),
+          .up_dwdata (up_adc_dwdata[(i*DRP_WIDTH) +: DRP_WIDTH]),
+          .up_drdata (up_adc_drdata[(i*DRP_WIDTH) +: DRP_WIDTH]),
           .delay_clk (delay_clk),
           .delay_rst (delay_rst),
           .delay_locked ());
