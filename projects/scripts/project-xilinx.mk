@@ -50,6 +50,7 @@ CLEAN_TARGET +=  gui
 CLEAN_TARGET += *.runs
 CLEAN_TARGET += *.srcs
 CLEAN_TARGET += *.sdk
+CLEAN_TARGET += *.boot_files
 CLEAN_TARGET += *.hw
 CLEAN_TARGET += *.sim
 CLEAN_TARGET += *.ip_user_files
@@ -82,7 +83,7 @@ M_DEPS += $(EXTERNAL_DEPS)
 
 M_DEPS += $(foreach dep,$(LIB_DEPS),$(HDL_LIBRARY_PATH)$(dep)/component.xml)
 
-.PHONY: all lib clean clean-all
+.PHONY: all lib clean clean-all boot_files
 
 all: external_dependencies $(PROJECT_NAME).sdk/system_top.xsa
 
@@ -100,6 +101,57 @@ clean-all: clean
 	@for lib in $(LIB_DEPS); do \
 		$(MAKE) -C $(HDL_LIBRARY_PATH)$${lib} clean; \
 	done
+
+# BOOT.BIN and fpga manager bitstream generation for Zynq-7000, Zynq UltraScale+ and Versal
+#   make boot_files
+# The output folder <project>.boot_files has BOOT.BIN and system_top.bit.bin (Zynq-7000
+# and ZynqMP) or system_top.pdi (Versal) for the fpga manager.
+#
+# Needs bootgen in PATH. Vitis (vitis) is also needed on Zynq-7000/ZynqMP, only when
+# the FSBL/PMU firmware are not cached. They depend on the PS configuration of the
+# XSA and not on the PL logic, so after the first build they are reused from a cache
+# (HDL_BOOT_FW_CACHE, default ~/.cache/adi_hdl/boot_fw) as long as the PS configuration
+# is the same.
+#
+# u-boot and ATF (bl31, not used on Zynq-7000) default to u-boot*.elf and bl31.elf in
+# the project folder. The options are environment variables, not make arguments, since
+# make arguments are used to name the project variant:
+#   BOOT_UBOOT=<u-boot.elf> BOOT_ATF=<bl31.elf>  elfs to use
+#   BOOT_FW_DIR=<dir>   use fsbl.elf/pmufw.elf from <dir>, no Vitis needed
+#   BOOT_REBUILD=1      ignore the cache and rebuild the FSBL/PMU firmware
+# e.g.: BOOT_FW_DIR=~/fw make boot_files
+BOOT_DIR := $(PROJECT_NAME).boot_files
+BOOT_UBOOT ?= $(firstword $(wildcard u-boot*.elf))
+BOOT_ATF ?= $(wildcard bl31.elf)
+BOOT_FW_DIR ?=
+BOOT_REBUILD ?=
+BOOT_PY := $(HDL_PROJECT_PATH)scripts/boot_files.py
+
+boot_files: $(BOOT_DIR)/BOOT.BIN
+
+$(BOOT_DIR)/BOOT.BIN: $(PROJECT_NAME).sdk/system_top.xsa $(BOOT_PY)
+	@set -e; \
+	command -v bootgen >/dev/null || { echo "bootgen not found in PATH"; exit 1; }; \
+	family=`python3 $(BOOT_PY) --family $<`; \
+	echo "Device family: $$family"; \
+	test -f "$(BOOT_UBOOT)" || { echo "u-boot elf not found, set BOOT_UBOOT=<u-boot.elf>"; exit 1; }; \
+	if [ $$family != zynq ]; then \
+		test -f "$(BOOT_ATF)" || { echo "bl31.elf not found, set BOOT_ATF=<bl31.elf>"; exit 1; }; \
+	fi; \
+	if [ $$family != versal ] && [ -z "$(BOOT_FW_DIR)" ]; then \
+		command -v vitis >/dev/null || echo "vitis not in PATH, only works if the firmware is cached"; \
+	fi; \
+	rm -rf $(BOOT_DIR); mkdir -p $(BOOT_DIR); \
+	cp $< $(BOOT_DIR)/; \
+	cp $(BOOT_UBOOT) $(BOOT_DIR)/u-boot.elf; \
+	if [ $$family != zynq ]; then cp $(BOOT_ATF) $(BOOT_DIR)/bl31.elf; fi; \
+	python3 $(BOOT_PY) $< $(BOOT_DIR) $(if $(BOOT_FW_DIR),--fw-dir $(BOOT_FW_DIR)) $(if $(BOOT_REBUILD),--rebuild); \
+	arch=`cat $(BOOT_DIR)/arch`; \
+	cd $(BOOT_DIR); \
+	bootgen -arch $$arch -image boot.bif -o BOOT.BIN -w; \
+	if [ $$family != versal ]; then \
+		bootgen -arch $$arch -image bit.bif -process_bitstream bin -w; \
+	fi
 
 external_dependencies: external_dependencies_cleanup $(EXTERNAL_DEPS)
 
