@@ -189,8 +189,8 @@ create_bd_port -dir I rx_device_clk
 if {!$ADI_PHY_SEL} {
   create_bd_port -dir I rx_sysref_0
   create_bd_port -dir I tx_sysref_0
-  create_bd_port -dir O rx_sync_0
-  create_bd_port -dir I tx_sync_0
+  create_bd_port -dir O -from [expr $RX_NUM_LINKS - 1] -to 0 rx_sync_0
+  create_bd_port -dir I -from [expr $TX_NUM_LINKS - 1] -to 0 tx_sync_0
   create_bd_port -dir I rx_usrclk_in
   create_bd_port -dir I tx_usrclk_in
 }

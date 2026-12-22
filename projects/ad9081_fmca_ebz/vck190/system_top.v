@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2021-2024 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2021-2024, 2026 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -239,7 +239,14 @@ module system_top  #(
   assign rx_reset_datapath = gpio_o[70];
   assign tx_reset_datapath = gpio_o[71];
 
+  genvar i;
   generate
+  /* The FMC provides SYNC pins only for the first two links. Keep SYNC~ of the
+   * others asserted, so that a link without a SYNC pin can't go unnoticed. */
+  for (i = 2; i < TX_NUM_LINKS; i = i + 1) begin : gen_tx_syncin_unused
+    assign tx_syncin[i] = 1'b0;
+  end
+
   if (TX_NUM_LINKS > 1 & JESD_MODE == "8B10B") begin
     assign tx_syncin[1] = fpga_syncin_1_p;
   end else begin
