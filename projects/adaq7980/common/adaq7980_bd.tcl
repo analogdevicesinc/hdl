@@ -36,7 +36,7 @@ create_bd_intf_port -mode Master -vlnv analog.com:interface:spi_engine_rtl:1.0 a
 source $ad_hdl_dir/library/spi_engine/scripts/spi_engine.tcl
 
 set hier_spi_engine  spi_adaq7980_adc
-set data_width       16
+set data_width       32
 set async_spi_clk    1
 set offload_en       1
 set num_cs           1
@@ -49,7 +49,7 @@ spi_engine_create $hier_spi_engine $data_width $async_spi_clk $offload_en $num_c
 
 # axi_pwm_gen
 ad_ip_instance axi_pwm_gen spi_trigger_gen
-ad_ip_parameter spi_trigger_gen CONFIG.PULSE_0_PERIOD 160
+ad_ip_parameter spi_trigger_gen CONFIG.PULSE_0_PERIOD 150
 ad_ip_parameter spi_trigger_gen CONFIG.PULSE_0_WIDTH 1
 
 ad_ip_instance axi_dmac axi_adaq7980_dma
@@ -60,14 +60,15 @@ ad_ip_parameter axi_adaq7980_dma CONFIG.SYNC_TRANSFER_START 0
 ad_ip_parameter axi_adaq7980_dma CONFIG.AXI_SLICE_SRC 0
 ad_ip_parameter axi_adaq7980_dma CONFIG.AXI_SLICE_DEST 1
 ad_ip_parameter axi_adaq7980_dma CONFIG.DMA_2D_TRANSFER 0
-ad_ip_parameter axi_adaq7980_dma CONFIG.DMA_DATA_WIDTH_SRC 16
+ad_ip_parameter axi_adaq7980_dma CONFIG.DMA_DATA_WIDTH_SRC $data_width
 ad_ip_parameter axi_adaq7980_dma CONFIG.DMA_DATA_WIDTH_DEST 64
 
-# axi_clkgen
+# axi_clkgen: 150 MHz spi_clk from the 100 MHz sys_cpu_clk
+# (Coraz7s and Zed). VCO = 100 * 9 / 1 = 900 MHz, spi_clk = 900 / 6 = 150 MHz
 ad_ip_instance axi_clkgen spi_clkgen
-ad_ip_parameter spi_clkgen CONFIG.CLK0_DIV 5
+ad_ip_parameter spi_clkgen CONFIG.CLK0_DIV 6
 ad_ip_parameter spi_clkgen CONFIG.VCO_DIV 1
-ad_ip_parameter spi_clkgen CONFIG.VCO_MUL 8
+ad_ip_parameter spi_clkgen CONFIG.VCO_MUL 9
 
 ad_connect $sys_cpu_clk spi_clkgen/clk
 ad_connect spi_clk spi_clkgen/clk_0
