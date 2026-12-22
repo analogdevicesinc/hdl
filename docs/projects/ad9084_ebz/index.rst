@@ -804,7 +804,7 @@ Hardware related
 
 - Product datasheet: :adi:`AD9084`
 
-  - :adi:`UG-1578, AD9084/AD9088 Device User Guide <media/en/technical-documentation/user-guides/ad9084-ad9088-ug.pdf>`
+  - :adi:`UG-2300, AD9084/AD9088 Device User Guide <media/en/technical-documentation/user-guides/ad9084-ad9088-ug.pdf>`
   - :adi:`UG-2326, Evaluating the AD9084 Apollo MxFE Quad, 16-Bit 28GSPS RF DAC and Quad 12-Bit, 20GSPS RF ADC <media/en/technical-documentation/user-guides/eval-ad9084-ad9088-ug-2326.pdf>`
 
 HDL related
@@ -822,6 +822,9 @@ HDL related
    * - AXI_DMAC
      - :git-hdl:`library/axi_dmac`
      - :ref:`axi_dmac`
+   * - AXI_HSCI
+     - :git-hdl:`library/axi_hsci`
+     - :ref:`axi_hsci`
    * - AXI_SYSID
      - :git-hdl:`library/axi_sysid`
      - :ref:`axi_sysid`
