@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2022-2025 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2022-2026 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -44,7 +44,8 @@ module axi_ltc2387_if #(
   parameter IODELAY_CTRL = 1,
   parameter DELAY_REFCLK_FREQUENCY = 200,
   parameter TWOLANES = 1,    // 0 for one-lane, 1 for two lanes
-  parameter ADC_RES = 18  // 16 or 18 bits
+  parameter ADC_RES = 18,  // 16 or 18 bits
+  parameter CNV_TO_CLK_GATE_OFFSET = 8 // ref_clk cycles from CNV to the first CLK pulse (t_FIRSTCLK = 65 ns)
 ) (
 
   // delay interface
@@ -60,7 +61,8 @@ module axi_ltc2387_if #(
   // adc interface
 
   input             clk,
-  input             clk_gate,
+  input             cnv,
+  output reg        clk_gate = 1'b0,
   input             dco_p,
   input             dco_n,
   input             da_p,
@@ -93,6 +95,27 @@ module axi_ltc2387_if #(
   reg  [WIDTH:0]  adc_data_db_p = 'b0;
   reg  [WIDTH:0]  adc_data_db_n = 'b0;
   reg      [2:0]  clk_gate_d = 'b0;
+  reg             cnv_d = 1'b0;
+  reg [CNV_TO_CLK_GATE_OFFSET-2:0] cnv_dly = 'b0;
+  reg      [3:0]  clk_gate_cnt = 'b0;
+
+  // CLK burst: WIDTH pulses, starting CNV_TO_CLK_GATE_OFFSET cycles after each CNV
+  // rising edge. A new CNV edge reloads the burst counter, so the CNV period
+  // must be at least WIDTH + 1 cycles, otherwise clk_gate stays high and
+  // adc_valid is not generated.
+
+  always @(posedge clk) begin
+    cnv_d <= cnv;
+    cnv_dly <= (cnv_dly << 1) | (cnv & ~cnv_d);
+    if (cnv_dly[CNV_TO_CLK_GATE_OFFSET-2]) begin
+      clk_gate <= 1'b1;
+      clk_gate_cnt <= WIDTH - 1;
+    end else if (clk_gate_cnt != 0) begin
+      clk_gate_cnt <= clk_gate_cnt - 1'b1;
+    end else begin
+      clk_gate <= 1'b0;
+    end
+  end
 
   // assignments
 

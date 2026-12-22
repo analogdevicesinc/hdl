@@ -117,6 +117,12 @@ set_property -dict [list \
   "value_validation_list" "0 1" \
 ] [ipx::get_user_parameters TWOLANES -of_objects $cc]
 
+set_property -dict [list \
+  "value_validation_type" "range_long" \
+  "value_validation_range_minimum" "2" \
+  "value_validation_range_maximum" "64" \
+] [ipx::get_user_parameters CNV_TO_CLK_GATE_OFFSET -of_objects $cc]
+
 # if TWOLANES=0, disable and tie to GND, ports db_p, db_n
 adi_set_ports_dependency "db_p" \
   "(spirit:decode(id('MODELPARAM_VALUE.TWOLANES')) == 1)"
