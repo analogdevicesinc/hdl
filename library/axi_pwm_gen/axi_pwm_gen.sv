@@ -409,7 +409,7 @@ module axi_pwm_gen #(
           if (pwm_gen_resetn == 1'b0) begin
             sync[i] <= 1'b1;
           end else begin
-            sync[i] <= (offset_cnt == pwm_offset_d[i]) ? offset_alignment : 1'b1;
+            sync[i] <= (offset_cnt == pwm_offset_d[i] && !new_alignment) ? offset_alignment : 1'b1;
           end
         end
       end else begin

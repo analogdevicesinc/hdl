@@ -225,6 +225,7 @@ module axi_pwm_gen_regmap #(
       assign pwm_offset[n] = up_pwm_offset[n];
     end
     assign load_config = up_load_config;
+    assign control = up_control;
 
   end
   endgenerate
