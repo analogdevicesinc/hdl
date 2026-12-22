@@ -70,6 +70,11 @@ if {![info exists EXTERNAL_LINK_CLK]} {
   set EXTERNAL_LINK_CLK 0
 }
 
+# Versal only: 0 - split the lanes between two quads that are not adjacent
+if {![info exists CONSECUTIVE_QUAD_MODE]} {
+  set CONSECUTIVE_QUAD_MODE 1
+}
+
 # Common parameter for TX and RX
 set JESD_MODE  $ad_project_params(JESD_MODE)
 set RX_LANE_RATE $ad_project_params(RX_LANE_RATE)
@@ -240,7 +245,7 @@ if {$ADI_PHY_SEL == 1} {
 
   switch $INTF_CFG {
     "RXTX" {
-      create_versal_jesd_xcvr_subsystem jesd204_phy_rxtx $JESD_MODE $RX_NUM_OF_LANES $TX_NUM_OF_LANES $RX_LANE_RATE $TX_LANE_RATE $REF_CLK_RATE $TRANSCEIVER_TYPE $INTF_CFG true $EXTERNAL_LINK_CLK
+      create_versal_jesd_xcvr_subsystem jesd204_phy_rxtx $JESD_MODE $RX_NUM_OF_LANES $TX_NUM_OF_LANES $RX_LANE_RATE $TX_LANE_RATE $REF_CLK_RATE $TRANSCEIVER_TYPE $INTF_CFG $CONSECUTIVE_QUAD_MODE $EXTERNAL_LINK_CLK
       set rx_phy jesd204_phy_rxtx
       set tx_phy jesd204_phy_rxtx
       ad_connect ref_clk_q0      ${rx_phy}/GT_REFCLK
@@ -260,7 +265,7 @@ if {$ADI_PHY_SEL == 1} {
       }
     }
     "RX" {
-      create_versal_jesd_xcvr_subsystem jesd204_phy_rx $JESD_MODE $RX_NUM_OF_LANES 0 $RX_LANE_RATE $TX_LANE_RATE $REF_CLK_RATE $TRANSCEIVER_TYPE $INTF_CFG true $EXTERNAL_LINK_CLK
+      create_versal_jesd_xcvr_subsystem jesd204_phy_rx $JESD_MODE $RX_NUM_OF_LANES 0 $RX_LANE_RATE $TX_LANE_RATE $REF_CLK_RATE $TRANSCEIVER_TYPE $INTF_CFG $CONSECUTIVE_QUAD_MODE $EXTERNAL_LINK_CLK
       set rx_phy jesd204_phy_rx
       ad_connect ref_clk_q0      ${rx_phy}/GT_REFCLK
       ad_connect gt_reset        ${rx_phy}/gtreset_in
@@ -275,7 +280,7 @@ if {$ADI_PHY_SEL == 1} {
       }
     }
     "TX" {
-      create_versal_jesd_xcvr_subsystem jesd204_phy_tx $JESD_MODE 0 $TX_NUM_OF_LANES $RX_LANE_RATE $TX_LANE_RATE $REF_CLK_RATE $TRANSCEIVER_TYPE $INTF_CFG true $EXTERNAL_LINK_CLK
+      create_versal_jesd_xcvr_subsystem jesd204_phy_tx $JESD_MODE 0 $TX_NUM_OF_LANES $RX_LANE_RATE $TX_LANE_RATE $REF_CLK_RATE $TRANSCEIVER_TYPE $INTF_CFG $CONSECUTIVE_QUAD_MODE $EXTERNAL_LINK_CLK
       set tx_phy jesd204_phy_tx
       ad_connect ref_clk_q0      ${tx_phy}/GT_REFCLK
       ad_connect gt_reset        ${tx_phy}/gtreset_in
