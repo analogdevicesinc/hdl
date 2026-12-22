@@ -79,6 +79,7 @@ module spi_engine_execution_shiftreg #(
 
   input           ddr_en,
   input           sdi_negedge,
+  input           cpol,
 
   // timing from main fsm
   output      sdo_io_ready,
@@ -225,9 +226,14 @@ module spi_engine_execution_shiftreg #(
       end
     end
 
-    wire last_sdi_leading  = sdi_negedge ? last_sdi_bit_n : last_sdi_bit_p;
-    wire last_sdi_trailing = sdi_negedge ? last_sdi_bit_p : last_sdi_bit_n;
-    assign last_sdi_bit_r = ddr_en ? last_sdi_trailing : last_sdi_leading;
+    // The edge that captures the last bit of a word. SDR: the sampling edge
+    // (posedge if sdi_negedge=0, negedge if sdi_negedge=1). DDR: the first
+    // SCLK edge leaves the idle level (rising if cpol=0, falling if cpol=1)
+    // and a word is an even number of edges, so the last edge is the opposite
+    // one (falling if cpol=0, rising if cpol=1), whatever the cpha.
+    wire last_edge_p = ddr_en ? cpol : !sdi_negedge;
+
+    assign last_sdi_bit_r = last_edge_p ? last_sdi_bit_p : last_sdi_bit_n;
 
     for (i = 0; i < NUM_OF_SDIO; i = i + 1) begin : g_sdi_shift_reg
 
@@ -272,23 +278,68 @@ module spi_engine_execution_shiftreg #(
         end
       end
 
-      wire [DATA_WIDTH-1:0] sdr_data = sdi_negedge ? data_shift_sdr_n : data_shift_sdr_p;
-
       if (DDR_EN) begin : g_ddr_il
         wire [DATA_WIDTH/2-1:0] extended_p = {data_shift_ddr_p[DATA_WIDTH/2-2:0], sdi_cap_p};
         wire [DATA_WIDTH/2-1:0] extended_n = {data_shift_ddr_n[DATA_WIDTH/2-2:0], sdi_cap_n};
 
-        wire [DATA_WIDTH/2-1:0] leading  = sdi_negedge ? extended_p : extended_n;
-        wire [DATA_WIDTH/2-1:0] trailing = sdi_negedge ? extended_n : extended_p;
+        // Value of extended_p/n right after the next edge of its clock; used to
+        // load the hold registers on the edge that captures the last bit.
+        wire [DATA_WIDTH/2-1:0] extended_p_next = {data_shift_ddr_p[DATA_WIDTH/2-3:0], sdi_cap_p, sdi[i]};
+        wire [DATA_WIDTH/2-1:0] extended_n_next = {data_shift_ddr_n[DATA_WIDTH/2-3:0], sdi_cap_n, sdi[i]};
 
-        wire [DATA_WIDTH-1:0] interleaved;
+        wire [DATA_WIDTH/2-1:0] leading_p_last  = extended_p_next; // last edge is a posedge
+        wire [DATA_WIDTH/2-1:0] trailing_p_last = extended_n;
+        wire [DATA_WIDTH/2-1:0] leading_n_last  = extended_n_next; // last edge is a negedge
+        wire [DATA_WIDTH/2-1:0] trailing_n_last = extended_p;
+
+        wire [DATA_WIDTH-1:0] interleaved_p_last;
+        wire [DATA_WIDTH-1:0] interleaved_n_last;
         for (j = 0; j < DATA_WIDTH/2; j = j + 1) begin : g_interleave
-          assign interleaved[j*2]   = leading[j];
-          assign interleaved[j*2+1] = trailing[j];
+          assign interleaved_p_last[j*2]   = leading_p_last[j];
+          assign interleaved_p_last[j*2+1] = trailing_p_last[j];
+          assign interleaved_n_last[j*2]   = leading_n_last[j];
+          assign interleaved_n_last[j*2+1] = trailing_n_last[j];
         end
-        assign sdi_data_latch[i*DATA_WIDTH+:DATA_WIDTH] = ddr_en ? interleaved : sdr_data;
+
+        // The shift registers keep running while the completed word waits for
+        // last_sdi_bit to cross to the clk domain and for sdi_data_ready. Hold
+        // the word, loaded on the edge that captures its last bit, until the
+        // next word completes. Not reset by cs_activate.
+        reg [DATA_WIDTH-1:0] sdi_hold_p = {DATA_WIDTH{1'b0}};
+        reg [DATA_WIDTH-1:0] sdi_hold_n = {DATA_WIDTH{1'b0}};
+
+        always @(posedge echo_sclk) begin
+          if (last_edge_p && sdi_counter_p == last_target)
+            sdi_hold_p <= ddr_en ? interleaved_p_last : {data_shift_sdr_p[DATA_WIDTH-2:0], sdi[i]};
+        end
+
+        always @(negedge echo_sclk) begin
+          if (!last_edge_p && sdi_counter_n == last_target)
+            sdi_hold_n <= ddr_en ? interleaved_n_last : {data_shift_sdr_n[DATA_WIDTH-2:0], sdi[i]};
+        end
+
+        assign sdi_data_latch[i*DATA_WIDTH+:DATA_WIDTH] = last_edge_p ? sdi_hold_p : sdi_hold_n;
       end else begin : g_sdr_il
-        assign sdi_data_latch[i*DATA_WIDTH+:DATA_WIDTH] = sdr_data;
+        // The shift registers keep running while the completed word waits for
+        // last_sdi_bit to cross to the clk domain (a few clk cycles) and for
+        // sdi_data_ready (backpressure). Hold the word in a latch, loaded on
+        // the edge that captures its last bit, until the next word completes.
+        // The latch is not reset by cs_activate, so a new CS cannot erase a
+        // word that was not read yet.
+        reg [DATA_WIDTH-1:0] sdi_hold_p = {DATA_WIDTH{1'b0}};
+        reg [DATA_WIDTH-1:0] sdi_hold_n = {DATA_WIDTH{1'b0}};
+
+        always @(posedge echo_sclk) begin
+          if (!sdi_negedge && sdi_counter_p == last_target)
+            sdi_hold_p <= {data_shift_sdr_p[DATA_WIDTH-2:0], sdi[i]};
+        end
+
+        always @(negedge echo_sclk) begin
+          if (sdi_negedge && sdi_counter_n == last_target)
+            sdi_hold_n <= {data_shift_sdr_n[DATA_WIDTH-2:0], sdi[i]};
+        end
+
+        assign sdi_data_latch[i*DATA_WIDTH+:DATA_WIDTH] = sdi_negedge ? sdi_hold_n : sdi_hold_p;
       end
 
     end

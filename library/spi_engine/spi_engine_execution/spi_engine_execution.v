@@ -222,6 +222,7 @@ module spi_engine_execution #(
     .sdo_lane_mask(sdo_lane_mask),
     .ddr_en(ddr_en),
     .sdi_negedge(sdi_negedge),
+    .cpol(cpol),
     .sdo_io_ready(sdo_io_ready),
     .echo_last_bit(echo_last_bit),
     .transfer_active(transfer_active),
