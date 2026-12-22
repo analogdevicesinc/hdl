@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2022-2025 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2022-2026 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -231,6 +231,9 @@ module util_do_ram #(
   assign rd_last_beat = (rd_addr == rd_length) & rd_enable;
   assign rd_response_eot = (m_axis_last & m_axis_valid & m_axis_ready) || rd_early_finish;
 
+  assign m_axis_strb = {DST_DATA_WIDTH/8{1'b1}};
+  assign m_axis_user = 1'b0;
+
   // Read logic
   always @(posedge m_axis_aclk) begin
     if (~rd_request_enable)
@@ -306,7 +309,7 @@ module util_do_ram #(
     .ASYNC_CLK(0),
     .M_AXIS_REGISTERED(0),
     .TLAST_EN(1),
-    .TKEEP_EN(1)
+    .TKEEP_EN(0)
   ) i_rd_fifo (
     .s_axis_aclk(m_axis_aclk),
     .s_axis_aresetn(m_axis_aresetn & rd_request_enable),
@@ -315,7 +318,7 @@ module util_do_ram #(
     .s_axis_full(),
     .s_axis_data(rd_fifo_s_data),
     .s_axis_room(rd_fifo_room),
-    .s_axis_tkeep(rd_fifo_s_keep),
+    .s_axis_tkeep({DST_DATA_WIDTH/8{1'b1}}),
     .s_axis_tlast(rd_fifo_s_last),
     .s_axis_almost_full(),
 
@@ -326,8 +329,40 @@ module util_do_ram #(
     .m_axis_data(m_axis_data),
     .m_axis_level(),
     .m_axis_empty(),
-    .m_axis_tkeep(m_axis_keep),
+    .m_axis_tkeep(),
     .m_axis_tlast(m_axis_last),
+    .m_axis_almost_empty());
+
+  // TKEEP in its own lockstep FIFO: same control inputs as i_rd_fifo, so
+  // no distributed-RAM macro mixes keep with data and an unloaded
+  // m_axis_keep can be swept together with i_mem_keep.
+  util_axis_fifo #(
+    .DATA_WIDTH(DST_DATA_WIDTH/8),
+    .ADDRESS_WIDTH(RD_FIFO_ADDRESS_WIDTH),
+    .ASYNC_CLK(0),
+    .M_AXIS_REGISTERED(0),
+    .TLAST_EN(0),
+    .TKEEP_EN(0)
+  ) i_rd_keep_fifo (
+    .s_axis_aclk(m_axis_aclk),
+    .s_axis_aresetn(m_axis_aresetn & rd_request_enable),
+    .s_axis_valid(rd_fifo_s_valid),
+    .s_axis_ready(),
+    .s_axis_full(),
+    .s_axis_data(rd_fifo_s_keep),
+    .s_axis_room(),
+    .s_axis_tkeep(),
+    .s_axis_tlast(1'b0),
+    .s_axis_almost_full(),
+    .m_axis_aclk(m_axis_aclk),
+    .m_axis_aresetn(m_axis_aresetn & rd_request_enable),
+    .m_axis_valid(),
+    .m_axis_ready(m_axis_ready),
+    .m_axis_data(m_axis_keep),
+    .m_axis_level(),
+    .m_axis_empty(),
+    .m_axis_tkeep(),
+    .m_axis_tlast(),
     .m_axis_almost_empty());
 
 endmodule
