@@ -78,6 +78,7 @@ M_DEPS += $(wildcard system_constr*.tcl) # Not all projects have this file
 M_DEPS += $(HDL_PROJECT_PATH)scripts/adi_project_xilinx.tcl
 M_DEPS += $(HDL_PROJECT_PATH)../scripts/adi_env.tcl
 M_DEPS += $(HDL_PROJECT_PATH)scripts/adi_board.tcl
+M_DEPS += $(HDL_LIBRARY_PATH)xilinx/scripts/adi_xcvr_versal.tcl
 M_DEPS += $(EXTERNAL_DEPS)
 
 M_DEPS += $(foreach dep,$(LIB_DEPS),$(HDL_LIBRARY_PATH)$(dep)/component.xml)

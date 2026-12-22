@@ -42,9 +42,22 @@ adi_ip_create util_adxcvr
 adi_ip_files util_adxcvr [list \
   "$ad_hdl_dir/library/scripts/adi_xilinx_device_info_enc.tcl" \
   "$ad_hdl_dir/library/jesd204/jesd204_common/sync_header_align.v" \
+  "$ad_hdl_dir/library/jesd204/jesd204_common/gearbox_64b66b.v" \
+  "$ad_hdl_dir/library/jesd204/jesd204_common/gearbox_66b64b.v" \
+  "$ad_hdl_dir/library/jesd204/jesd204_common/bitslip.v" \
+  "$ad_hdl_dir/library/jesd204/jesd204_soft_pcs_rx/jesd204_soft_pcs_rx.v" \
+  "$ad_hdl_dir/library/jesd204/jesd204_soft_pcs_rx/jesd204_8b10b_decoder.v" \
+  "$ad_hdl_dir/library/jesd204/jesd204_soft_pcs_rx/jesd204_pattern_align.v" \
+  "$ad_hdl_dir/library/jesd204/jesd204_soft_pcs_tx/jesd204_soft_pcs_tx.v" \
+  "$ad_hdl_dir/library/jesd204/jesd204_soft_pcs_tx/jesd204_8b10b_encoder.v" \
+  "$ad_hdl_dir/library/jesd204/jesd204_versal_gt_adapter_rx/jesd204_versal_gt_adapter_rx.v" \
+  "$ad_hdl_dir/library/jesd204/jesd204_versal_gt_adapter_rx/lane_align.v" \
+  "$ad_hdl_dir/library/jesd204/jesd204_versal_gt_adapter_tx/jesd204_versal_gt_adapter_tx.v" \
   "util_adxcvr_constr.xdc" \
   "util_adxcvr_xcm.v" \
   "util_adxcvr_xch.v" \
+  "util_adxcvr_versal_qm.v" \
+  "util_adxcvr_versal.v" \
   "util_adxcvr.v" \
   "bd/bd.tcl" ]
 
@@ -2125,6 +2138,92 @@ set param [ipx::get_user_parameters TX_PI_BIASSET -of_objects $cc]
 set_property -dict [list \
   value_tcl_expr {expr {$XCVR_TYPE == 9} ? 0 : 1} \
 ] $param
+
+set versal "(spirit:decode(id('MODELPARAM_VALUE.XCVR_TYPE')) >= 11)"
+set rx_lanes "spirit:decode(id('MODELPARAM_VALUE.RX_NUM_OF_LANES'))"
+set tx_lanes "spirit:decode(id('MODELPARAM_VALUE.TX_NUM_OF_LANES'))"
+set not_versal "(spirit:decode(id('MODELPARAM_VALUE.XCVR_TYPE')) < 11)"
+
+foreach d {rx tx} {
+  adi_add_multi_bus 8 "up_qm_${d}_" "slave" \
+    "analog.com:interface:if_xcvr_qm_rtl:1.0" \
+    "analog.com:interface:if_xcvr_qm:1.0" \
+    [list \
+      [list "up_qm_${d}_enb" "enb" 1] \
+      [list "up_qm_${d}_addr" "addr" 16] \
+      [list "up_qm_${d}_wr" "wr" 1] \
+      [list "up_qm_${d}_wdata" "wdata" 32] \
+      [list "up_qm_${d}_rdata" "rdata" 32] \
+      [list "up_qm_${d}_ready" "ready" 1] \
+      [list "up_qm_${d}_slverr" "slverr" 1] \
+      [list "up_qm_${d}_powergood" "powergood" 1] \
+    ] \
+    "$versal and ([set ${d}_lanes] > {i} * 4)"
+}
+
+adi_set_ports_dependency "up_qm_" $versal 0
+adi_set_ports_dependency "gt_" $versal 0
+
+set gty "(spirit:decode(id('MODELPARAM_VALUE.XCVR_TYPE')) < 13)"
+set link_mode "spirit:decode(id('MODELPARAM_VALUE.LINK_MODE'))"
+set rx_links "spirit:decode(id('MODELPARAM_VALUE.RX_NUM_OF_LINKS'))"
+set tx_links "spirit:decode(id('MODELPARAM_VALUE.TX_NUM_OF_LINKS'))"
+foreach d {rx tx} {
+  set dir_en "$versal and ([set ${d}_lanes] > 0)"
+  foreach p [ipx::get_ports gt_${d}_* -of_objects $cc] {
+    set_property ENABLEMENT_DEPENDENCY $dir_en $p
+  }
+  foreach p [list gt_${d}_outclk gt_${d}_clr] {
+    set_property ENABLEMENT_DEPENDENCY "$dir_en and ([set ${d}_links] > 0)" \
+      [ipx::get_ports $p -of_objects $cc]
+  }
+}
+foreach {p mode} {gt_rx_header 2 gt_rx_headervalid 2 gt_rx_gearboxslip 2 gt_tx_header 2
+                  gt_rx_ctrl0 1 gt_rx_ctrl1 1 gt_rx_ctrl2 1 gt_rx_ctrl3 1 gt_rx_slide 1
+                  gt_tx_ctrl0 1 gt_tx_ctrl1 1 gt_tx_ctrl2 1} {
+  set p [ipx::get_ports $p -of_objects $cc]
+  set_property ENABLEMENT_DEPENDENCY \
+    "([get_property ENABLEMENT_DEPENDENCY $p]) and ($link_mode = $mode) and $gty" $p
+}
+foreach p {gt_rx_lpmen gt_rx_prbssel gt_rx_prbscntreset gt_rx_eyescanreset gt_rx_prbserr gt_rx_prbslocked gt_rx_polarity
+           gt_rx_bufstatus gt_tx_prbssel gt_tx_polarity gt_tx_bufstatus} {
+  set p [ipx::get_ports $p -of_objects $cc]
+  set_property ENABLEMENT_DEPENDENCY "([get_property ENABLEMENT_DEPENDENCY $p]) and $gty" $p
+}
+
+foreach b [ipx::get_bus_interfaces -of_objects $cc -filter {NAME =~ up_cm_*}] {
+  set_property ENABLEMENT_DEPENDENCY \
+    "([get_property ENABLEMENT_DEPENDENCY $b]) and $not_versal" $b
+}
+foreach p [ipx::get_ports -of_objects $cc -filter {NAME =~ cpll_ref_clk_* || NAME =~ *_out_clk_div2_*}] {
+  set_property ENABLEMENT_DEPENDENCY \
+    "([get_property ENABLEMENT_DEPENDENCY $p]) and $not_versal" $p
+}
+
+foreach p {RX_LANE_RATES TX_LANE_RATES RX_NUM_RATES TX_NUM_RATES REF_CLK_RATE PLL_RST_SEL NON_CONSECUTIVE_QUADS \
+           SIM_DEVICE NUM_OF_WIZARDS QUAD_WIZARD QUAD_HSCLK1 RX_NUM_OF_LINKS TX_NUM_OF_LINKS \
+           RX_LANE_LINK TX_LANE_LINK RX_CLK_LANES TX_CLK_LANES} {
+  set_property enablement_tcl_expr {$XCVR_TYPE >= 11} [ipx::get_user_parameters $p -of_objects $cc]
+}
+
+foreach {p e} {
+  GT_DATA_WIDTH {expr {$XCVR_TYPE == 13 ? 256 : 128}}
+  RX_LANES {expr {max($RX_NUM_OF_LANES, 1)}}
+  TX_LANES {expr {max($TX_NUM_OF_LANES, 1)}}
+  NUM_OF_QUADS {expr {(max($RX_NUM_OF_LANES, $TX_NUM_OF_LANES, 1) + 3) / 4}}
+  RX_LINKS {expr {max($RX_NUM_OF_LINKS, 1)}}
+  TX_LINKS {expr {max($TX_NUM_OF_LINKS, 1)}}
+} {
+  set_property -dict [list value_tcl_expr $e enablement_value false] \
+    [ipx::get_user_parameters $p -of_objects $cc]
+  ipgui::remove_param -component $cc [ipgui::get_guiparamspec -name $p -component $cc]
+}
+
+ipx::infer_bus_interface gtm_link_clk xilinx.com:signal:clock_rtl:1.0 $cc
+set_property enablement_dependency \
+  "(spirit:decode(id('MODELPARAM_VALUE.XCVR_TYPE')) = 13) and \
+   (spirit:decode(id('MODELPARAM_VALUE.LINK_MODE')) = 2)" \
+  [ipx::get_ports gtm_link_clk -of_objects $cc]
 
 
 ipx::create_xgui_files [ipx::current_core]

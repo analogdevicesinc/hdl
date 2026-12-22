@@ -38,7 +38,7 @@
 
 module util_adxcvr #(
 
-  // gtxe2(2), gthe3(5), gthe4(8), gtye4(9)
+  // gtxe2(2), gthe3(5), gthe4(8), gtye4(9), gtye5(11), gtyp(12)
 
   parameter   integer XCVR_TYPE = 0,
 
@@ -122,7 +122,37 @@ module util_adxcvr #(
   parameter   [15:0]  TXPI_CFG0 = 16'b0000001100000000,
   parameter   [15:0]  TXPI_CFG1 = 16'b0001000000000000,
   parameter   integer TXSWBST_EN = 0,
-  parameter   integer RX_LANE_INVERT = 0
+  parameter   integer RX_LANE_INVERT = 0,
+
+  // versal: RX/TX_LANE_RATES, REF_CLK_RATE and NON_CONSECUTIVE_QUADS are
+  // only read by the script that generates the GT Wizard, not by the RTL
+
+  parameter           RX_LANE_RATES = "",
+  parameter           TX_LANE_RATES = "",
+  parameter   integer RX_NUM_RATES = 1,
+  parameter   integer TX_NUM_RATES = 1,
+  parameter   real    REF_CLK_RATE = 0.0,
+  parameter   integer PLL_RST_SEL = 0,
+  parameter   integer NON_CONSECUTIVE_QUADS = 0,
+  parameter           SIM_DEVICE = "VERSAL_AI_CORE",
+  parameter   integer NUM_OF_WIZARDS = 1,
+  parameter   [ 31:0] QUAD_WIZARD = 32'h0,
+  parameter   [  7:0] QUAD_HSCLK1 = 8'hff,
+  parameter   integer RX_NUM_OF_LINKS = 1,
+  parameter   integer TX_NUM_OF_LINKS = 1,
+  parameter   [127:0] RX_LANE_LINK = 128'h0,
+  parameter   [127:0] TX_LANE_LINK = 128'h0,
+  parameter   [ 31:0] RX_CLK_LANES = 32'h1,
+  parameter   [ 31:0] TX_CLK_LANES = 32'h1,
+
+  // At least 1, so that the disabled versal gt_* ports stay legal
+  parameter   integer GT_DATA_WIDTH = (XCVR_TYPE == 13) ? 256 : 128,
+  parameter   integer RX_LANES = (RX_NUM_OF_LANES > 0) ? RX_NUM_OF_LANES : 1,
+  parameter   integer TX_LANES = (TX_NUM_OF_LANES > 0) ? TX_NUM_OF_LANES : 1,
+  parameter   integer NUM_OF_QUADS = (((RX_NUM_OF_LANES > TX_NUM_OF_LANES) ?
+    RX_NUM_OF_LANES : TX_LANES) + 3) / 4,
+  parameter   integer RX_LINKS = (RX_NUM_OF_LINKS > 0) ? RX_NUM_OF_LINKS : 1,
+  parameter   integer TX_LINKS = (TX_NUM_OF_LINKS > 0) ? TX_NUM_OF_LINKS : 1
 ) (
 
   input           up_rstn,
@@ -2590,7 +2620,94 @@ module util_adxcvr #(
   input           up_tx_wr_31,
   input   [15:0]  up_tx_wdata_31,
   output  [15:0]  up_tx_rdata_31,
-  output          up_tx_ready_31
+  output          up_tx_ready_31,
+
+  input   [ 7:0]        up_qm_rx_enb,
+  input   [8*16-1:0]    up_qm_rx_addr,
+  input   [ 7:0]        up_qm_rx_wr,
+  input   [8*32-1:0]    up_qm_rx_wdata,
+  output  [8*32-1:0]    up_qm_rx_rdata,
+  output  [ 7:0]        up_qm_rx_ready,
+  output  [ 7:0]        up_qm_rx_slverr,
+  output  [ 7:0]        up_qm_rx_powergood,
+  input   [ 7:0]        up_qm_tx_enb,
+  input   [8*16-1:0]    up_qm_tx_addr,
+  input   [ 7:0]        up_qm_tx_wr,
+  input   [8*32-1:0]    up_qm_tx_wdata,
+  output  [8*32-1:0]    up_qm_tx_rdata,
+  output  [ 7:0]        up_qm_tx_ready,
+  output  [ 7:0]        up_qm_tx_slverr,
+  output  [ 7:0]        up_qm_tx_powergood,
+
+  input   [RX_LANES*GT_DATA_WIDTH-1:0]   gt_rx_data,
+  input   [RX_LANES*6-1:0]               gt_rx_header,
+  input   [RX_LANES*2-1:0]               gt_rx_headervalid,
+  input   [RX_LANES*16-1:0]              gt_rx_ctrl0,
+  input   [RX_LANES*16-1:0]              gt_rx_ctrl1,
+  input   [RX_LANES*8-1:0]               gt_rx_ctrl2,
+  input   [RX_LANES*8-1:0]               gt_rx_ctrl3,
+  output  [RX_LANES-1:0]                 gt_rx_gearboxslip,
+  output  [RX_LANES-1:0]                 gt_rx_slide,
+  output  [RX_LANES*8-1:0]               gt_rx_rate,
+  output  [RX_LANES-1:0]                 gt_rx_usrclk,
+  output  [RX_LANES-1:0]                 gt_rx_rst,
+  output  [RX_LANES-1:0]                 gt_rx_pll_rst,
+  output  [RX_LANES-1:0]                 gt_rx_lpmen,
+  output  [RX_LANES*4-1:0]               gt_rx_prbssel,
+  output  [RX_LANES-1:0]                 gt_rx_prbscntreset,
+  output  [RX_LANES-1:0]                 gt_rx_eyescanreset,
+  input   [RX_LANES-1:0]                 gt_rx_prbserr,
+  input   [RX_LANES-1:0]                 gt_rx_prbslocked,
+  input   [RX_LANES*3-1:0]               gt_rx_bufstatus,
+  output  [RX_LANES-1:0]                 gt_rx_polarity,
+  input   [RX_LINKS-1:0]                 gt_rx_outclk,
+  input   [RX_LINKS-1:0]                 gt_rx_clr,
+  input   [NUM_OF_WIZARDS-1:0]           gt_rx_rst_done,
+  output  [TX_LANES*GT_DATA_WIDTH-1:0]   gt_tx_data,
+  output  [TX_LANES*6-1:0]               gt_tx_header,
+  output  [TX_LANES*16-1:0]              gt_tx_ctrl0,
+  output  [TX_LANES*16-1:0]              gt_tx_ctrl1,
+  output  [TX_LANES*8-1:0]               gt_tx_ctrl2,
+  output  [TX_LANES*8-1:0]               gt_tx_rate,
+  output  [TX_LANES-1:0]                 gt_tx_usrclk,
+  output  [TX_LANES-1:0]                 gt_tx_rst,
+  output  [TX_LANES-1:0]                 gt_tx_pll_rst,
+  output  [TX_LANES*4-1:0]               gt_tx_prbssel,
+  output  [TX_LANES-1:0]                 gt_tx_polarity,
+  input   [TX_LANES*2-1:0]               gt_tx_bufstatus,
+  input   [TX_LINKS-1:0]                 gt_tx_outclk,
+  input   [TX_LINKS-1:0]                 gt_tx_clr,
+  input   [NUM_OF_WIZARDS-1:0]           gt_tx_rst_done,
+  output  [NUM_OF_QUADS*4-1:0]           gt_rxp,
+  output  [NUM_OF_QUADS*4-1:0]           gt_rxn,
+  input   [NUM_OF_QUADS*4-1:0]           gt_txp,
+  input   [NUM_OF_QUADS*4-1:0]           gt_txn,
+  output  [NUM_OF_QUADS-1:0]             gt_refclk,
+  output  [NUM_OF_QUADS-1:0]             gt_lcpll_rst,
+  input   [NUM_OF_QUADS*2-1:0]           gt_lcpll_lock,
+  input   [NUM_OF_WIZARDS-1:0]           gt_powergood,
+  output  [NUM_OF_WIZARDS-1:0]           gt_iloreset,
+  output  [NUM_OF_QUADS*18-1:0]          gt_axi_awaddr,
+  output  [NUM_OF_QUADS-1:0]             gt_axi_awvalid,
+  input   [NUM_OF_QUADS-1:0]             gt_axi_awready,
+  output  [NUM_OF_QUADS*32-1:0]          gt_axi_wdata,
+  output  [NUM_OF_QUADS-1:0]             gt_axi_wvalid,
+  input   [NUM_OF_QUADS-1:0]             gt_axi_wready,
+  input   [NUM_OF_QUADS*2-1:0]           gt_axi_bresp,
+  input   [NUM_OF_QUADS-1:0]             gt_axi_bvalid,
+  output  [NUM_OF_QUADS-1:0]             gt_axi_bready,
+  output  [NUM_OF_QUADS*18-1:0]          gt_axi_araddr,
+  output  [NUM_OF_QUADS-1:0]             gt_axi_arvalid,
+  input   [NUM_OF_QUADS-1:0]             gt_axi_arready,
+  input   [NUM_OF_QUADS*32-1:0]          gt_axi_rdata,
+  input   [NUM_OF_QUADS*2-1:0]           gt_axi_rresp,
+  input   [NUM_OF_QUADS-1:0]             gt_axi_rvalid,
+  output  [NUM_OF_QUADS-1:0]             gt_axi_rready,
+  output                gt_freerun_clk,
+  output                gt_axi_resetn,
+
+  // GTM 64B/66B link clock, lane rate / 66
+  input                 gtm_link_clk
 );
 
   // parameters
@@ -2693,7 +2810,8 @@ module util_adxcvr #(
   // instantiations
 
   generate
-  if (NUM_OF_LANES >= 1) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 1) begin
   util_adxcvr_xcm #(
     .XCVR_TYPE (XCVR_TYPE),
     .QPLL_REFCLK_DIV (QPLL_REFCLK_DIV),
@@ -2745,7 +2863,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 1) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 1) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -2896,7 +3015,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 2) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 2) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -3047,7 +3167,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 3) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 3) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -3198,7 +3319,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 4) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 4) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -3349,7 +3471,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 5) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 5) begin
   util_adxcvr_xcm #(
     .XCVR_TYPE (XCVR_TYPE),
     .QPLL_REFCLK_DIV (QPLL_REFCLK_DIV),
@@ -3401,7 +3524,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 5) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 5) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -3552,7 +3676,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 6) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 6) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -3703,7 +3828,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 7) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 7) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -3854,7 +3980,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 8) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 8) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -4005,7 +4132,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 9) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 9) begin
   util_adxcvr_xcm #(
     .XCVR_TYPE (XCVR_TYPE),
     .QPLL_REFCLK_DIV (QPLL_REFCLK_DIV),
@@ -4057,7 +4185,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 9) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 9) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -4208,7 +4337,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 10) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 10) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -4359,7 +4489,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 11) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 11) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -4510,7 +4641,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 12) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 12) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -4661,7 +4793,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 13) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 13) begin
   util_adxcvr_xcm #(
     .XCVR_TYPE (XCVR_TYPE),
     .QPLL_REFCLK_DIV (QPLL_REFCLK_DIV),
@@ -4713,7 +4846,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 13) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 13) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -4864,7 +4998,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 14) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 14) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -5015,7 +5150,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 15) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 15) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -5166,7 +5302,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 16) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 16) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -5317,7 +5454,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 17) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 17) begin
   util_adxcvr_xcm #(
     .XCVR_TYPE (XCVR_TYPE),
     .QPLL_REFCLK_DIV (QPLL_REFCLK_DIV),
@@ -5369,7 +5507,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 17) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 17) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -5520,7 +5659,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 18) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 18) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -5671,7 +5811,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 19) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 19) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -5822,7 +5963,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 20) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 20) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -5973,7 +6115,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 21) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 21) begin
   util_adxcvr_xcm #(
     .XCVR_TYPE (XCVR_TYPE),
     .QPLL_REFCLK_DIV (QPLL_REFCLK_DIV),
@@ -6025,7 +6168,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 21) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 21) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -6176,7 +6320,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 22) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 22) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -6327,7 +6472,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 23) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 23) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -6478,7 +6624,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 24) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 24) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -6629,7 +6776,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 25) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 25) begin
   util_adxcvr_xcm #(
     .XCVR_TYPE (XCVR_TYPE),
     .QPLL_REFCLK_DIV (QPLL_REFCLK_DIV),
@@ -6681,7 +6829,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 25) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 25) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -6832,7 +6981,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 26) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 26) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -6983,7 +7133,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 27) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 27) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -7134,7 +7285,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 28) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 28) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -7285,7 +7437,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 29) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 29) begin
   util_adxcvr_xcm #(
     .XCVR_TYPE (XCVR_TYPE),
     .QPLL_REFCLK_DIV (QPLL_REFCLK_DIV),
@@ -7337,7 +7490,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 29) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 29) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -7488,7 +7642,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 30) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 30) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -7639,7 +7794,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 31) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 31) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -7790,7 +7946,8 @@ module util_adxcvr #(
   endgenerate
 
   generate
-  if (NUM_OF_LANES >= 32) begin
+  if (XCVR_TYPE >= 11) begin
+  end else if (NUM_OF_LANES >= 32) begin
   util_adxcvr_xch #(
     .XCVR_TYPE (XCVR_TYPE),
     .LINK_MODE (LINK_MODE),
@@ -7937,6 +8094,359 @@ module util_adxcvr #(
   assign up_tx_rst_done_31 = 1'd0;
   assign up_tx_rdata_31 = 16'd0;
   assign up_tx_ready_31 = 1'd0;
+  end
+  endgenerate
+
+  generate
+  if (XCVR_TYPE >= 11) begin : g_versal
+  util_adxcvr_versal #(
+    .XCVR_TYPE (XCVR_TYPE),
+    .LINK_MODE (LINK_MODE),
+    .DATA_PATH_WIDTH (DATA_PATH_WIDTH),
+    .RX_NUM_OF_LANES (RX_NUM_OF_LANES),
+    .TX_NUM_OF_LANES (TX_NUM_OF_LANES),
+    .RX_NUM_RATES (RX_NUM_RATES),
+    .TX_NUM_RATES (TX_NUM_RATES),
+    .PLL_RST_SEL (PLL_RST_SEL),
+    .SIM_DEVICE (SIM_DEVICE),
+    .RX_LANE_INVERT (RX_LANE_INVERT),
+    .TX_LANE_INVERT (TX_LANE_INVERT),
+    .NUM_OF_WIZARDS (NUM_OF_WIZARDS),
+    .QUAD_WIZARD (QUAD_WIZARD),
+    .QUAD_HSCLK1 (QUAD_HSCLK1),
+    .RX_NUM_OF_LINKS (RX_NUM_OF_LINKS),
+    .TX_NUM_OF_LINKS (TX_NUM_OF_LINKS),
+    .RX_LANE_LINK (RX_LANE_LINK),
+    .TX_LANE_LINK (TX_LANE_LINK),
+    .RX_CLK_LANES (RX_CLK_LANES),
+    .TX_CLK_LANES (TX_CLK_LANES),
+    .GT_DATA_WIDTH (GT_DATA_WIDTH),
+    .RX_LANES (RX_LANES),
+    .TX_LANES (TX_LANES),
+    .NUM_OF_QUADS (NUM_OF_QUADS),
+    .RX_LINKS (RX_LINKS),
+    .TX_LINKS (TX_LINKS)
+  ) i_versal (
+    .up_rstn (up_rstn),
+    .up_clk (up_clk),
+    .qpll_ref_clk ({qpll_ref_clk_28, qpll_ref_clk_24, qpll_ref_clk_20, qpll_ref_clk_16, qpll_ref_clk_12, qpll_ref_clk_8, qpll_ref_clk_4, qpll_ref_clk_0}),
+    .up_qpll_rst ({up_qpll_rst_28, up_qpll_rst_24, up_qpll_rst_20, up_qpll_rst_16, up_qpll_rst_12, up_qpll_rst_8, up_qpll_rst_4, up_qpll_rst_0}),
+    .up_cpll_rst ({up_cpll_rst_28, up_cpll_rst_24, up_cpll_rst_20, up_cpll_rst_16, up_cpll_rst_12, up_cpll_rst_8, up_cpll_rst_4, up_cpll_rst_0}),
+    .gtm_link_clk (gtm_link_clk),
+    .rx_p ({rx_31_p, rx_30_p, rx_29_p, rx_28_p, rx_27_p, rx_26_p, rx_25_p, rx_24_p,
+      rx_23_p, rx_22_p, rx_21_p, rx_20_p, rx_19_p, rx_18_p, rx_17_p, rx_16_p,
+      rx_15_p, rx_14_p, rx_13_p, rx_12_p, rx_11_p, rx_10_p, rx_9_p, rx_8_p,
+      rx_7_p, rx_6_p, rx_5_p, rx_4_p, rx_3_p, rx_2_p, rx_1_p, rx_0_p}),
+    .rx_n ({rx_31_n, rx_30_n, rx_29_n, rx_28_n, rx_27_n, rx_26_n, rx_25_n, rx_24_n,
+      rx_23_n, rx_22_n, rx_21_n, rx_20_n, rx_19_n, rx_18_n, rx_17_n, rx_16_n,
+      rx_15_n, rx_14_n, rx_13_n, rx_12_n, rx_11_n, rx_10_n, rx_9_n, rx_8_n,
+      rx_7_n, rx_6_n, rx_5_n, rx_4_n, rx_3_n, rx_2_n, rx_1_n, rx_0_n}),
+    .rx_out_clk ({rx_out_clk_31, rx_out_clk_30, rx_out_clk_29, rx_out_clk_28, rx_out_clk_27, rx_out_clk_26, rx_out_clk_25, rx_out_clk_24,
+      rx_out_clk_23, rx_out_clk_22, rx_out_clk_21, rx_out_clk_20, rx_out_clk_19, rx_out_clk_18, rx_out_clk_17, rx_out_clk_16,
+      rx_out_clk_15, rx_out_clk_14, rx_out_clk_13, rx_out_clk_12, rx_out_clk_11, rx_out_clk_10, rx_out_clk_9, rx_out_clk_8,
+      rx_out_clk_7, rx_out_clk_6, rx_out_clk_5, rx_out_clk_4, rx_out_clk_3, rx_out_clk_2, rx_out_clk_1, rx_out_clk_0}),
+    .rx_clk ({rx_clk_31, rx_clk_30, rx_clk_29, rx_clk_28, rx_clk_27, rx_clk_26, rx_clk_25, rx_clk_24,
+      rx_clk_23, rx_clk_22, rx_clk_21, rx_clk_20, rx_clk_19, rx_clk_18, rx_clk_17, rx_clk_16,
+      rx_clk_15, rx_clk_14, rx_clk_13, rx_clk_12, rx_clk_11, rx_clk_10, rx_clk_9, rx_clk_8,
+      rx_clk_7, rx_clk_6, rx_clk_5, rx_clk_4, rx_clk_3, rx_clk_2, rx_clk_1, rx_clk_0}),
+    .rx_charisk ({rx_charisk_31, rx_charisk_30, rx_charisk_29, rx_charisk_28, rx_charisk_27, rx_charisk_26, rx_charisk_25, rx_charisk_24,
+      rx_charisk_23, rx_charisk_22, rx_charisk_21, rx_charisk_20, rx_charisk_19, rx_charisk_18, rx_charisk_17, rx_charisk_16,
+      rx_charisk_15, rx_charisk_14, rx_charisk_13, rx_charisk_12, rx_charisk_11, rx_charisk_10, rx_charisk_9, rx_charisk_8,
+      rx_charisk_7, rx_charisk_6, rx_charisk_5, rx_charisk_4, rx_charisk_3, rx_charisk_2, rx_charisk_1, rx_charisk_0}),
+    .rx_disperr ({rx_disperr_31, rx_disperr_30, rx_disperr_29, rx_disperr_28, rx_disperr_27, rx_disperr_26, rx_disperr_25, rx_disperr_24,
+      rx_disperr_23, rx_disperr_22, rx_disperr_21, rx_disperr_20, rx_disperr_19, rx_disperr_18, rx_disperr_17, rx_disperr_16,
+      rx_disperr_15, rx_disperr_14, rx_disperr_13, rx_disperr_12, rx_disperr_11, rx_disperr_10, rx_disperr_9, rx_disperr_8,
+      rx_disperr_7, rx_disperr_6, rx_disperr_5, rx_disperr_4, rx_disperr_3, rx_disperr_2, rx_disperr_1, rx_disperr_0}),
+    .rx_notintable ({rx_notintable_31, rx_notintable_30, rx_notintable_29, rx_notintable_28, rx_notintable_27, rx_notintable_26, rx_notintable_25, rx_notintable_24,
+      rx_notintable_23, rx_notintable_22, rx_notintable_21, rx_notintable_20, rx_notintable_19, rx_notintable_18, rx_notintable_17, rx_notintable_16,
+      rx_notintable_15, rx_notintable_14, rx_notintable_13, rx_notintable_12, rx_notintable_11, rx_notintable_10, rx_notintable_9, rx_notintable_8,
+      rx_notintable_7, rx_notintable_6, rx_notintable_5, rx_notintable_4, rx_notintable_3, rx_notintable_2, rx_notintable_1, rx_notintable_0}),
+    .rx_data ({rx_data_31, rx_data_30, rx_data_29, rx_data_28, rx_data_27, rx_data_26, rx_data_25, rx_data_24,
+      rx_data_23, rx_data_22, rx_data_21, rx_data_20, rx_data_19, rx_data_18, rx_data_17, rx_data_16,
+      rx_data_15, rx_data_14, rx_data_13, rx_data_12, rx_data_11, rx_data_10, rx_data_9, rx_data_8,
+      rx_data_7, rx_data_6, rx_data_5, rx_data_4, rx_data_3, rx_data_2, rx_data_1, rx_data_0}),
+    .rx_calign ({rx_calign_31, rx_calign_30, rx_calign_29, rx_calign_28, rx_calign_27, rx_calign_26, rx_calign_25, rx_calign_24,
+      rx_calign_23, rx_calign_22, rx_calign_21, rx_calign_20, rx_calign_19, rx_calign_18, rx_calign_17, rx_calign_16,
+      rx_calign_15, rx_calign_14, rx_calign_13, rx_calign_12, rx_calign_11, rx_calign_10, rx_calign_9, rx_calign_8,
+      rx_calign_7, rx_calign_6, rx_calign_5, rx_calign_4, rx_calign_3, rx_calign_2, rx_calign_1, rx_calign_0}),
+    .rx_header ({rx_header_31, rx_header_30, rx_header_29, rx_header_28, rx_header_27, rx_header_26, rx_header_25, rx_header_24,
+      rx_header_23, rx_header_22, rx_header_21, rx_header_20, rx_header_19, rx_header_18, rx_header_17, rx_header_16,
+      rx_header_15, rx_header_14, rx_header_13, rx_header_12, rx_header_11, rx_header_10, rx_header_9, rx_header_8,
+      rx_header_7, rx_header_6, rx_header_5, rx_header_4, rx_header_3, rx_header_2, rx_header_1, rx_header_0}),
+    .rx_block_sync ({rx_block_sync_31, rx_block_sync_30, rx_block_sync_29, rx_block_sync_28, rx_block_sync_27, rx_block_sync_26, rx_block_sync_25, rx_block_sync_24,
+      rx_block_sync_23, rx_block_sync_22, rx_block_sync_21, rx_block_sync_20, rx_block_sync_19, rx_block_sync_18, rx_block_sync_17, rx_block_sync_16,
+      rx_block_sync_15, rx_block_sync_14, rx_block_sync_13, rx_block_sync_12, rx_block_sync_11, rx_block_sync_10, rx_block_sync_9, rx_block_sync_8,
+      rx_block_sync_7, rx_block_sync_6, rx_block_sync_5, rx_block_sync_4, rx_block_sync_3, rx_block_sync_2, rx_block_sync_1, rx_block_sync_0}),
+    .tx_p ({tx_31_p, tx_30_p, tx_29_p, tx_28_p, tx_27_p, tx_26_p, tx_25_p, tx_24_p,
+      tx_23_p, tx_22_p, tx_21_p, tx_20_p, tx_19_p, tx_18_p, tx_17_p, tx_16_p,
+      tx_15_p, tx_14_p, tx_13_p, tx_12_p, tx_11_p, tx_10_p, tx_9_p, tx_8_p,
+      tx_7_p, tx_6_p, tx_5_p, tx_4_p, tx_3_p, tx_2_p, tx_1_p, tx_0_p}),
+    .tx_n ({tx_31_n, tx_30_n, tx_29_n, tx_28_n, tx_27_n, tx_26_n, tx_25_n, tx_24_n,
+      tx_23_n, tx_22_n, tx_21_n, tx_20_n, tx_19_n, tx_18_n, tx_17_n, tx_16_n,
+      tx_15_n, tx_14_n, tx_13_n, tx_12_n, tx_11_n, tx_10_n, tx_9_n, tx_8_n,
+      tx_7_n, tx_6_n, tx_5_n, tx_4_n, tx_3_n, tx_2_n, tx_1_n, tx_0_n}),
+    .tx_out_clk ({tx_out_clk_31, tx_out_clk_30, tx_out_clk_29, tx_out_clk_28, tx_out_clk_27, tx_out_clk_26, tx_out_clk_25, tx_out_clk_24,
+      tx_out_clk_23, tx_out_clk_22, tx_out_clk_21, tx_out_clk_20, tx_out_clk_19, tx_out_clk_18, tx_out_clk_17, tx_out_clk_16,
+      tx_out_clk_15, tx_out_clk_14, tx_out_clk_13, tx_out_clk_12, tx_out_clk_11, tx_out_clk_10, tx_out_clk_9, tx_out_clk_8,
+      tx_out_clk_7, tx_out_clk_6, tx_out_clk_5, tx_out_clk_4, tx_out_clk_3, tx_out_clk_2, tx_out_clk_1, tx_out_clk_0}),
+    .tx_clk ({tx_clk_31, tx_clk_30, tx_clk_29, tx_clk_28, tx_clk_27, tx_clk_26, tx_clk_25, tx_clk_24,
+      tx_clk_23, tx_clk_22, tx_clk_21, tx_clk_20, tx_clk_19, tx_clk_18, tx_clk_17, tx_clk_16,
+      tx_clk_15, tx_clk_14, tx_clk_13, tx_clk_12, tx_clk_11, tx_clk_10, tx_clk_9, tx_clk_8,
+      tx_clk_7, tx_clk_6, tx_clk_5, tx_clk_4, tx_clk_3, tx_clk_2, tx_clk_1, tx_clk_0}),
+    .tx_charisk ({tx_charisk_31, tx_charisk_30, tx_charisk_29, tx_charisk_28, tx_charisk_27, tx_charisk_26, tx_charisk_25, tx_charisk_24,
+      tx_charisk_23, tx_charisk_22, tx_charisk_21, tx_charisk_20, tx_charisk_19, tx_charisk_18, tx_charisk_17, tx_charisk_16,
+      tx_charisk_15, tx_charisk_14, tx_charisk_13, tx_charisk_12, tx_charisk_11, tx_charisk_10, tx_charisk_9, tx_charisk_8,
+      tx_charisk_7, tx_charisk_6, tx_charisk_5, tx_charisk_4, tx_charisk_3, tx_charisk_2, tx_charisk_1, tx_charisk_0}),
+    .tx_data ({tx_data_31, tx_data_30, tx_data_29, tx_data_28, tx_data_27, tx_data_26, tx_data_25, tx_data_24,
+      tx_data_23, tx_data_22, tx_data_21, tx_data_20, tx_data_19, tx_data_18, tx_data_17, tx_data_16,
+      tx_data_15, tx_data_14, tx_data_13, tx_data_12, tx_data_11, tx_data_10, tx_data_9, tx_data_8,
+      tx_data_7, tx_data_6, tx_data_5, tx_data_4, tx_data_3, tx_data_2, tx_data_1, tx_data_0}),
+    .tx_header ({tx_header_31, tx_header_30, tx_header_29, tx_header_28, tx_header_27, tx_header_26, tx_header_25, tx_header_24,
+      tx_header_23, tx_header_22, tx_header_21, tx_header_20, tx_header_19, tx_header_18, tx_header_17, tx_header_16,
+      tx_header_15, tx_header_14, tx_header_13, tx_header_12, tx_header_11, tx_header_10, tx_header_9, tx_header_8,
+      tx_header_7, tx_header_6, tx_header_5, tx_header_4, tx_header_3, tx_header_2, tx_header_1, tx_header_0}),
+    .up_rx_pll_locked ({up_rx_pll_locked_31, up_rx_pll_locked_30, up_rx_pll_locked_29, up_rx_pll_locked_28, up_rx_pll_locked_27, up_rx_pll_locked_26, up_rx_pll_locked_25, up_rx_pll_locked_24,
+      up_rx_pll_locked_23, up_rx_pll_locked_22, up_rx_pll_locked_21, up_rx_pll_locked_20, up_rx_pll_locked_19, up_rx_pll_locked_18, up_rx_pll_locked_17, up_rx_pll_locked_16,
+      up_rx_pll_locked_15, up_rx_pll_locked_14, up_rx_pll_locked_13, up_rx_pll_locked_12, up_rx_pll_locked_11, up_rx_pll_locked_10, up_rx_pll_locked_9, up_rx_pll_locked_8,
+      up_rx_pll_locked_7, up_rx_pll_locked_6, up_rx_pll_locked_5, up_rx_pll_locked_4, up_rx_pll_locked_3, up_rx_pll_locked_2, up_rx_pll_locked_1, up_rx_pll_locked_0}),
+    .up_rx_rst ({up_rx_rst_31, up_rx_rst_30, up_rx_rst_29, up_rx_rst_28, up_rx_rst_27, up_rx_rst_26, up_rx_rst_25, up_rx_rst_24,
+      up_rx_rst_23, up_rx_rst_22, up_rx_rst_21, up_rx_rst_20, up_rx_rst_19, up_rx_rst_18, up_rx_rst_17, up_rx_rst_16,
+      up_rx_rst_15, up_rx_rst_14, up_rx_rst_13, up_rx_rst_12, up_rx_rst_11, up_rx_rst_10, up_rx_rst_9, up_rx_rst_8,
+      up_rx_rst_7, up_rx_rst_6, up_rx_rst_5, up_rx_rst_4, up_rx_rst_3, up_rx_rst_2, up_rx_rst_1, up_rx_rst_0}),
+    .up_rx_rst_done ({up_rx_rst_done_31, up_rx_rst_done_30, up_rx_rst_done_29, up_rx_rst_done_28, up_rx_rst_done_27, up_rx_rst_done_26, up_rx_rst_done_25, up_rx_rst_done_24,
+      up_rx_rst_done_23, up_rx_rst_done_22, up_rx_rst_done_21, up_rx_rst_done_20, up_rx_rst_done_19, up_rx_rst_done_18, up_rx_rst_done_17, up_rx_rst_done_16,
+      up_rx_rst_done_15, up_rx_rst_done_14, up_rx_rst_done_13, up_rx_rst_done_12, up_rx_rst_done_11, up_rx_rst_done_10, up_rx_rst_done_9, up_rx_rst_done_8,
+      up_rx_rst_done_7, up_rx_rst_done_6, up_rx_rst_done_5, up_rx_rst_done_4, up_rx_rst_done_3, up_rx_rst_done_2, up_rx_rst_done_1, up_rx_rst_done_0}),
+    .up_rx_lpm_dfe_n ({up_rx_lpm_dfe_n_31, up_rx_lpm_dfe_n_30, up_rx_lpm_dfe_n_29, up_rx_lpm_dfe_n_28, up_rx_lpm_dfe_n_27, up_rx_lpm_dfe_n_26, up_rx_lpm_dfe_n_25, up_rx_lpm_dfe_n_24,
+      up_rx_lpm_dfe_n_23, up_rx_lpm_dfe_n_22, up_rx_lpm_dfe_n_21, up_rx_lpm_dfe_n_20, up_rx_lpm_dfe_n_19, up_rx_lpm_dfe_n_18, up_rx_lpm_dfe_n_17, up_rx_lpm_dfe_n_16,
+      up_rx_lpm_dfe_n_15, up_rx_lpm_dfe_n_14, up_rx_lpm_dfe_n_13, up_rx_lpm_dfe_n_12, up_rx_lpm_dfe_n_11, up_rx_lpm_dfe_n_10, up_rx_lpm_dfe_n_9, up_rx_lpm_dfe_n_8,
+      up_rx_lpm_dfe_n_7, up_rx_lpm_dfe_n_6, up_rx_lpm_dfe_n_5, up_rx_lpm_dfe_n_4, up_rx_lpm_dfe_n_3, up_rx_lpm_dfe_n_2, up_rx_lpm_dfe_n_1, up_rx_lpm_dfe_n_0}),
+    .up_rx_prbssel ({up_rx_prbssel_31, up_rx_prbssel_30, up_rx_prbssel_29, up_rx_prbssel_28, up_rx_prbssel_27, up_rx_prbssel_26, up_rx_prbssel_25, up_rx_prbssel_24,
+      up_rx_prbssel_23, up_rx_prbssel_22, up_rx_prbssel_21, up_rx_prbssel_20, up_rx_prbssel_19, up_rx_prbssel_18, up_rx_prbssel_17, up_rx_prbssel_16,
+      up_rx_prbssel_15, up_rx_prbssel_14, up_rx_prbssel_13, up_rx_prbssel_12, up_rx_prbssel_11, up_rx_prbssel_10, up_rx_prbssel_9, up_rx_prbssel_8,
+      up_rx_prbssel_7, up_rx_prbssel_6, up_rx_prbssel_5, up_rx_prbssel_4, up_rx_prbssel_3, up_rx_prbssel_2, up_rx_prbssel_1, up_rx_prbssel_0}),
+    .up_rx_prbscntreset ({up_rx_prbscntreset_31, up_rx_prbscntreset_30, up_rx_prbscntreset_29, up_rx_prbscntreset_28, up_rx_prbscntreset_27, up_rx_prbscntreset_26, up_rx_prbscntreset_25, up_rx_prbscntreset_24,
+      up_rx_prbscntreset_23, up_rx_prbscntreset_22, up_rx_prbscntreset_21, up_rx_prbscntreset_20, up_rx_prbscntreset_19, up_rx_prbscntreset_18, up_rx_prbscntreset_17, up_rx_prbscntreset_16,
+      up_rx_prbscntreset_15, up_rx_prbscntreset_14, up_rx_prbscntreset_13, up_rx_prbscntreset_12, up_rx_prbscntreset_11, up_rx_prbscntreset_10, up_rx_prbscntreset_9, up_rx_prbscntreset_8,
+      up_rx_prbscntreset_7, up_rx_prbscntreset_6, up_rx_prbscntreset_5, up_rx_prbscntreset_4, up_rx_prbscntreset_3, up_rx_prbscntreset_2, up_rx_prbscntreset_1, up_rx_prbscntreset_0}),
+    .up_rx_es_reset ({up_es_reset_31, up_es_reset_30, up_es_reset_29, up_es_reset_28, up_es_reset_27, up_es_reset_26, up_es_reset_25, up_es_reset_24,
+      up_es_reset_23, up_es_reset_22, up_es_reset_21, up_es_reset_20, up_es_reset_19, up_es_reset_18, up_es_reset_17, up_es_reset_16,
+      up_es_reset_15, up_es_reset_14, up_es_reset_13, up_es_reset_12, up_es_reset_11, up_es_reset_10, up_es_reset_9, up_es_reset_8,
+      up_es_reset_7, up_es_reset_6, up_es_reset_5, up_es_reset_4, up_es_reset_3, up_es_reset_2, up_es_reset_1, up_es_reset_0}),
+    .up_rx_prbserr ({up_rx_prbserr_31, up_rx_prbserr_30, up_rx_prbserr_29, up_rx_prbserr_28, up_rx_prbserr_27, up_rx_prbserr_26, up_rx_prbserr_25, up_rx_prbserr_24,
+      up_rx_prbserr_23, up_rx_prbserr_22, up_rx_prbserr_21, up_rx_prbserr_20, up_rx_prbserr_19, up_rx_prbserr_18, up_rx_prbserr_17, up_rx_prbserr_16,
+      up_rx_prbserr_15, up_rx_prbserr_14, up_rx_prbserr_13, up_rx_prbserr_12, up_rx_prbserr_11, up_rx_prbserr_10, up_rx_prbserr_9, up_rx_prbserr_8,
+      up_rx_prbserr_7, up_rx_prbserr_6, up_rx_prbserr_5, up_rx_prbserr_4, up_rx_prbserr_3, up_rx_prbserr_2, up_rx_prbserr_1, up_rx_prbserr_0}),
+    .up_rx_prbslocked ({up_rx_prbslocked_31, up_rx_prbslocked_30, up_rx_prbslocked_29, up_rx_prbslocked_28, up_rx_prbslocked_27, up_rx_prbslocked_26, up_rx_prbslocked_25, up_rx_prbslocked_24,
+      up_rx_prbslocked_23, up_rx_prbslocked_22, up_rx_prbslocked_21, up_rx_prbslocked_20, up_rx_prbslocked_19, up_rx_prbslocked_18, up_rx_prbslocked_17, up_rx_prbslocked_16,
+      up_rx_prbslocked_15, up_rx_prbslocked_14, up_rx_prbslocked_13, up_rx_prbslocked_12, up_rx_prbslocked_11, up_rx_prbslocked_10, up_rx_prbslocked_9, up_rx_prbslocked_8,
+      up_rx_prbslocked_7, up_rx_prbslocked_6, up_rx_prbslocked_5, up_rx_prbslocked_4, up_rx_prbslocked_3, up_rx_prbslocked_2, up_rx_prbslocked_1, up_rx_prbslocked_0}),
+    .up_rx_bufstatus_rst ({up_rx_bufstatus_rst_31, up_rx_bufstatus_rst_30, up_rx_bufstatus_rst_29, up_rx_bufstatus_rst_28, up_rx_bufstatus_rst_27, up_rx_bufstatus_rst_26, up_rx_bufstatus_rst_25, up_rx_bufstatus_rst_24,
+      up_rx_bufstatus_rst_23, up_rx_bufstatus_rst_22, up_rx_bufstatus_rst_21, up_rx_bufstatus_rst_20, up_rx_bufstatus_rst_19, up_rx_bufstatus_rst_18, up_rx_bufstatus_rst_17, up_rx_bufstatus_rst_16,
+      up_rx_bufstatus_rst_15, up_rx_bufstatus_rst_14, up_rx_bufstatus_rst_13, up_rx_bufstatus_rst_12, up_rx_bufstatus_rst_11, up_rx_bufstatus_rst_10, up_rx_bufstatus_rst_9, up_rx_bufstatus_rst_8,
+      up_rx_bufstatus_rst_7, up_rx_bufstatus_rst_6, up_rx_bufstatus_rst_5, up_rx_bufstatus_rst_4, up_rx_bufstatus_rst_3, up_rx_bufstatus_rst_2, up_rx_bufstatus_rst_1, up_rx_bufstatus_rst_0}),
+    .up_rx_bufstatus ({up_rx_bufstatus_31, up_rx_bufstatus_30, up_rx_bufstatus_29, up_rx_bufstatus_28, up_rx_bufstatus_27, up_rx_bufstatus_26, up_rx_bufstatus_25, up_rx_bufstatus_24,
+      up_rx_bufstatus_23, up_rx_bufstatus_22, up_rx_bufstatus_21, up_rx_bufstatus_20, up_rx_bufstatus_19, up_rx_bufstatus_18, up_rx_bufstatus_17, up_rx_bufstatus_16,
+      up_rx_bufstatus_15, up_rx_bufstatus_14, up_rx_bufstatus_13, up_rx_bufstatus_12, up_rx_bufstatus_11, up_rx_bufstatus_10, up_rx_bufstatus_9, up_rx_bufstatus_8,
+      up_rx_bufstatus_7, up_rx_bufstatus_6, up_rx_bufstatus_5, up_rx_bufstatus_4, up_rx_bufstatus_3, up_rx_bufstatus_2, up_rx_bufstatus_1, up_rx_bufstatus_0}),
+    .up_rx_rate ({up_rx_rate_31, up_rx_rate_30, up_rx_rate_29, up_rx_rate_28, up_rx_rate_27, up_rx_rate_26, up_rx_rate_25, up_rx_rate_24,
+      up_rx_rate_23, up_rx_rate_22, up_rx_rate_21, up_rx_rate_20, up_rx_rate_19, up_rx_rate_18, up_rx_rate_17, up_rx_rate_16,
+      up_rx_rate_15, up_rx_rate_14, up_rx_rate_13, up_rx_rate_12, up_rx_rate_11, up_rx_rate_10, up_rx_rate_9, up_rx_rate_8,
+      up_rx_rate_7, up_rx_rate_6, up_rx_rate_5, up_rx_rate_4, up_rx_rate_3, up_rx_rate_2, up_rx_rate_1, up_rx_rate_0}),
+    .up_rx_enb ({up_rx_enb_31, up_rx_enb_30, up_rx_enb_29, up_rx_enb_28, up_rx_enb_27, up_rx_enb_26, up_rx_enb_25, up_rx_enb_24,
+      up_rx_enb_23, up_rx_enb_22, up_rx_enb_21, up_rx_enb_20, up_rx_enb_19, up_rx_enb_18, up_rx_enb_17, up_rx_enb_16,
+      up_rx_enb_15, up_rx_enb_14, up_rx_enb_13, up_rx_enb_12, up_rx_enb_11, up_rx_enb_10, up_rx_enb_9, up_rx_enb_8,
+      up_rx_enb_7, up_rx_enb_6, up_rx_enb_5, up_rx_enb_4, up_rx_enb_3, up_rx_enb_2, up_rx_enb_1, up_rx_enb_0}),
+    .up_rx_rdata ({up_rx_rdata_31, up_rx_rdata_30, up_rx_rdata_29, up_rx_rdata_28, up_rx_rdata_27, up_rx_rdata_26, up_rx_rdata_25, up_rx_rdata_24,
+      up_rx_rdata_23, up_rx_rdata_22, up_rx_rdata_21, up_rx_rdata_20, up_rx_rdata_19, up_rx_rdata_18, up_rx_rdata_17, up_rx_rdata_16,
+      up_rx_rdata_15, up_rx_rdata_14, up_rx_rdata_13, up_rx_rdata_12, up_rx_rdata_11, up_rx_rdata_10, up_rx_rdata_9, up_rx_rdata_8,
+      up_rx_rdata_7, up_rx_rdata_6, up_rx_rdata_5, up_rx_rdata_4, up_rx_rdata_3, up_rx_rdata_2, up_rx_rdata_1, up_rx_rdata_0}),
+    .up_rx_ready ({up_rx_ready_31, up_rx_ready_30, up_rx_ready_29, up_rx_ready_28, up_rx_ready_27, up_rx_ready_26, up_rx_ready_25, up_rx_ready_24,
+      up_rx_ready_23, up_rx_ready_22, up_rx_ready_21, up_rx_ready_20, up_rx_ready_19, up_rx_ready_18, up_rx_ready_17, up_rx_ready_16,
+      up_rx_ready_15, up_rx_ready_14, up_rx_ready_13, up_rx_ready_12, up_rx_ready_11, up_rx_ready_10, up_rx_ready_9, up_rx_ready_8,
+      up_rx_ready_7, up_rx_ready_6, up_rx_ready_5, up_rx_ready_4, up_rx_ready_3, up_rx_ready_2, up_rx_ready_1, up_rx_ready_0}),
+    .up_tx_pll_locked ({up_tx_pll_locked_31, up_tx_pll_locked_30, up_tx_pll_locked_29, up_tx_pll_locked_28, up_tx_pll_locked_27, up_tx_pll_locked_26, up_tx_pll_locked_25, up_tx_pll_locked_24,
+      up_tx_pll_locked_23, up_tx_pll_locked_22, up_tx_pll_locked_21, up_tx_pll_locked_20, up_tx_pll_locked_19, up_tx_pll_locked_18, up_tx_pll_locked_17, up_tx_pll_locked_16,
+      up_tx_pll_locked_15, up_tx_pll_locked_14, up_tx_pll_locked_13, up_tx_pll_locked_12, up_tx_pll_locked_11, up_tx_pll_locked_10, up_tx_pll_locked_9, up_tx_pll_locked_8,
+      up_tx_pll_locked_7, up_tx_pll_locked_6, up_tx_pll_locked_5, up_tx_pll_locked_4, up_tx_pll_locked_3, up_tx_pll_locked_2, up_tx_pll_locked_1, up_tx_pll_locked_0}),
+    .up_tx_rst ({up_tx_rst_31, up_tx_rst_30, up_tx_rst_29, up_tx_rst_28, up_tx_rst_27, up_tx_rst_26, up_tx_rst_25, up_tx_rst_24,
+      up_tx_rst_23, up_tx_rst_22, up_tx_rst_21, up_tx_rst_20, up_tx_rst_19, up_tx_rst_18, up_tx_rst_17, up_tx_rst_16,
+      up_tx_rst_15, up_tx_rst_14, up_tx_rst_13, up_tx_rst_12, up_tx_rst_11, up_tx_rst_10, up_tx_rst_9, up_tx_rst_8,
+      up_tx_rst_7, up_tx_rst_6, up_tx_rst_5, up_tx_rst_4, up_tx_rst_3, up_tx_rst_2, up_tx_rst_1, up_tx_rst_0}),
+    .up_tx_rst_done ({up_tx_rst_done_31, up_tx_rst_done_30, up_tx_rst_done_29, up_tx_rst_done_28, up_tx_rst_done_27, up_tx_rst_done_26, up_tx_rst_done_25, up_tx_rst_done_24,
+      up_tx_rst_done_23, up_tx_rst_done_22, up_tx_rst_done_21, up_tx_rst_done_20, up_tx_rst_done_19, up_tx_rst_done_18, up_tx_rst_done_17, up_tx_rst_done_16,
+      up_tx_rst_done_15, up_tx_rst_done_14, up_tx_rst_done_13, up_tx_rst_done_12, up_tx_rst_done_11, up_tx_rst_done_10, up_tx_rst_done_9, up_tx_rst_done_8,
+      up_tx_rst_done_7, up_tx_rst_done_6, up_tx_rst_done_5, up_tx_rst_done_4, up_tx_rst_done_3, up_tx_rst_done_2, up_tx_rst_done_1, up_tx_rst_done_0}),
+    .up_tx_prbssel ({up_tx_prbssel_31, up_tx_prbssel_30, up_tx_prbssel_29, up_tx_prbssel_28, up_tx_prbssel_27, up_tx_prbssel_26, up_tx_prbssel_25, up_tx_prbssel_24,
+      up_tx_prbssel_23, up_tx_prbssel_22, up_tx_prbssel_21, up_tx_prbssel_20, up_tx_prbssel_19, up_tx_prbssel_18, up_tx_prbssel_17, up_tx_prbssel_16,
+      up_tx_prbssel_15, up_tx_prbssel_14, up_tx_prbssel_13, up_tx_prbssel_12, up_tx_prbssel_11, up_tx_prbssel_10, up_tx_prbssel_9, up_tx_prbssel_8,
+      up_tx_prbssel_7, up_tx_prbssel_6, up_tx_prbssel_5, up_tx_prbssel_4, up_tx_prbssel_3, up_tx_prbssel_2, up_tx_prbssel_1, up_tx_prbssel_0}),
+    .up_tx_bufstatus ({up_tx_bufstatus_31, up_tx_bufstatus_30, up_tx_bufstatus_29, up_tx_bufstatus_28, up_tx_bufstatus_27, up_tx_bufstatus_26, up_tx_bufstatus_25, up_tx_bufstatus_24,
+      up_tx_bufstatus_23, up_tx_bufstatus_22, up_tx_bufstatus_21, up_tx_bufstatus_20, up_tx_bufstatus_19, up_tx_bufstatus_18, up_tx_bufstatus_17, up_tx_bufstatus_16,
+      up_tx_bufstatus_15, up_tx_bufstatus_14, up_tx_bufstatus_13, up_tx_bufstatus_12, up_tx_bufstatus_11, up_tx_bufstatus_10, up_tx_bufstatus_9, up_tx_bufstatus_8,
+      up_tx_bufstatus_7, up_tx_bufstatus_6, up_tx_bufstatus_5, up_tx_bufstatus_4, up_tx_bufstatus_3, up_tx_bufstatus_2, up_tx_bufstatus_1, up_tx_bufstatus_0}),
+    .up_tx_rate ({up_tx_rate_31, up_tx_rate_30, up_tx_rate_29, up_tx_rate_28, up_tx_rate_27, up_tx_rate_26, up_tx_rate_25, up_tx_rate_24,
+      up_tx_rate_23, up_tx_rate_22, up_tx_rate_21, up_tx_rate_20, up_tx_rate_19, up_tx_rate_18, up_tx_rate_17, up_tx_rate_16,
+      up_tx_rate_15, up_tx_rate_14, up_tx_rate_13, up_tx_rate_12, up_tx_rate_11, up_tx_rate_10, up_tx_rate_9, up_tx_rate_8,
+      up_tx_rate_7, up_tx_rate_6, up_tx_rate_5, up_tx_rate_4, up_tx_rate_3, up_tx_rate_2, up_tx_rate_1, up_tx_rate_0}),
+    .up_tx_enb ({up_tx_enb_31, up_tx_enb_30, up_tx_enb_29, up_tx_enb_28, up_tx_enb_27, up_tx_enb_26, up_tx_enb_25, up_tx_enb_24,
+      up_tx_enb_23, up_tx_enb_22, up_tx_enb_21, up_tx_enb_20, up_tx_enb_19, up_tx_enb_18, up_tx_enb_17, up_tx_enb_16,
+      up_tx_enb_15, up_tx_enb_14, up_tx_enb_13, up_tx_enb_12, up_tx_enb_11, up_tx_enb_10, up_tx_enb_9, up_tx_enb_8,
+      up_tx_enb_7, up_tx_enb_6, up_tx_enb_5, up_tx_enb_4, up_tx_enb_3, up_tx_enb_2, up_tx_enb_1, up_tx_enb_0}),
+    .up_tx_rdata ({up_tx_rdata_31, up_tx_rdata_30, up_tx_rdata_29, up_tx_rdata_28, up_tx_rdata_27, up_tx_rdata_26, up_tx_rdata_25, up_tx_rdata_24,
+      up_tx_rdata_23, up_tx_rdata_22, up_tx_rdata_21, up_tx_rdata_20, up_tx_rdata_19, up_tx_rdata_18, up_tx_rdata_17, up_tx_rdata_16,
+      up_tx_rdata_15, up_tx_rdata_14, up_tx_rdata_13, up_tx_rdata_12, up_tx_rdata_11, up_tx_rdata_10, up_tx_rdata_9, up_tx_rdata_8,
+      up_tx_rdata_7, up_tx_rdata_6, up_tx_rdata_5, up_tx_rdata_4, up_tx_rdata_3, up_tx_rdata_2, up_tx_rdata_1, up_tx_rdata_0}),
+    .up_tx_ready ({up_tx_ready_31, up_tx_ready_30, up_tx_ready_29, up_tx_ready_28, up_tx_ready_27, up_tx_ready_26, up_tx_ready_25, up_tx_ready_24,
+      up_tx_ready_23, up_tx_ready_22, up_tx_ready_21, up_tx_ready_20, up_tx_ready_19, up_tx_ready_18, up_tx_ready_17, up_tx_ready_16,
+      up_tx_ready_15, up_tx_ready_14, up_tx_ready_13, up_tx_ready_12, up_tx_ready_11, up_tx_ready_10, up_tx_ready_9, up_tx_ready_8,
+      up_tx_ready_7, up_tx_ready_6, up_tx_ready_5, up_tx_ready_4, up_tx_ready_3, up_tx_ready_2, up_tx_ready_1, up_tx_ready_0}),
+    .up_qm_rx_enb (up_qm_rx_enb),
+    .up_qm_rx_addr (up_qm_rx_addr),
+    .up_qm_rx_wr (up_qm_rx_wr),
+    .up_qm_rx_wdata (up_qm_rx_wdata),
+    .up_qm_rx_rdata (up_qm_rx_rdata),
+    .up_qm_rx_ready (up_qm_rx_ready),
+    .up_qm_rx_slverr (up_qm_rx_slverr),
+    .up_qm_rx_powergood (up_qm_rx_powergood),
+    .up_qm_tx_enb (up_qm_tx_enb),
+    .up_qm_tx_addr (up_qm_tx_addr),
+    .up_qm_tx_wr (up_qm_tx_wr),
+    .up_qm_tx_wdata (up_qm_tx_wdata),
+    .up_qm_tx_rdata (up_qm_tx_rdata),
+    .up_qm_tx_ready (up_qm_tx_ready),
+    .up_qm_tx_slverr (up_qm_tx_slverr),
+    .up_qm_tx_powergood (up_qm_tx_powergood),
+    .gt_rx_data (gt_rx_data),
+    .gt_rx_header (gt_rx_header),
+    .gt_rx_headervalid (gt_rx_headervalid),
+    .gt_rx_ctrl0 (gt_rx_ctrl0),
+    .gt_rx_ctrl1 (gt_rx_ctrl1),
+    .gt_rx_ctrl2 (gt_rx_ctrl2),
+    .gt_rx_ctrl3 (gt_rx_ctrl3),
+    .gt_rx_gearboxslip (gt_rx_gearboxslip),
+    .gt_rx_slide (gt_rx_slide),
+    .gt_rx_rate (gt_rx_rate),
+    .gt_rx_usrclk (gt_rx_usrclk),
+    .gt_rx_rst (gt_rx_rst),
+    .gt_rx_pll_rst (gt_rx_pll_rst),
+    .gt_rx_lpmen (gt_rx_lpmen),
+    .gt_rx_prbssel (gt_rx_prbssel),
+    .gt_rx_prbscntreset (gt_rx_prbscntreset),
+    .gt_rx_eyescanreset (gt_rx_eyescanreset),
+    .gt_rx_prbserr (gt_rx_prbserr),
+    .gt_rx_prbslocked (gt_rx_prbslocked),
+    .gt_rx_bufstatus (gt_rx_bufstatus),
+    .gt_rx_polarity (gt_rx_polarity),
+    .gt_rx_outclk (gt_rx_outclk),
+    .gt_rx_clr (gt_rx_clr),
+    .gt_rx_rst_done (gt_rx_rst_done),
+    .gt_tx_data (gt_tx_data),
+    .gt_tx_header (gt_tx_header),
+    .gt_tx_ctrl0 (gt_tx_ctrl0),
+    .gt_tx_ctrl1 (gt_tx_ctrl1),
+    .gt_tx_ctrl2 (gt_tx_ctrl2),
+    .gt_tx_rate (gt_tx_rate),
+    .gt_tx_usrclk (gt_tx_usrclk),
+    .gt_tx_rst (gt_tx_rst),
+    .gt_tx_pll_rst (gt_tx_pll_rst),
+    .gt_tx_prbssel (gt_tx_prbssel),
+    .gt_tx_polarity (gt_tx_polarity),
+    .gt_tx_bufstatus (gt_tx_bufstatus),
+    .gt_tx_outclk (gt_tx_outclk),
+    .gt_tx_clr (gt_tx_clr),
+    .gt_tx_rst_done (gt_tx_rst_done),
+    .gt_rxp (gt_rxp),
+    .gt_rxn (gt_rxn),
+    .gt_txp (gt_txp),
+    .gt_txn (gt_txn),
+    .gt_refclk (gt_refclk),
+    .gt_lcpll_rst (gt_lcpll_rst),
+    .gt_lcpll_lock (gt_lcpll_lock),
+    .gt_powergood (gt_powergood),
+    .gt_iloreset (gt_iloreset),
+    .gt_axi_awaddr (gt_axi_awaddr),
+    .gt_axi_awvalid (gt_axi_awvalid),
+    .gt_axi_awready (gt_axi_awready),
+    .gt_axi_wdata (gt_axi_wdata),
+    .gt_axi_wvalid (gt_axi_wvalid),
+    .gt_axi_wready (gt_axi_wready),
+    .gt_axi_bresp (gt_axi_bresp),
+    .gt_axi_bvalid (gt_axi_bvalid),
+    .gt_axi_bready (gt_axi_bready),
+    .gt_axi_araddr (gt_axi_araddr),
+    .gt_axi_arvalid (gt_axi_arvalid),
+    .gt_axi_arready (gt_axi_arready),
+    .gt_axi_rdata (gt_axi_rdata),
+    .gt_axi_rresp (gt_axi_rresp),
+    .gt_axi_rvalid (gt_axi_rvalid),
+    .gt_axi_rready (gt_axi_rready),
+    .gt_freerun_clk (gt_freerun_clk),
+    .gt_axi_resetn (gt_axi_resetn));
+  assign {up_cm_rdata_28, up_cm_rdata_24, up_cm_rdata_20, up_cm_rdata_16, up_cm_rdata_12, up_cm_rdata_8, up_cm_rdata_4, up_cm_rdata_0} = 128'd0;
+  assign {up_cm_ready_28, up_cm_ready_24, up_cm_ready_20, up_cm_ready_16, up_cm_ready_12, up_cm_ready_8, up_cm_ready_4, up_cm_ready_0} = 8'd0;
+  assign {up_es_rdata_31, up_es_rdata_30, up_es_rdata_29, up_es_rdata_28, up_es_rdata_27, up_es_rdata_26, up_es_rdata_25, up_es_rdata_24,
+    up_es_rdata_23, up_es_rdata_22, up_es_rdata_21, up_es_rdata_20, up_es_rdata_19, up_es_rdata_18, up_es_rdata_17, up_es_rdata_16,
+    up_es_rdata_15, up_es_rdata_14, up_es_rdata_13, up_es_rdata_12, up_es_rdata_11, up_es_rdata_10, up_es_rdata_9, up_es_rdata_8,
+    up_es_rdata_7, up_es_rdata_6, up_es_rdata_5, up_es_rdata_4, up_es_rdata_3, up_es_rdata_2, up_es_rdata_1, up_es_rdata_0} = 512'd0;
+  assign {up_es_ready_31, up_es_ready_30, up_es_ready_29, up_es_ready_28, up_es_ready_27, up_es_ready_26, up_es_ready_25, up_es_ready_24,
+    up_es_ready_23, up_es_ready_22, up_es_ready_21, up_es_ready_20, up_es_ready_19, up_es_ready_18, up_es_ready_17, up_es_ready_16,
+    up_es_ready_15, up_es_ready_14, up_es_ready_13, up_es_ready_12, up_es_ready_11, up_es_ready_10, up_es_ready_9, up_es_ready_8,
+    up_es_ready_7, up_es_ready_6, up_es_ready_5, up_es_ready_4, up_es_ready_3, up_es_ready_2, up_es_ready_1, up_es_ready_0} = 32'd0;
+  assign {rx_out_clk_div2_31, rx_out_clk_div2_30, rx_out_clk_div2_29, rx_out_clk_div2_28, rx_out_clk_div2_27, rx_out_clk_div2_26, rx_out_clk_div2_25, rx_out_clk_div2_24,
+    rx_out_clk_div2_23, rx_out_clk_div2_22, rx_out_clk_div2_21, rx_out_clk_div2_20, rx_out_clk_div2_19, rx_out_clk_div2_18, rx_out_clk_div2_17, rx_out_clk_div2_16,
+    rx_out_clk_div2_15, rx_out_clk_div2_14, rx_out_clk_div2_13, rx_out_clk_div2_12, rx_out_clk_div2_11, rx_out_clk_div2_10, rx_out_clk_div2_9, rx_out_clk_div2_8,
+    rx_out_clk_div2_7, rx_out_clk_div2_6, rx_out_clk_div2_5, rx_out_clk_div2_4, rx_out_clk_div2_3, rx_out_clk_div2_2, rx_out_clk_div2_1, rx_out_clk_div2_0} = 32'd0;
+  assign {tx_out_clk_div2_31, tx_out_clk_div2_30, tx_out_clk_div2_29, tx_out_clk_div2_28, tx_out_clk_div2_27, tx_out_clk_div2_26, tx_out_clk_div2_25, tx_out_clk_div2_24,
+    tx_out_clk_div2_23, tx_out_clk_div2_22, tx_out_clk_div2_21, tx_out_clk_div2_20, tx_out_clk_div2_19, tx_out_clk_div2_18, tx_out_clk_div2_17, tx_out_clk_div2_16,
+    tx_out_clk_div2_15, tx_out_clk_div2_14, tx_out_clk_div2_13, tx_out_clk_div2_12, tx_out_clk_div2_11, tx_out_clk_div2_10, tx_out_clk_div2_9, tx_out_clk_div2_8,
+    tx_out_clk_div2_7, tx_out_clk_div2_6, tx_out_clk_div2_5, tx_out_clk_div2_4, tx_out_clk_div2_3, tx_out_clk_div2_2, tx_out_clk_div2_1, tx_out_clk_div2_0} = 32'd0;
+  end else begin : g_no_versal
+  assign up_qm_rx_rdata = 256'd0;
+  assign up_qm_rx_ready = 8'd0;
+  assign up_qm_rx_slverr = 8'd0;
+  assign up_qm_rx_powergood = 8'd0;
+  assign up_qm_tx_rdata = 256'd0;
+  assign up_qm_tx_ready = 8'd0;
+  assign up_qm_tx_slverr = 8'd0;
+  assign up_qm_tx_powergood = 8'd0;
+  assign gt_rx_gearboxslip = 0;
+  assign gt_rx_slide = 0;
+  assign gt_rx_rate = 0;
+  assign gt_rx_usrclk = 0;
+  assign gt_rx_rst = 0;
+  assign gt_rx_pll_rst = 0;
+  assign gt_rx_lpmen = 0;
+  assign gt_rx_prbssel = 0;
+  assign gt_rx_prbscntreset = 0;
+  assign gt_rx_eyescanreset = 0;
+  assign gt_rx_polarity = 0;
+  assign gt_tx_data = 0;
+  assign gt_tx_header = 0;
+  assign gt_tx_ctrl0 = 0;
+  assign gt_tx_ctrl1 = 0;
+  assign gt_tx_ctrl2 = 0;
+  assign gt_tx_rate = 0;
+  assign gt_tx_usrclk = 0;
+  assign gt_tx_rst = 0;
+  assign gt_tx_pll_rst = 0;
+  assign gt_tx_prbssel = 0;
+  assign gt_tx_polarity = 0;
+  assign gt_rxp = 0;
+  assign gt_rxn = 0;
+  assign gt_refclk = 0;
+  assign gt_lcpll_rst = 0;
+  assign gt_iloreset = 0;
+  assign gt_axi_awaddr = 0;
+  assign gt_axi_awvalid = 0;
+  assign gt_axi_wdata = 0;
+  assign gt_axi_wvalid = 0;
+  assign gt_axi_bready = 0;
+  assign gt_axi_araddr = 0;
+  assign gt_axi_arvalid = 0;
+  assign gt_axi_rready = 0;
+  assign gt_freerun_clk = 1'd0;
+  assign gt_axi_resetn = 1'd0;
   end
   endgenerate
 
