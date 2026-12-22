@@ -41,6 +41,9 @@ set dac_offload_size [expr 1*1024*1024]  ; ## 1 MB
 
 set plddr_offload_axi_data_width 0
 
+## Ethernet MAC: 0 - axi_ethernet, 1 - axi_eth_mac_1g
+set open_eth_mac $ad_project_params(OPEN_ETH_MAC)
+
 source $ad_hdl_dir/projects/common/vcu118/vcu118_system_bd.tcl
 source ../common/daq3_bd.tcl
 source $ad_hdl_dir/projects/scripts/adi_pd.tcl

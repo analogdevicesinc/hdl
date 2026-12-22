@@ -240,6 +240,18 @@ XCVR build parameters
 - REF_CLK: value of the reference clock [MHz] (LANE_RATE/20 or LANE_RATE/40)
 - LANE_RATE: value of the lane rate [Gbps]
 
+Ethernet MAC (VCU118 only)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- OPEN_ETH_MAC: selects the 1G Ethernet MAC of the base design
+
+  - 0 - AXI Ethernet Subsystem (default); generating the bitstream requires a
+    Tri-Mode Ethernet MAC license
+  - 1 - :ref:`axi_eth_mac_1g`; no license is required, but the Corundum
+    repository must be cloned next to the HDL repository (see :ref:`corundum`)
+    and the device tree must describe the Ethernet core as shown in the
+    documentation of the IP
+
 Default values per carrier:
 
 .. list-table::

@@ -85,6 +85,10 @@ set xcvr_config_paths [adi_xcvr_project [list \
 #   [RX/TX]_JESD_M : Number of converters per link
 #   [RX/TX]_JESD_L : Number of lanes per link
 #   [RX/TX]_JESD_S : Number of samples per frame
+#   OPEN_ETH_MAC : Ethernet MAC of the base design
+#     0 - Xilinx AXI Ethernet (requires a Tri-Mode Ethernet MAC license)
+#     1 - axi_eth_mac_1g (requires the Corundum repository, see
+#         library/corundum/Readme.md)
 
 adi_project daq3_vcu118 0 [list \
   RX_JESD_M    [get_env_param RX_JESD_M    2 ] \
@@ -93,6 +97,7 @@ adi_project daq3_vcu118 0 [list \
   TX_JESD_M    [get_env_param TX_JESD_M    2 ] \
   TX_JESD_L    [get_env_param TX_JESD_L    4 ] \
   TX_JESD_S    [get_env_param TX_JESD_S    1 ] \
+  OPEN_ETH_MAC [get_env_param OPEN_ETH_MAC 0 ] \
 ]
 
 adi_project_files daq3_vcu118 [list \
@@ -101,6 +106,11 @@ adi_project_files daq3_vcu118 [list \
   "system_constr.xdc"\
   "$ad_hdl_dir/library/common/ad_iobuf.v" \
   "$ad_hdl_dir/projects/common/vcu118/vcu118_system_constr.xdc" ]
+
+if {[get_env_param OPEN_ETH_MAC 0] == 1} {
+  adi_project_files daq3_vcu118 [list \
+    "$ad_hdl_dir/projects/common/vcu118/vcu118_system_constr_open_eth.xdc" ]
+}
 
 set_property strategy Congestion_SpreadLogic_high [get_runs impl_1]
 
