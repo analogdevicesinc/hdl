@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2014-2025 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2014-2026 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -143,7 +143,7 @@ module address_generator #(
     end else begin
       if (bl_ready == 1'b1) begin
         bl_ready <= ~bl_valid;
-      end else if (addr_valid == 1'b0 && eot == 1'b1) begin
+      end else if (req_ready == 1'b0 && addr_valid == 1'b0 && eot == 1'b1) begin
         // assert bl_ready only when the addr_valid asserts in the next cycle
         if (id != request_id && enable == 1'b1) begin
           bl_ready <= 1'b1;
