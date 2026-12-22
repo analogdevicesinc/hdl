@@ -49,7 +49,7 @@ module system_top (
   output  [ 7:0]  tx_data_n,
 
   inout           spi_fmc_sdio,     // G10 FMC_MOSI <-> SDIO (3-wire, all devices)
-  input           spi_miso,         // H10 FMC_MISO <- AD9166 SDO (4-wire DAC only)
+  input           spi_miso,         // H10 FMC_MISO <- AD9166 SDO (4-wire DAC and amplifier)
   output          spi_fmc_clk,
   output          spi_fmc_en,
 
@@ -95,9 +95,10 @@ module system_top (
     .spi_sdio (spi_fmc_sdio),
     .spi_dir ());
 
-  // DAC (CS1) reads come back on SDO (H10): the driver must set the AD9166
-  // to 4-wire mode (reg 0x000, SDO active) before the first DAC read
-  assign spi_miso_s = spi_csn[0] ? spi_miso_3w : spi_miso;
+  // DAC (FMC_CS1) and amplifier (FMC_CS4) share the AD9166 SDO pin. Their
+  // drivers switch both to 4-wire mode (DAC reg 0x000, amp reg 0x00), so
+  // their reads come back on SDO (H10); HMC7044/ADF4372 reads use SDIO.
+  assign spi_miso_s = (spi_csn[0] & spi_csn[3]) ? spi_miso_3w : spi_miso;
 
   /* JESD204 clocks and control signals */
   IBUFDS_GTE4 i_ibufds_tx_ref_clk (
