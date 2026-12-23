@@ -109,7 +109,9 @@ The axi_hmcad15xx operates as follows:
   :git-hdl:`sample_assembly<library/axi_hmcad15xx/sample_assembly.v>` based
   on resolution and frame_data. For 8-bit resolution data gets packed into
   8-bit words, for 12/14 bit resolution data gets packed into 16-bit words.
-* 14-bit resoltion works only in Quad Channel Mode.
+* 12/14-bit resolution is supported in Single/Dual/Quad Channel High Speed
+  modes (data on the A and B lanes) and in Quad Channel Precision mode
+  (PRECISION bit set, data on the A lanes only).
 * The bits in the sample are inverted by polarity_mask_s
 * All of the samples are sent at the same time on adc_data when adc_valid
   asserts.
@@ -210,6 +212,12 @@ Software Guidelines
      - [4:2]
      - This field specifies the Channel Mode. (3'b001 -> Single Channel,
        3'b010 -> Dual Channel, 3'b100 -> Quad Channel)
+   * - PRECISION
+     - 0x4C (ADC Common)
+     - [5]
+     - Selects the Precision mode (12/14-bit, Quad Channel only, data on the
+       A lanes only). When 0, the 12/14-bit modes are High Speed modes (data on
+       the A and B lanes).
    * - POLARITY_MASK_S
      - 0x80 (ADC Common)
      - [7:0]
