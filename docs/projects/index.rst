@@ -52,6 +52,7 @@ Contents
    AD9081-FMCA-EBZ-X-BAND <ad9081_fmca_ebz_x_band/index>
    AD9083-EVB <ad9083_evb/index>
    AD9084-EBZ <ad9084_ebz/index>
+   AD9166-FMC-EBZ <ad9166_ebz/index>
    AD916X-FMC <ad916x_fmc/index>
    AD9208-DUAL-EBZ <ad9208_dual_ebz/index>
    AD9209-FMCA-EBZ <ad9209_fmca_ebz/index>
