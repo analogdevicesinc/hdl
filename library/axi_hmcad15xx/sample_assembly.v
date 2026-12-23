@@ -40,6 +40,7 @@ module sample_assembly (
    input  [7:0]  frame,
    input  [7:0]  data_in,
    input  [1:0]  resolution,
+   input         lvds16,      // 16-bit LVDS output mode, overrides resolution
    output        data_en,
    output [15:0] data_out
 );
@@ -56,6 +57,19 @@ module sample_assembly (
    reg  [15:0] sample14_reg;
    reg  [15:0] sample12_reg;
    reg  [15:0] sample8_reg;
+   reg  [15:0] sample16_reg;
+   reg  [15:0] hist_reg;   // previous two 8-bit chunks, oldest in [7:0]
+
+   // Last three chunks in arrival order, oldest bit in v24[0]
+   wire [23:0] v24 = {data_in_reg, hist_reg};
+
+   function [15:0] rev16 (input [15:0] x);
+      integer k;
+      begin
+         for (k = 0; k < 16; k = k + 1)
+            rev16[k] = x[15-k];
+      end
+   endfunction
 
    //==========================================================================
    // Register input data
@@ -64,13 +78,65 @@ module sample_assembly (
       begin
          frame_in_reg <= frame;
          data_in_reg  <= data_in;
+         hist_reg     <= {data_in_reg, hist_reg[15:8]};
       end
 
    //==========================================================================
    // Process data for each configuration
    //==========================================================================
    always @(posedge clk) begin
-      if(resolution == 2'b11) begin  // 14-bits
+      if(lvds16) begin  // 16-bits
+         // Frame clock is 8 ones followed by 8 zeros (16 bit times) and the
+         // data arrives 8 bits at a time, so a word spans three chunks. A word
+         // completes in the chunk whose oldest frame bit is 0. The number of
+         // trailing zeros of the frame window (s) is the number of bits of the
+         // current chunk that still belong to the word, so the word is
+         // v24[s+15:s] (D0 is the first bit received).
+         case(frame_in_reg)
+            8'b00000000: // s = 8
+               begin
+                  data_int_reg <= rev16(v24[23:8]);
+                  data_int_rdy <= 1;
+               end
+            8'b10000000: // s = 7
+               begin
+                  data_int_reg <= rev16(v24[22:7]);
+                  data_int_rdy <= 1;
+               end
+            8'b11000000: // s = 6
+               begin
+                  data_int_reg <= rev16(v24[21:6]);
+                  data_int_rdy <= 1;
+               end
+            8'b11100000: // s = 5
+               begin
+                  data_int_reg <= rev16(v24[20:5]);
+                  data_int_rdy <= 1;
+               end
+            8'b11110000: // s = 4
+               begin
+                  data_int_reg <= rev16(v24[19:4]);
+                  data_int_rdy <= 1;
+               end
+            8'b11111000: // s = 3
+               begin
+                  data_int_reg <= rev16(v24[18:3]);
+                  data_int_rdy <= 1;
+               end
+            8'b11111100: // s = 2
+               begin
+                  data_int_reg <= rev16(v24[17:2]);
+                  data_int_rdy <= 1;
+               end
+            8'b11111110: // s = 1
+               begin
+                  data_int_reg <= rev16(v24[16:1]);
+                  data_int_rdy <= 1;
+               end
+            default:
+                  data_int_rdy <= 0;
+         endcase
+      end else if(resolution == 2'b11) begin  // 14-bits
          case(frame_in_reg)
             8'b01111111: // 0
                begin
@@ -628,6 +694,7 @@ module sample_assembly (
                           data_int_reg[13],
                           data_int_reg[14],
                           data_int_reg[15], 4'b0};
+         sample16_reg <= rev16(data_int_reg);
          sample8_reg  <= {sample8_reg[7:0],
                           data_int_reg[8],
                           data_int_reg[9],
@@ -641,7 +708,9 @@ module sample_assembly (
    end
 
    always @(posedge clk) begin
-      if(resolution == 2'b11) begin          // 14-bits
+      if(lvds16) begin                       // 16-bits
+         data_out_reg <= sample16_reg;
+      end else if(resolution == 2'b11) begin // 14-bits
          data_out_reg <= sample14_reg;
       end else if(resolution == 2'b10) begin // 12-bits
          data_out_reg <= sample12_reg;

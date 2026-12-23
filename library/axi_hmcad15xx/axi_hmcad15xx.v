@@ -130,6 +130,14 @@ module axi_hmcad15xx #(
 
   wire        delay_rst;
 
+  wire [31:0] adc_config_ctrl;
+  wire [ 7:0] chk_err;
+  wire        adc_valid_s;
+  wire [127:0] adc_data_s;
+  wire        adc_pack_mode;
+  wire        adc_pack_valid;
+  wire [127:0] adc_pack_data;
+
   assign up_clk = s_axi_aclk;
   assign up_rstn = s_axi_aresetn;
   assign adc_clk = adc_clk_s;
@@ -175,8 +183,8 @@ module axi_hmcad15xx #(
         .adc_iqcor_coeff_2 (),
         .adc_pnseq_sel (),
         .adc_data_sel (),
-        .adc_pn_err (1'b0),
-        .adc_pn_oos (1'b0),
+        .adc_pn_err (chk_err[2*i]),    // lane checker, even lane
+        .adc_pn_oos (chk_err[2*i+1]),  // lane checker, odd lane
         .adc_or (1'b0),
         .adc_read_data ('d0),
         .adc_status_header(),
@@ -216,11 +224,15 @@ module axi_hmcad15xx #(
   wire [7:0]       adc_custom_control;
   wire [1:0]       resolution;
   wire [2:0]       mode;
+  wire             precision;
+  wire             lvds16;
   wire [7:0]       polarity_mask_s;
   wire [31:0]      adc_config_wr;
 
   assign resolution      = adc_custom_control[1:0];
   assign mode            = adc_custom_control[4:2];
+  assign precision       = adc_custom_control[5];
+  assign lvds16          = adc_custom_control[6];
   assign polarity_mask_s = adc_config_wr[7:0];
 
   axi_hmcad15xx_if  #(
@@ -240,15 +252,53 @@ module axi_hmcad15xx #(
     .data_in_n (data_in_n),
     .adc_clk (adc_clk_s),
     .adc_clk_g (adc_clk_g_s),
-    .adc_valid (adc_valid),
-    .adc_data (adc_data),
+    .adc_valid (adc_valid_s),
+    .adc_data (adc_data_s),
     .resolution(resolution),
     .polarity_mask_s(polarity_mask_s),
     .mode(mode),
+    .precision(precision),
+    .lvds16(lvds16),
+    .chk_pattern(adc_config_ctrl[15:0]),
+    .chk_err(chk_err),
     .up_dld(up_dld),
     .up_dwdata(up_dwdata),
     .up_drdata(up_drdata),
     .delay_locked(delay_locked));
+
+  // channel packer
+  // Quad channel and precision modes deliver 4 channels x 2 samples per
+  // word, util_cpack2 packs only the enabled channels. Single and dual
+  // channel modes bypass the packer.
+
+  assign adc_pack_mode = (mode == 3'b100);
+
+  util_cpack2_impl #(
+    .NUM_OF_CHANNELS (4),
+    .SAMPLES_PER_CHANNEL (2),
+    .SAMPLE_DATA_WIDTH (16)
+  ) i_cpack (
+    .clk (adc_clk_s),
+    .reset (adc_rst_s),
+    .enable (adc_enable[3:0]),
+    .fifo_wr_en ({4{adc_valid_s & adc_pack_mode}}),
+    .fifo_wr_overflow (),
+    .fifo_wr_data ({adc_data_s[127:112], adc_data_s[ 63:48],
+                    adc_data_s[111: 96], adc_data_s[ 47:32],
+                    adc_data_s[ 95: 80], adc_data_s[ 31:16],
+                    adc_data_s[ 79: 64], adc_data_s[ 15: 0]}),
+    .m_axis_ready (1'b1),
+    .m_axis_valid (),
+    .m_axis_data (),
+    .m_axis_keep (),
+    .m_axis_last (),
+    .packed_fifo_wr_en (adc_pack_valid),
+    .packed_fifo_wr_overflow (adc_dovf),
+    .packed_fifo_wr_data (adc_pack_data),
+    .packed_sync ());
+
+  assign adc_valid = adc_pack_mode ? adc_pack_valid : adc_valid_s;
+  assign adc_data  = adc_pack_mode ? adc_pack_data  : adc_data_s;
 
   // adc up common
 
@@ -293,7 +343,7 @@ module axi_hmcad15xx #(
     .up_drp_ready (1'd0),
     .up_drp_locked (1'd1),
     .adc_config_wr (adc_config_wr),
-    .adc_config_ctrl (),
+    .adc_config_ctrl (adc_config_ctrl),
     .adc_config_rd ('d0),
     .adc_ctrl_status ('d0),
     .up_usr_chanmax_out (),

@@ -7,6 +7,7 @@
 LIBRARY_NAME := axi_hmcad15xx
 
 GENERIC_DEPS += ../common/ad_datafmt.v
+GENERIC_DEPS += ../common/ad_perfect_shuffle.v
 GENERIC_DEPS += ../common/ad_rst.v
 GENERIC_DEPS += ../common/up_adc_channel.v
 GENERIC_DEPS += ../common/up_adc_common.v
@@ -18,6 +19,11 @@ GENERIC_DEPS += ../common/up_xfer_status.v
 GENERIC_DEPS += axi_hmcad15xx.v
 GENERIC_DEPS += axi_hmcad15xx_if.v
 GENERIC_DEPS += sample_assembly.v
+GENERIC_DEPS += ../util_pack/util_cpack2/util_cpack2_impl.v
+GENERIC_DEPS += ../util_pack/util_pack_common/pack_ctrl.v
+GENERIC_DEPS += ../util_pack/util_pack_common/pack_interconnect.v
+GENERIC_DEPS += ../util_pack/util_pack_common/pack_network.v
+GENERIC_DEPS += ../util_pack/util_pack_common/pack_shell.v
 
 XILINX_DEPS += ../xilinx/common/ad_data_clk.v
 XILINX_DEPS += ../xilinx/common/ad_data_in.v

@@ -57,7 +57,14 @@ module axi_hmcad15xx_if #(
 
   input   [ 1:0]         resolution,
   input   [ 2:0]         mode,
+  input                  precision,
+  input                  lvds16,
   input   [ 7:0]         polarity_mask_s,
+
+  // lane pattern checker (IDELAY calibration)
+
+  input   [15:0]         chk_pattern,
+  output  [ 7:0]         chk_err,
 
   // data path interface
 
@@ -101,8 +108,19 @@ module axi_hmcad15xx_if #(
   reg  [127:0] wr_data_reg;
   reg          wr_en_reg;
 
-  assign adc_valid   = (resolution == 2'b00 || resolution == 2'b01) ? wr_en8_reg  : (resolution != 2'b11) ? wr_en_reg : (wr_en14_reg && data_en[0]);
-  assign adc_data    = (resolution != 2'b11) ? wr_data_reg :  wr_data14_reg;
+  // lvds16 (16-bit LVDS output) overrides resolution
+  // 8-bit and dual 8-bit LVDS output
+  wire res_8bit   = !lvds16 && (resolution[1] == 1'b0);
+  wire res_8b     = !lvds16 && (resolution == 2'b00);
+  wire res_dual8  = !lvds16 && (resolution == 2'b01);
+  // 12/14/16-bit precision mode: only the A lanes carry data
+  wire res_prec16 = precision && (lvds16 || resolution[1]);
+  // 12/14/16-bit high speed modes: A and B lanes carry data
+  wire res_hs16   = lvds16 ? !precision :
+                    ((resolution == 2'b10) || ((resolution == 2'b11) && !precision));
+
+  assign adc_valid   = res_8bit ? wr_en8_reg  : res_prec16 ? (wr_en14_reg && data_en[0]) : wr_en_reg;
+  assign adc_data    = res_prec16 ? wr_data14_reg : wr_data_reg;
   assign adc_clk     = adc_clk_div;     // Regional clock for IO-local logic
   assign adc_clk_g   = adc_clk_global;  // Global clock for BRAM/fabric
 
@@ -179,6 +197,7 @@ module axi_hmcad15xx_if #(
           .frame (frame_data),
           .data_in (serdes_data[i]),
           .resolution (resolution),
+          .lvds16 (lvds16),
           .data_en (data_en[i]),
           .data_out (sample_assembly_out[i]));
       end
@@ -197,28 +216,56 @@ module axi_hmcad15xx_if #(
   assign data_out[6] = {16{polarity_mask_s[6]}}^sample_assembly_out[6];
   assign data_out[7] = {16{polarity_mask_s[7]}}^sample_assembly_out[7];
 
+  //==========================================================================
+  // Lane pattern checker, used by the IDELAY calibration
+  // With the ADC in single custom pattern mode every assembled lane word
+  // equals chk_pattern. A lane is flagged when a word differs from it, or
+  // when no word was assembled for 255 clock cycles (frame not detected).
+  //==========================================================================
+
+  generate
+    genvar j;
+    for (j = 0; j < NUM_LANES-1; j=j+1) begin: lane_checker
+      reg [7:0] chk_timeout = 8'd0;
+      reg       chk_err_int = 1'b0;
+
+      always @(posedge adc_clk_div) begin
+        if (data_en[j] == 1'b1) begin
+          chk_timeout <= 8'd0;
+          chk_err_int <= (data_out[j] != chk_pattern) ? 1'b1 : 1'b0;
+        end else if (chk_timeout == 8'hff) begin
+          chk_err_int <= 1'b1;
+        end else begin
+          chk_timeout <= chk_timeout + 1'b1;
+        end
+      end
+
+      assign chk_err[j] = chk_err_int;
+    end
+  endgenerate
+
   always @(posedge adc_clk_div) begin
-    if((resolution == 2'b11) && (mode == 3'b100)) begin           // 14-bit  single lane quad channel
+    if(res_prec16 && (mode == 3'b100)) begin                      // 12/14/16-bit precision, single lane quad channel
       wr_data_int <= {data_out[6], data_out[4], data_out[2], data_out[0], 64'b0};
-    end else if((resolution == 2'b10) && (mode == 3'b100)) begin  // 12-bit quad channel
+    end else if(res_hs16 && (mode == 3'b100)) begin               // 12/14/16-bit HS quad channel
       wr_data_int <= {data_out[7], data_out[5], data_out[3], data_out[1],
                       data_out[6], data_out[4], data_out[2], data_out[0]};
-    end else if((resolution == 2'b10) && (mode == 3'b010)) begin  // 12-bit dual channel
+    end else if(res_hs16 && (mode == 3'b010)) begin               // 12/14/16-bit HS dual channel
       wr_data_int <= {data_out[7], data_out[3], data_out[6], data_out[2],
                       data_out[5], data_out[1], data_out[4], data_out[0]};
-    end else if((resolution == 2'b10) && (mode == 3'b001)) begin  // 12-bit single channel
+    end else if(res_hs16 && (mode == 3'b001)) begin               // 12/14/16-bit HS single channel
       wr_data_int <= {data_out[7], data_out[6], data_out[5], data_out[4],
                       data_out[3], data_out[2], data_out[1], data_out[0]};
-    end else if((resolution == 2'b01) && (mode == 3'b100)) begin  //  dual 8-bit quad channel
+    end else if(res_dual8 && (mode == 3'b100)) begin  //  dual 8-bit quad channel
       wr_data_int <= {data_out[6][ 7:0], data_out[7][ 7:0], data_out[4][ 7:0], data_out[5][ 7:0], data_out[2][ 7:0], data_out[3][ 7:0], data_out[0][ 7:0], data_out[1][ 7:0],
                       data_out[6][15:8], data_out[7][15:8], data_out[4][15:8], data_out[5][15:8], data_out[2][15:8], data_out[3][15:8], data_out[0][15:8], data_out[1][15:8]};
-    end else if((resolution == 2'b00) && (mode == 3'b100)) begin  //  8-bit quad channel
+    end else if(res_8b && (mode == 3'b100)) begin  //  8-bit quad channel
       wr_data_int <= {data_out[7][ 7:0], data_out[5][ 7:0],	data_out[3][ 7:0], data_out[1][ 7:0], data_out[6][ 7:0], data_out[4][ 7:0], data_out[2][ 7:0], data_out[0][ 7:0],
                       data_out[7][15:8], data_out[5][15:8], data_out[3][15:8], data_out[1][15:8], data_out[6][15:8], data_out[4][15:8], data_out[2][15:8], data_out[0][15:8]};
-    end else if((resolution == 2'b00) && (mode == 3'b010)) begin  //  8-bit dual channel
+    end else if(res_8b && (mode == 3'b010)) begin  //  8-bit dual channel
       wr_data_int <= {data_out[7][ 7:0], data_out[3][ 7:0], data_out[6][ 7:0], data_out[2][ 7:0], data_out[5][ 7:0], data_out[1][ 7:0], data_out[4][ 7:0], data_out[0][ 7:0],
                       data_out[7][15:8], data_out[3][15:8], data_out[6][15:8], data_out[2][15:8], data_out[5][15:8], data_out[1][15:8], data_out[4][15:8], data_out[0][15:8]};
-    end else if((resolution == 2'b00) && (mode == 3'b001)) begin  //  8-bit single channel
+    end else if(res_8b && (mode == 3'b001)) begin  //  8-bit single channel
       wr_data_int <= {data_out[7][ 7:0], data_out[6][ 7:0], data_out[5][ 7:0], data_out[4][ 7:0],
                       data_out[3][ 7:0], data_out[2][ 7:0], data_out[1][ 7:0], data_out[0][ 7:0],
                       data_out[7][15:8], data_out[6][15:8], data_out[5][15:8], data_out[4][15:8],
@@ -234,7 +281,7 @@ module axi_hmcad15xx_if #(
     end else if(data_en[0]) begin
       wr_en8_reg    <= ~wr_en8_reg;
       wr_en14_reg   <= ~wr_en14_reg;
-      wr_data14_reg <= {wr_data14_reg[63:0], wr_data_int[127:64]};
+      wr_data14_reg <= {wr_data_int[127:64], wr_data14_reg[127:64]};
     end
   end
 
