@@ -44,6 +44,10 @@ Configuration Parameters
      - Configures the size of the serial-data in FIFO.
    * - OFFLOAD_EN
      - Enable the offload module interface.
+   * - DDR_EN
+     - Reports the DDR support to the software, in the DATA_WIDTH register.
+       Must have the same value as the ``DDR_EN`` parameter of the
+       :ref:`spi_engine execution`.
 
 Signal and Interface Pins
 --------------------------------------------------------------------------------
