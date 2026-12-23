@@ -232,6 +232,18 @@ set_property -dict [list \
  ] \
  [ipx::get_user_parameters NUM_OF_SDIO -of_objects $cc]
 
+## DDR_EN
+set_property -dict [list \
+  "value_format" "bool" \
+  "value" "false" \
+ ] \
+ [ipx::get_user_parameters DDR_EN -of_objects $cc]
+set_property -dict [list \
+  "value_format" "bool" \
+  "value" "false" \
+ ] \
+ [ipx::get_hdl_parameters DDR_EN -of_objects $cc]
+
 ## SRC_REG_SLICE_EN
 set_property -dict [list \
   "value_validation_type" "range_long" \
@@ -270,6 +282,12 @@ set_property -dict [list \
   "display_name" "Number of MISO/MOSI lines" \
   "tooltip" "\[NUM_OF_SDIO\] Define the number of MISO/MOSI lines" \
 ] [ipgui::get_guiparamspec -name "NUM_OF_SDIO" -component $cc]
+
+ipgui::add_param -name "DDR_EN" -component $cc -parent $general_group
+set_property -dict [list \
+  "display_name" "DDR mode" \
+  "tooltip" "\[DDR_EN\] Report the DDR support to the software; must match DDR_EN of the SPI Engine execution" \
+] [ipgui::get_guiparamspec -name "DDR_EN" -component $cc]
 
 ipgui::add_param -name "SRC_REG_SLICE_EN" -component $cc -parent $general_group
 set_property -dict [list \

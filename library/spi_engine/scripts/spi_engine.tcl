@@ -156,6 +156,7 @@ proc spi_engine_create {args} {
   ad_ip_parameter $axi_regmap CONFIG.DATA_WIDTH $data_width
   ad_ip_parameter $axi_regmap CONFIG.OFFLOAD_EN $offload_en
   ad_ip_parameter $axi_regmap CONFIG.NUM_OF_SDIO $num_sdi
+  ad_ip_parameter $axi_regmap CONFIG.DDR_EN $ddr_en
   ad_ip_parameter $axi_regmap CONFIG.ASYNC_SPI_CLK $async_spi_clk
   ad_ip_parameter $axi_regmap CONFIG.OFFLOAD0_CMD_MEM_ADDRESS_WIDTH $cmd_mem_addr_width
   ad_ip_parameter $axi_regmap CONFIG.OFFLOAD0_SDO_MEM_ADDRESS_WIDTH $data_mem_addr_width
