@@ -49,6 +49,7 @@ module axi_spi_engine #(
   parameter ID = 0,
   parameter [15:0] DATA_WIDTH = 8,
   parameter [ 7:0] NUM_OF_SDIO = 1,
+  parameter DDR_EN = 0,
   parameter CFG_INFO_0 = 0,
   parameter CFG_INFO_1 = 0,
   parameter CFG_INFO_2 = 0,
@@ -134,7 +135,7 @@ module axi_spi_engine #(
   input [7:0] offload_sync_data
 );
 
-  localparam PCORE_VERSION = 'h020001;
+  localparam PCORE_VERSION = 'h020100;
   localparam S_AXI = 0;
   localparam UP_FIFO = 1;
 
@@ -334,7 +335,7 @@ module axi_spi_engine #(
       8'h00: up_rdata_ff <= PCORE_VERSION;
       8'h01: up_rdata_ff <= ID;
       8'h02: up_rdata_ff <= up_scratch;
-      8'h03: up_rdata_ff <= {8'b0, NUM_OF_SDIO, DATA_WIDTH};
+      8'h03: up_rdata_ff <= {7'b0, DDR_EN[0], NUM_OF_SDIO, DATA_WIDTH};
       8'h04: up_rdata_ff <= {16'b0, offload_sdo_mem_address_width, offload_cmd_mem_address_width};
       8'h05: up_rdata_ff <= {sdi_fifo_address_width, sdo_fifo_address_width, sync_fifo_address_width, cmd_fifo_address_width};
       8'h10: up_rdata_ff <= up_sw_reset;

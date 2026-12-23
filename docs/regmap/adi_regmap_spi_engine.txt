@@ -9,7 +9,7 @@ ENDTITLE
 REG
 0x00
 VERSION
-Version of the peripheral. Follows semantic versioning. Current version 2.00.00.
+Version of the peripheral. Follows semantic versioning. Current version 2.01.00.
 ENDREG
 
 FIELD
@@ -19,13 +19,13 @@ RO
 ENDFIELD
 
 FIELD
-[15:8] 0x00000000
+[15:8] 0x00000001
 VERSION_MINOR
 RO
 ENDFIELD
 
 FIELD
-[7:0] 0x00000001
+[7:0] 0x00000000
 VERSION_PATCH
 RO
 ENDFIELD
@@ -68,6 +68,16 @@ REG
 0x03
 DATA_WIDTH
 ENDREG
+
+FIELD
+[24] DDR_EN
+DDR_EN
+RO
+If set to 1, the core supports DDR mode, which is selected at runtime with the
+ddr_en bit of the SPI Configuration Register.
+If set to 0, only SDR mode is available. Cores older than version 2.01.00
+always return 0.
+ENDFIELD
 
 FIELD
 [23:16] NUM_OF_SDIO
