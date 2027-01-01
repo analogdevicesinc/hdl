@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2015-2026 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2015-2027 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -194,12 +194,17 @@ module axi_spi_engine #(
   reg  [7:0] offload_sync_id = 'h00;
   reg        offload_sync_id_pending = 1'b0;
 
+  // Most words that can wait: a full FIFO for each lane and the register slice
+  // in front of it. The counters have one more bit, for the sign of the level.
+  localparam SDI_MAX_WORDS = NUM_OF_SDIO * (2**SDI_FIFO_ADDRESS_WIDTH + 2);
+  localparam SDI_COUNT_WIDTH = $clog2(SDI_MAX_WORDS + 1) + 1;
+
   reg   [2:0] active_lane_count = 1;
-  reg  [SDI_FIFO_ADDRESS_WIDTH-1:0] sdi_input_level = 0;
-  reg  [SDI_FIFO_ADDRESS_WIDTH-1:0] sdi_input_level_next;
-  wire [SDI_FIFO_ADDRESS_WIDTH-1:0] sdi_level_s;
+  reg  [SDI_COUNT_WIDTH-1:0] sdi_words_in = 0;
+  reg  [SDI_COUNT_WIDTH-1:0] sdi_words_out = 0;
+  wire [SDI_COUNT_WIDTH-1:0] sdi_words_in_s;
+  wire [SDI_COUNT_WIDTH-1:0] sdi_level;
   wire        sdi_output_read;
-  wire        sdi_output_read_sync;
 
   generate if (MM_IF_TYPE == S_AXI) begin
 
@@ -345,7 +350,7 @@ module axi_spi_engine #(
       8'h31: up_rdata_ff <= offload_sync_id;
       8'h34: up_rdata_ff <= cmd_fifo_room;
       8'h35: up_rdata_ff <= sdo_fifo_room;
-      8'h36: up_rdata_ff <= sdi_level_s;
+      8'h36: up_rdata_ff <= (sdi_fifo_out_valid && !sdi_level[SDI_COUNT_WIDTH-1]) ? sdi_level : 'h00; /* below 0: a word was read before its count has crossed */
       8'h3a: up_rdata_ff <= sdi_fifo_out_data[DATA_WIDTH-1:0];
       8'h3c: up_rdata_ff <= sdi_fifo_out_data[DATA_WIDTH-1:0]; /* PEEK register */
       8'h40: up_rdata_ff <= {offload0_enable_reg};
@@ -483,23 +488,25 @@ module axi_spi_engine #(
   end
   assign sdi_fifo_tkeep = sdi_fifo_tkeep_int;
 
-  always @(*) begin
-    sdi_input_level_next = sdi_input_level;
-    if (sdi_data_ready && sdi_data_valid) begin
-      sdi_input_level_next = sdi_input_level_next + active_lane_count;
-    end
-    if (sdi_output_read_sync) begin
-      sdi_input_level_next = sdi_input_level_next - 1;
+  // Words in are counted in spi_clk, words out in clk. The count of words in
+  // crosses as a value, so none can get lost, however fast they come.
+  always @(posedge spi_clk) begin
+    if (!spi_resetn) begin
+      sdi_words_in <= 0;
+    end else if (sdi_data_ready && sdi_data_valid) begin
+      sdi_words_in <= sdi_words_in + active_lane_count;
     end
   end
 
-  always @(posedge spi_clk) begin
-    if (!spi_resetn) begin
-      sdi_input_level <= 0;
-    end else begin
-      sdi_input_level <= sdi_input_level_next;
+  always @(posedge clk) begin
+    if (!up_sw_resetn) begin
+      sdi_words_out <= 0;
+    end else if (sdi_output_read) begin
+      sdi_words_out <= sdi_words_out + 1'b1;
     end
   end
+
+  assign sdi_level = sdi_words_in_s - sdi_words_out;
 
   util_axis_fifo_asym #(
     .ASYNC_CLK(ASYNC_SPI_CLK),
@@ -743,22 +750,13 @@ module axi_spi_engine #(
     .out_clk (clk),
     .out_bits ({up_cmd_fifo_almost_empty, up_sdi_fifo_almost_full, up_sdo_fifo_almost_empty}));
 
-  sync_event #(
-    .NUM_OF_EVENTS (1),
-    .ASYNC_CLK (ASYNC_SPI_CLK)
-  ) i_sdi_output_read_sync (
-    .in_clk    (clk),
-    .in_event  (sdi_output_read),
-    .out_clk   (spi_clk),
-    .out_event (sdi_output_read_sync));
-
   sync_data #(
-    .NUM_OF_BITS  (SDI_FIFO_ADDRESS_WIDTH),
+    .NUM_OF_BITS  (SDI_COUNT_WIDTH),
     .ASYNC_CLK    (ASYNC_SPI_CLK)
   ) i_sdi_level_sync (
     .in_clk   (spi_clk),
-    .in_data  (sdi_input_level),
+    .in_data  (sdi_words_in),
     .out_clk  (clk),
-    .out_data (sdi_level_s));
+    .out_data (sdi_words_in_s));
 
 endmodule
