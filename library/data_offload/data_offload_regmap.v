@@ -1,6 +1,6 @@
 // ***************************************************************************
 // ***************************************************************************
-// Copyright (C) 2021-2023 Analog Devices, Inc. All rights reserved.
+// Copyright (C) 2021-2023, 2027 Analog Devices, Inc. All rights reserved.
 //
 // In this HDL repository, there are many different and unique modules, consisting
 // of various HDL (Verilog or VHDL) components. The individual modules are
@@ -97,6 +97,8 @@ module data_offload_regmap #(
 
   localparam [33:0] MEM_SIZE = 1 << MEM_SIZE_LOG2;
 
+  localparam [ 1:0] SYNC_SOFTWARE = 2'd2;
+
   // internal registers
 
   reg   [31:0]  up_scratch = 'd0;
@@ -117,6 +119,7 @@ module data_offload_regmap #(
   wire          src_sw_resetn_s;
   wire          dst_sw_resetn_s;
   wire  [33:0]  src_transfer_length_s;
+  wire  [ 1:0]  sync_config_s;
   wire          up_src_overflow_set_s;
   wire          up_dst_underflow_set_s;
 
@@ -294,31 +297,49 @@ module data_offload_regmap #(
   if (TX_OR_RXN_PATH) begin : sync_tx_path
 
     sync_data #(
-      .NUM_OF_BITS (3),
+      .NUM_OF_BITS (2),
       .ASYNC_CLK (1)
     ) i_sync_xfer_control (
       .in_clk (up_clk),
-      .in_data ({up_sync_config,
-                 up_sync}),
+      .in_data (up_sync_config),
       .out_clk (dst_clk),
-      .out_data ({sync_config,
-                  sync}));
+      .out_data (sync_config_s));
+
+    sync_event #(
+      .NUM_OF_EVENTS (1),
+      .ASYNC_CLK (1)
+    ) i_sync_trigger (
+      .in_clk (up_clk),
+      .in_event (up_sync & (up_sync_config == SYNC_SOFTWARE)),
+      .out_clk (dst_clk),
+      .out_event (sync));
 
   end else begin : sync_rx_path
 
     sync_data #(
-      .NUM_OF_BITS (3),
+      .NUM_OF_BITS (2),
       .ASYNC_CLK (1)
     ) i_sync_xfer_control (
       .in_clk (up_clk),
-      .in_data ({up_sync_config,
-                 up_sync}),
+      .in_data (up_sync_config),
       .out_clk (src_clk),
-      .out_data ({sync_config,
-                  sync}));
+      .out_data (sync_config_s));
+
+    sync_event #(
+      .NUM_OF_EVENTS (1),
+      .ASYNC_CLK (1)
+    ) i_sync_trigger (
+      .in_clk (up_clk),
+      .in_event (up_sync & (up_sync_config == SYNC_SOFTWARE)),
+      .out_clk (src_clk),
+      .out_event (sync));
 
   end
   endgenerate
+
+  // The software trigger can arrive before the mode that was written just
+  // before it. It is only sent in software mode, so it sets the mode itself.
+  assign sync_config = sync ? SYNC_SOFTWARE : sync_config_s;
 
   sync_bits #(
     .NUM_OF_BITS (2),

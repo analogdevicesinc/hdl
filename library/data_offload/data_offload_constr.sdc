@@ -1,5 +1,5 @@
 ###############################################################################
-## Copyright (C) 2026 Analog Devices, Inc. All rights reserved.
+## Copyright (C) 2026-2027 Analog Devices, Inc. All rights reserved.
 ### SPDX short identifier: ADIBSD
 ###############################################################################
 
@@ -23,6 +23,7 @@ util_cdc_sync_data_constr {*|data_offload_regmap:i_regmap|sync_data:i_sync_src_t
 util_cdc_sync_data_constr {*|data_offload_regmap:i_regmap|sync_data:i_sync_dst_transfer_length}
 
 util_cdc_sync_event_constr {*|data_offload_regmap:i_regmap|sync_event:i_*flow_sync}
+util_cdc_sync_event_constr {*|data_offload_regmap:i_regmap|sync_event:sync_*_path.i_sync_trigger}
 util_cdc_sync_event_constr {*|data_offload_fsm:i_data_offload_fsm|sync_event:i_wr_empty_sync}
 
 set_false_path -from [get_registers *data_offload*cdc_sync_fifo_ram*]
