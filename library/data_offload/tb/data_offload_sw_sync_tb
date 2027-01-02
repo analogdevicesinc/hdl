@@ -1,0 +1,15 @@
+#!/bin/bash
+
+SOURCE="data_offload_sw_sync_tb.v"
+SOURCE+=" ../data_offload.v ../data_offload_fsm.v ../data_offload_regmap.v"
+SOURCE+=" ../../util_do_ram/util_do_ram.v"
+SOURCE+=" ../../util_axis_fifo/util_axis_fifo.v"
+SOURCE+=" ../../util_axis_fifo/util_axis_fifo_address_generator.v"
+SOURCE+=" ../../util_axis_fifo_asym/util_axis_fifo_asym.v"
+SOURCE+=" ../../common/ad_mem.v ../../common/ad_mem_asym.v"
+SOURCE+=" ../../common/up_axi.v ../../common/util_pipeline_stage.v"
+SOURCE+=" ../../util_cdc/sync_bits.v ../../util_cdc/sync_data.v"
+SOURCE+=" ../../util_cdc/sync_event.v ../../util_cdc/sync_gray.v"
+
+cd `dirname $0`
+source ../../common/tb/run_tb.sh

@@ -1,5 +1,5 @@
 ###############################################################################
-## Copyright (C) 2021-2023, 2026 Analog Devices, Inc. All rights reserved.
+## Copyright (C) 2021-2023, 2026-2027 Analog Devices, Inc. All rights reserved.
 ## Short identifier: ADIBSD
 ##
 ## Redistribution and use in source and binary forms, with or without modification,
@@ -135,6 +135,14 @@ set_false_path \
 set_false_path \
   -from [get_cells -hierarchical * -filter {NAME=~*i_sync_xfer_control/cdc_hold_reg[*]}] \
   -to [get_cells -hierarchical * -filter {NAME=~*i_sync_xfer_control/out_data_reg[*]}]
+
+set_false_path \
+  -from [get_pins -hierarchical * -filter {NAME=~*i_sync_trigger/in_toggle_d1_reg/C}] \
+  -to [get_pins -hierarchical * -filter {NAME=~*i_sync_trigger/i_sync_out/cdc_sync_stage1_reg[*]/D}]
+
+set_false_path \
+  -from [get_pins -hierarchical * -filter {NAME=~*i_sync_trigger/out_toggle_d1_reg/C}] \
+  -to [get_pins -hierarchical * -filter {NAME=~*i_sync_trigger/i_sync_in/cdc_sync_stage1_reg[*]/D}]
 
 
 <: if { $tx_enable } { :>
